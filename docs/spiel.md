@@ -1,6 +1,6 @@
 # Gewächshaus 7 – Spielbeschreibung
 
-Stand: 22.12.2026 · Status: Entwurf, Entscheidungen vom 22.12.2026 eingearbeitet, noch nicht abgenommen · Schreibregeln: [schreibregeln.md](schreibregeln.md)
+Stand: 22.12.2026 · Status: abgenommen (M0) am 22.12.2026 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
 
 Gewächshaus 7 (bisher „Pflanzen-Adventure“) ist ein Point-and-Click-Adventure mit Geschichte, Dialogen und Humor. Pflanzen sind das wichtigste Werkzeug: Was man früh pflanzt, ist später gewachsen und löst ein Rätsel. Das Spiel läuft als Web-Spiel voll offline, ohne Server und ohne Konto. Diese Datei beschreibt das Spiel. Die Architektur steht in [architektur.md](architektur.md).
 
@@ -548,7 +548,7 @@ Das Spiel schreibt die Datei bei jedem Speichern neu. Den Zeitpunkt des ersten E
 
 ## 13. Meilensteine
 
-1. **M0** Design abgenommen, Name „Gewächshaus 7“ in den Markenregistern geprüft. Repo `gewaechshaus-7` angelegt am 22.12.2026.
+1. **M0** Design abgenommen. Erledigt am 22.12.2026. Die Prüfung des Namens in den Markenregistern läuft parallel.
 2. **M1** Prototyp im Stil Herbarium (Probebilder erledigt am 22.12.2026): Prolog mit 2 Szenen als Prototyp: Laufen, Hotspots, Inventar, ein Dialog, eine Pflanze über eine Nacht. Misst den echten Aufwand pro Szene.
 3. **M2** Werkzeuge: Rankenskript-Übersetzer, Löser, Graph-Zeichner, Hinweissystem, Spielstand, Entwickleransicht (Merker setzen, Szene springen).
 4. **M3** Prolog und Kapitel 1 vollständig, mit Grafik, Musik und Tests. Erster Spieltest.
@@ -559,3 +559,25 @@ Das Spiel schreibt die Datei bei jedem Speichern neu. Den Zeitpunkt des ersten E
 9. **M8** Katalogreif: PWA offline, Screenshots, Kuratierungs-Checkliste, Katalog-Eintrag.
 
 Ein Test-Deploy erfolgt nur nach Freigabe des Inhabers. Der Katalog-Eintrag erfolgt erst nach M8.
+
+## 14. Abgrenzung zu bekannten Werken
+
+Stand der Prüfung: 22.12.2026, Websuche und bekannte Werke. Quellen abgerufen am 22.12.2026.
+
+Gewächshaus 7 nutzt bekannte Genre-Bausteine: Funk als einzige Verbindung, ein Roboter als Mitbewohner, eine Pflanze, die wächst und hilft. Die Prüfung sucht Werke, denen eine Figur oder ein Ort zu nahe kommt.
+
+| Unser Teil | Ähnliches Werk | Ähnlichkeit | Abstand, der gelten muss |
+| --- | --- | --- | --- |
+| Gernot, Hauswart-Roboter mit Besen | Spielfilm „WALL-E“ (Aufräum-Roboter); Spiel [Rumu](https://rawg.io/games/rumu) (Putzroboter als Spielfigur) | Roboter, der putzt | Gernot hat keine Fernglas-Augen, keine Raupen und keinen Müllwürfel. Seine Eigenart ist die Hausordnung, nicht das Putzen. Er ist nie die Spielfigur. |
+| Sporn nur über Funk, mit Geheimnis | Spiel „Firewatch“ (Funk mit der Vorgesetzten in der Wildnis) | Eine Stimme über Funk, die etwas verschweigt | Kein Feuerturm, kein Waldbrand, keine Romanze. Ton humorvoll statt ernst. Funk ist Werkzeug für Hinweise (Kalle) und Geschichte (Sporn). |
+| Ottokar, sprechende Pflanze | Musical und Film „Der kleine Horrorladen“ (fleischfressende Pflanze); Spiele mit fleischfressender Pflanze als Running Gag | Pflanze, die spricht und wächst | Ottokar frisst nichts und niemanden, singt nicht und wird nicht bedrohlich. Er ist neugierig und spricht mit eigener Grammatik. |
+| Pflanzenwesen, Rettung eines großen Gewächses | Spiel [Botanicula](https://www.pcgamer.com/botanicula-review) (Pflanzenwesen retten einen Baum) | Pflanzen-Thema, Point-and-Click | Menschliche Spielfigur, Forschungsstation, Funk, Wachstum über Nächte. Keine kleinen Samenwesen als Gruppe. |
+| Station voller Pflanzen | Spiel [Growbot](https://store.steampowered.com/app/661680/Growbot/) (Raumstation mit Pflanzen) | Station mit Pflanzen als Schauplatz | Bergstation mit Glas und Gletscher, kein Weltall, keine Kristall-Musik-Rätsel. |
+| Namen Gernot, Ottokar, Mika Lorbeer, Station Moosgrat | – | Die Websuche fand keine Spielfigur oder Spielwelt mit diesen Namen | – |
+
+**Regeln für die weitere Arbeit**
+
+1. Neue Figuren, Orte und Witze prüft Claude vor dem Schreiben gegen diese Tabelle und gegen bekannte Adventures.
+2. Kein Witz darf ein bekanntes Zitat, eine bekannte Szene oder einen bekannten Running Gag nachstellen.
+3. Das Aussehen der Figuren folgt nur der Probe A in `docs/stil/`, nicht einer Vorlage aus anderen Werken.
+4. Wenn eine Ähnlichkeit auffällt, ändert Claude die Figur und trägt das hier ein.

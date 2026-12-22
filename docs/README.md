@@ -1,12 +1,12 @@
 # Dokumentation
 
-Stand: 22.12.2026 · Status: Entwurf, nicht abgenommen
+Stand: 22.12.2026 · Status: abgenommen (M0)
 
 Bisheriger Arbeitstitel: Pflanzen-Adventure.
 
 | Datei | Inhalt |
 | --- | --- |
-| [spiel.md](spiel.md) | Prämisse, Figuren, Schauplätze, Kapitel, Rätselgraph, Wachstum, Hinweise, Dialoge, Bedienung, Grafik, Aufwand, Skript, Spielstand, Fortschritt, Katalog, Tests, Meilensteine |
+| [spiel.md](spiel.md) | Prämisse, Figuren, Schauplätze, Kapitel, Rätselgraph, Wachstum, Hinweise, Dialoge, Bedienung, Grafik, Aufwand, Skript, Spielstand, Fortschritt, Katalog, Tests, Meilensteine, Abgrenzung zu bekannten Werken |
 | [architektur.md](architektur.md) | Architektur nach arc42 |
 | [stil/](stil/) | Stilproben A Herbarium (gewählt), B Flach, C Tusche |
 | [schreibregeln.md](schreibregeln.md) | Verweis auf die Schreibregeln in `truegames-core` |
@@ -36,10 +36,9 @@ Quellen (abgerufen 22.12.2026): [itch.io wurzelwerkteam](https://wurzelwerkteam.
 - Musik und Klänge: aus CC0-Sammlungen, Quellen in `docs/lizenzen.md`.
 - Katalog: neue Kategorie `abenteuer`, eingetragen in `truegames-catalog` am 22.12.2026. Bis zum Eintrag des Spiels zeigt die App sie leer.
 - Ablage: eigenes Repo `gewaechshaus-7`, privat.
+- Figuren und Namen gegen bekannte Werke geprüft, Ergebnis und Regeln in `spiel.md`, Kapitel 14.
 - Bestätigt: Enden und Pflanzen (`spiel.md` 4 und 5), Rankenskript (`spiel.md` 10), Entscheidungen P1 bis P6 (`architektur.md` 9).
 
 ## Offene Punkte
 
 - [ ] Name: DPMA, EUIPO und Play Store auf „Gewächshaus 7“ und „Greenhouse 7“ prüfen (Inhaber).
-- [ ] Figuren: Passen Gernot, Sporn, Ottokar, Frau Pfiff und Kalle in Eigenart und Namen? Prüfung gegen bekannte Adventures vor M3.
-- [ ] Design abnehmen (M0).

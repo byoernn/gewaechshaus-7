@@ -6,4 +6,4 @@
 - Eigenes Spiel: Genre und Mechaniken dürfen bekannt sein. Figuren, Orte, Namen, Witze und Aussehen müssen eigen sein. Kein Nachbau eines bestehenden Adventures.
 - Kein Server, kein Konto, kein TrueGames CoreService. Keine Fremd-Hosts, Schriften lokal. Musik und Klänge nur CC0, jede Datei in `docs/lizenzen.md`.
 - Committen, pushen und Cloudflare ändern nur auf ausdrückliche Anweisung des Inhabers. Geheimnisse nie ins Repo.
-- Status: Design als Entwurf (vor M0), noch kein Code.
+- Status: Design abgenommen (M0), M1 Prototyp in Arbeit.

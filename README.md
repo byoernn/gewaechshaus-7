@@ -4,7 +4,7 @@ Ein Point-and-Click-Adventure mit Geschichte, Dialogen und Humor, in dem Pflanze
 
 Web-Spiel im Querformat, voll offline, ohne Werbung, ohne Käufe, ohne Tracking, ohne Server. Deutsch und Englisch.
 
-Status: Design als Entwurf (vor M0). Noch kein Code.
+Status: Design abgenommen (M0). Nächster Meilenstein: M1 Prototyp.
 
 - Doku: [docs/README.md](docs/README.md)
 - Spielbeschreibung: [docs/spiel.md](docs/spiel.md)

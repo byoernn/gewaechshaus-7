@@ -1,6 +1,6 @@
 # Gewächshaus 7 – Architektur
 
-Stand: 22.12.2026 · Status: Entwurf, Entscheidungen vom 22.12.2026 eingearbeitet, noch nicht abgenommen · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
+Stand: 22.12.2026 · Status: abgenommen (M0) am 22.12.2026 · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
 
 Gewächshaus 7 ist ein Einzelspieler-Spiel ohne Server. Es nutzt den TrueGames CoreService nicht. Spielinhalt, Bedienung und Formate stehen in [spiel.md](spiel.md).
 
