@@ -1,0 +1,191 @@
+# Gewächshaus 7 – Architektur
+
+Stand: 22.12.2026 · Status: Entwurf, Entscheidungen vom 22.12.2026 eingearbeitet, noch nicht abgenommen · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
+
+Gewächshaus 7 ist ein Einzelspieler-Spiel ohne Server. Es nutzt den TrueGames CoreService nicht. Spielinhalt, Bedienung und Formate stehen in [spiel.md](spiel.md).
+
+## 1. Einführung und Ziele
+
+Ein Point-and-Click-Adventure im Browser, voll offline, mit eigener Skriptsprache für Szenen, Dialoge, Rätsel und Pflanzen.
+
+| Priorität | Ziel |
+| --- | --- |
+| 1 | Man hängt nie fest: Ein Löser prüft jeden Weg durch das Spiel |
+| 2 | Sicher ab 13, kein Tracking, keine Fremd-Hosts, keine Käufe |
+| 3 | Gute Touch-Bedienung im Querformat, auch in der Android-WebView |
+| 4 | Läuft offline als PWA, Spielstand nur auf dem Gerät |
+| 5 | Deutsch und Englisch ab Version 1 |
+
+Beteiligte: der Inhaber (Entscheidungen, Freigaben, Abnahme der Grafik), Claude (Design, Code, Textentwürfe, Grafik als SVG), Spieltester.
+
+## 2. Randbedingungen
+
+- Web-Spiel ohne Werbung, ohne Käufe, ohne Tracking. Alle Dateien kommen vom eigenen Host, auch Schriften.
+- Unabhängig von der TrueGames-App. Das Spiel läuft auch im normalen Browser.
+- Kein Online-Teil, kein Konto, keine Cookies.
+- Hosting wie im Vorbild `wichtel-app`: Cloudflare Workers mit statischen Assets, Free-Plan. Der Worker liefert nur Dateien aus.
+- Repo `byoernn/gewaechshaus-7`, privat angelegt am 22.12.2026. Der Inhaber schaltet es öffentlich.
+- Spielbare Texte stehen nie im Code, sondern in `de.json` und `en.json`.
+- Doku nach arc42 auf Deutsch nach `truegames-core/docs/schreibregeln.md`.
+
+## 3. Kontextabgrenzung
+
+| Nachbar | Schnittstelle |
+| --- | --- |
+| Browser, Android-WebView | Laufzeit, `localStorage`, Service Worker |
+| TrueGames-App | Zeigt das Spiel in der WebView, liest `truegames.progress` |
+| `truegames-catalog` | Katalog-Eintrag, Format `truegames.progress` v1, `tools/check-progress.mjs` |
+| Cloudflare Workers | Auslieferung der statischen Dateien |
+
+Nicht Teil des Systems: Server-Logik, Anmeldung, `truegames-core`, `truegames-id`.
+
+## 4. Lösungsstrategie
+
+- **Inhalt als Daten:** Alle Szenen, Dialoge, Rätsel und Pflanzen stehen im Rankenskript. Die Engine kennt keine einzelne Szene.
+- **Übersetzen beim Bau:** Ein Node-Werkzeug übersetzt die `.rk`-Dateien in ein kompaktes JSON (`game.json`) und zieht die Texte in `de.json`. Der Browser parst kein Skript.
+- **Reiner Interpreter:** `step(state, action)` liefert neuen Zustand und Ereignisse. Er hat keinen Zugriff auf Grafik, Zeit oder Zufall. Derselbe Interpreter läuft im Browser, im Löser und in den Tests.
+- **Löser als Wächter:** Eine Breitensuche über abstrakte Zustände prüft Lösbarkeit, Sackgassen, Ausweichwege und Enden vor jedem Bau.
+- **Darstellung getrennt:** Der Renderer zeichnet nur, was der Zustand sagt, und spielt Ereignisse als Animation ab.
+- **Grafik als SVG:** Szenen werden als SVG gezeichnet. Beim Laden einer Szene rastert das Spiel jede Ebene einmal in ein Bild passender Größe. Danach zeichnet Canvas 2D nur noch Bilder und Figurenteile.
+
+## 5. Bausteinsicht
+
+| Baustein | Ordner | Aufgabe |
+| --- | --- | --- |
+| Skript | `script/` | `.rk`-Dateien, eine pro Szene oder Dialog, nach Kapiteln geordnet |
+| Übersetzer | `tools/rk/` | Parser, Prüfungen, Ausgabe `game.json` und `de.json`, Vergabe fehlender Text-IDs |
+| Löser | `tools/solve/` | Breitensuche über Zustände, Berichte zu Sackgassen, Ausweichwegen, Enden |
+| Graph | `tools/graph/` | Zeichnet den Rätselgraphen als Mermaid aus `game.json` |
+| Interpreter | `src/engine/` | `step(state, action)`, Bedingungen, Wachstum, Ziele, Hinweise |
+| Darstellung | `src/render/` | Canvas 2D, Szenenebenen, Gliederpuppen, Wachstums-Morph, Partikel |
+| Eingabe | `src/input/` | Pointer Events, Tippen, langes Drücken, Ziehen, Tastatur |
+| Wegfindung | `src/walk/` | Laufflächen als Polygone, kürzester Weg (A* auf Sichtgraph) |
+| Oberfläche | `src/ui/` | Textfeld, Auswahlknöpfe, Inventarleiste, Menü, Pflanzenbuch, Protokoll |
+| Ton | `src/audio/` | Web Audio: Musikschleifen, Klänge, Silbenlaute |
+| Speicher | `src/save/` | Speicherplätze, Migration, Export und Import, `truegames.progress` |
+| Texte | `src/i18n/` | `de.json` (erzeugt), `en.json` (übersetzt) |
+| Assets | `public/` | SVG-Szenen, Figurenteile, Musik (Opus), Schriften (WOFF2), Icons, Service Worker |
+| Worker | `src/worker.js` | Liefert Assets aus, setzt Sicherheits-Header |
+
+Daten des Spielstands: siehe [spiel.md](spiel.md), Kapitel 10.
+
+## 6. Laufzeitsicht
+
+### Tippen auf einen Hotspot
+
+1. Die Eingabe erkennt ein Tippen auf `cabinet` und erzeugt die Aktion `{ type: "use", spot: "cabinet" }`.
+2. Die Wegfindung berechnet den Weg zum Standpunkt des Hotspots. Der Renderer lässt Mika laufen.
+3. Am Ziel ruft das Spiel `step(state, action)` auf.
+4. Der Interpreter liefert den neuen Zustand und Ereignisse, zum Beispiel `say`, `take`, `setFlag`.
+5. Die Oberfläche spielt die Ereignisse nacheinander ab. Erst danach nimmt sie neue Eingaben an.
+6. Wenn ein Ziel erledigt ist, speichert das Spiel automatisch.
+
+### Nacht zwischen 2 Kapiteln
+
+1. Das letzte Ziel eines Kapitels löst das Ereignis `night` aus.
+2. Der Interpreter prüft jede Pflanze: Wenn alle Bedingungen erfüllt sind, steigt die Stufe um 1.
+3. Die Oberfläche zeigt eine kurze Nachtszene mit Funkgespräch und den gewachsenen Pflanzen.
+4. Das Spiel speichert automatisch und startet das nächste Kapitel.
+
+### Hinweis anfordern
+
+1. Die Aktion `hint` geht an den Interpreter.
+2. Der Interpreter sammelt alle offenen Ziele, deren Voraussetzungen erfüllt sind.
+3. Wenn es mehrere gibt, erzeugt er eine Auswahl. Sonst nimmt er das eine Ziel.
+4. Er wählt den Weg: zuerst den Pflanzenweg, wenn er offen ist, sonst den Ausweichweg.
+5. Er erhöht die Hinweisstufe des Ziels und liefert den Text der neuen Stufe.
+
+## 7. Verteilungssicht
+
+- Worker `gewaechshaus-7` unter `gewaechshaus-7.byoernn.workers.dev` mit statischen Assets, wie `wichtel-app`.
+- Keine Bindings, keine Durable Objects, keine Datenbank.
+- Der Service Worker legt beim ersten Besuch alle Dateien in den Cache. Zielgröße: höchstens 30 MB.
+- Bau mit `npm run build`: Übersetzer, Löser, Tests, dann Bündeln.
+- Deploy über Cloudflare Workers Builds. Achtung: nur auf ausdrückliche Anweisung des Inhabers.
+
+## 8. Querschnittliche Konzepte
+
+- **Datenschutz:** Keine Anfragen nach außen, keine Cookies, kein Tracking. Spielstand nur im `localStorage`.
+- **Ab 13:** Kein Chat, keine Eingabe von Namen, keine Inhalte über USK 6.
+- **Sprachen:** Deutsch ist die Quellsprache im Skript. Englisch kommt aus `en.json`. Fehlt ein englischer Text, schlägt der Bau fehl.
+- **Fehler:** Ein Fehler im Interpreter zeigt eine Meldung mit der Bitte, den letzten Spielstand zu laden. Der automatische Spielstand vor dem Fehler bleibt erhalten.
+- **Barrierefreiheit und Touch:** [spiel.md](spiel.md), Kapitel 8.
+- **Sicherheit:** Content Security Policy nur mit `'self'`. Import eines Spielstands prüft das Format, bevor er gelesen wird.
+
+## 9. Architekturentscheidungen
+
+| Nr. | Datum | Entscheidung | Begründung | Verworfen |
+| --- | --- | --- | --- | --- |
+| P1 | Vorschlag | Eigene Skriptsprache, Übersetzen beim Bau | Löser kann alle Wege prüfen; kein Parser im Browser | ink, Yarn Spinner: beschreiben keine Szenen und Pflanzstellen |
+| P2 | Vorschlag | Canvas 2D mit SVG als Quelle, einmal gerastert pro Szene | Scharf in jeder Auflösung, flüssig auf Handys | Reines SVG im DOM: langsam bei vielen Ebenen und Partikeln |
+| P3 | Vorschlag | Wachstum nur in der Nacht zwischen Kapiteln, plus Zeitlampe | Einfach zu verstehen und zu prüfen | Echtzeit-Wachstum: schwer zu prüfen, verleitet zum Warten |
+| P4 | Vorschlag | `localStorage` statt IndexedDB | Spielstand unter 20 KB, einfacher | IndexedDB: unnötig für die Datenmenge |
+| P5 | Vorschlag | Keine Vertonung | Aufwand, zwei Sprachen | Sprachaufnahmen |
+| P6 | Vorschlag | Kein TrueGames CoreService | Reines Einzelspieler-Spiel | – |
+| P7 | 22.12.2026 | Name „Gewächshaus 7“, Repo `gewaechshaus-7`, Präfix `gw7` | Passt zu den 7 Häusern und zum Geheimnis in Haus 7; Websuche fand kein gleichnamiges Spiel | Wurzelwerk (Jam-Spiel und App), Keimzeit (Bandname), Ableger |
+| P8 | 22.12.2026 | Prolog und 4 Kapitel, 4 Enden | Volle Geschichte; M1 prüft den Aufwand früh | 3 Kapitel; Episoden |
+| P9 | 22.12.2026 | Claude zeichnet die Grafik als SVG-Code | Keine Lizenzfragen, Grafik als Text im Repo prüfbar | Inhaber zeichnet; Grafik im Auftrag |
+| P10 | 22.12.2026 | Katalog-Eintrag erst mit der ganzen Geschichte | Kuratierung verlangt ein vollständiges Spiel | Episoden |
+| P11 | 22.12.2026 | Tippen führt die Standardaktion aus; Ansehen per langem Drücken auf dem Hotspot | Ein Finger reicht für alles, kein Verbmenü | Aktionsmenü bei jedem Tippen |
+| P12 | 22.12.2026 | USK 6, Hinweis zur Altersfreigabe unter Info | Bruchlandung als gefährlichste Szene | USK 0 |
+| P13 | 22.12.2026 | Spielfigur fest: Mika Lorbeer | Dialoge und Witze passen genau, weniger Grafik | Wählbare Spielfigur |
+| P14 | 22.12.2026 | Musik und Klänge aus CC0-Sammlungen | Mehr Auswahl als selbst erzeugte Töne, keine Lizenzpflichten | Töne im Code erzeugen; Musik im Auftrag |
+| P15 | 22.12.2026 | Neue Katalog-Kategorie `abenteuer` | Passt zum Genre | Kategorie `denken` |
+| P16 | 22.12.2026 | Eigenes Repo `gewaechshaus-7`, privat | Ein Repo pro Spiel | Ablage in `truegames-core` |
+
+## 10. Qualitätsanforderungen
+
+| Szenario | Messung |
+| --- | --- |
+| Eine Person vergisst jede Pflanzung und kommt trotzdem ans Ende | Löser-Test „Ausweichweg“ für jedes Ziel |
+| Eine Person spielt auf einem Mittelklasse-Handy | 60 Bilder pro Sekunde, Szenenwechsel unter 300 ms |
+| Eine Person startet ohne Netz | Playwright-Test Offline |
+| Eine Person lädt einen Spielstand einer älteren Version | Migrationstest |
+
+Alle Tests: [spiel.md](spiel.md), Kapitel 12.
+
+## 11. Risiken und technische Schulden
+
+| Risiko | Gegenmaßnahme |
+| --- | --- |
+| Grafikaufwand sprengt den Plan | M1 misst den Aufwand an 2 Szenen; schlichter Herbarium-Stil; Gliederpuppen statt Einzelbilder |
+| SVG-Grafik von Claude wirkt zu einfach oder uneinheitlich | 3 Probebilder vor M1; gemeinsame Bausteine (Paletten, Papiermuster, Figurenteile) in einer SVG-Bibliothek; Inhaber nimmt jede Szene ab |
+| Zustandsraum zu groß für den Löser | Löser arbeitet pro Kapitel; Positionen und reine Texte zählen nicht zum Zustand |
+| Humor wirkt in der Übersetzung nicht | Wortwitze je Sprache neu schreiben statt übersetzen; Spieltest auf Englisch |
+| Nähe zu bekannten Adventures in Figuren oder Witzen | Prüfung jeder Figur und jedes Ortes vor M3 gegen bekannte Werke; nur eigene Namen |
+| Name ist schon vergeben | Prüfung in DPMA, EUIPO und Play Store vor M0 |
+| CC0-Musik passt nicht zum Ton des Spiels | Früh in M1 eine Schleife pro Haus auswählen; Lizenzliste ab dem ersten Klang |
+| Geschichte ist lang, Motivation sinkt | Kapitel einzeln fertigstellen und spieltesten |
+
+## 12. Glossar
+
+| Begriff | Bedeutung |
+| --- | --- |
+| Szene | Ein Bildschirm mit Hintergrund, Lauffläche und Hotspots |
+| Schauplatz | Ein Ort der Geschichte; hat eine oder mehrere Szenen |
+| Hotspot | Stelle in einer Szene, mit der man etwas machen kann |
+| Hotspot-Anzeige | Alle Hotspots leuchten auf, solange man lange drückt |
+| Lauffläche | Polygon, auf dem die Spielfigur laufen kann |
+| Inventarleiste | Leiste mit den Gegenständen, die Mika trägt |
+| Gegenstand | Ding im Inventar oder in der Szene |
+| Kombinieren | Einen Gegenstand auf einen anderen ziehen |
+| Merker | Name, der gesetzt sein kann oder nicht; speichert Fortschritt und Entscheidungen |
+| Ziel | Etwas, das Mika in einem Kapitel erreichen will; Grundlage für Hinweise |
+| Rätsel | Ein Ziel mit mindestens einem Lösungsweg |
+| Lösungsweg | Folge von Aktionen, die ein Ziel erledigt |
+| Ausweichweg | Lösungsweg ohne gewachsene Pflanze |
+| Kapitel | Ein Tag auf der Station |
+| Nacht | Zeitsprung zwischen 2 Kapiteln; Pflanzen wachsen |
+| Pflanzgut | Samen, Ableger, Sporen oder Knolle |
+| Pflanzstelle | Ort, an dem man Pflanzgut einsetzt |
+| Bedingung | Licht, Wasser oder Wärme an einer Pflanzstelle |
+| Stufe | Wachstumsstand einer Pflanze, 0 bis 3 |
+| Zeitlampe | Gerät, das eine Pflanze innerhalb eines Kapitels um 1 Stufe wachsen lässt |
+| Hinweis | Text von Kalle zu einem Ziel, in 4 Stufen |
+| Ende | Abschluss der Geschichte, abhängig von Entscheidungen und Merkern |
+| Rankenskript | Eigene Skriptsprache des Spiels, Dateien `.rk` |
+| Übersetzer | Werkzeug, das Rankenskript in `game.json` und `de.json` umwandelt |
+| Interpreter | Funktion `step(state, action)`, die das Spiel ausführt |
+| Löser | Werkzeug, das alle Wege durch das Spiel sucht |
+| Gliederpuppe | Figur aus Papierteilen, die Code bewegt |
+| Speicherplatz | Ein Spielstand; es gibt 3 von Hand und 1 automatischen |

@@ -1,0 +1,561 @@
+# Gewächshaus 7 – Spielbeschreibung
+
+Stand: 22.12.2026 · Status: Entwurf, Entscheidungen vom 22.12.2026 eingearbeitet, noch nicht abgenommen · Schreibregeln: [schreibregeln.md](schreibregeln.md)
+
+Gewächshaus 7 (bisher „Pflanzen-Adventure“) ist ein Point-and-Click-Adventure mit Geschichte, Dialogen und Humor. Pflanzen sind das wichtigste Werkzeug: Was man früh pflanzt, ist später gewachsen und löst ein Rätsel. Das Spiel läuft als Web-Spiel voll offline, ohne Server und ohne Konto. Diese Datei beschreibt das Spiel. Die Architektur steht in [architektur.md](architektur.md).
+
+Quellen: Ideen-Dokument „TrueGames Spielideen“ (Abschnitt E. Pflanzen-Adventure, Stand 21.12.2026), Wünsche des Inhabers vom 22.12.2026, Repo `truegames-catalog` (`CONTRIBUTING.md`, `schema/catalog.v1.schema.json`), Vorbild für Aufbau: Repo `kaesekaestchen`.
+
+Alle Namen von Figuren, Orten und Pflanzen in dieser Datei sind eigene Erfindungen und Vorschläge. Das Spiel darf kein bestehendes Adventure nachbauen. Genre und Mechaniken dürfen bekannt sein, Figuren, Orte, Namen, Witze und Aussehen müssen eigen sein.
+
+## 1. Prämisse und Ton
+
+### Ausgangslage (entschieden am 22.12.2026)
+
+Mika Lorbeer fliegt Fracht mit einem Lastensegler in die Berge. Ihr Auftrag: eine versiegelte Kiste zur Forschungsstation Moosgrat bringen. Ein Sturm zwingt sie zur Bruchlandung auf dem Gletscherhang über der Station. Der Segler ist kaputt, das Tal ist 3 Tage Fußmarsch entfernt.
+
+Die Station hat 7 Gewächshäuser und ist seit 3 Jahren verlassen. Nur der Hauswart-Roboter Gernot ist geblieben und hält die Hausordnung ein. Der einzige Kontakt nach draußen ist ein altes Funkgerät. Am anderen Ende meldet sich Dr. Agathe Sporn, die frühere Leiterin der Station. Sie hilft gern, weiß aber mehr, als sie sagt.
+
+In der Kiste liegt ein einzelner Samen. Sporn bittet Mika, ihn einzupflanzen. Daraus wächst über die Kapitel eine Pflanze, die zu sprechen beginnt. Haus 7 ist versiegelt. Was dort vor 3 Jahren passiert ist, ist das Rätsel der Geschichte.
+
+### Der Kern der Geschichte (entschieden am 22.12.2026)
+
+- In Haus 7 wächst die Mutterpflanze, eine Art, die es sonst nirgends gibt. Sie ist vor 3 Jahren aus ihrem Haus gewuchert. Die Station wurde geräumt.
+- Der Samen in der Kiste ist ein Ableger der Mutterpflanze. Sporn hat ihn im Tal gezogen und will damit die Mutterpflanze beruhigen oder ernten. Was sie wirklich will, erfährt Mika in Kapitel 3.
+- Gernot hat Sporn damals nach Paragraf 212 der Hausordnung („Gießen nach 22 Uhr ist untersagt“) des Geländes verwiesen. Seitdem darf sie nicht zurück. Das ist der Grund für ihre Heimlichkeit.
+- Am Ende entscheidet Mika, was aus der sprechenden Pflanze, aus Haus 7 und aus ihr selbst wird.
+
+### Ton
+
+- **Warmherzig und schräg.** Der Humor kommt aus den Figuren, aus Wortwitz rund um Pflanzen und aus Gernots Vorschriften. Niemand wird ausgelacht.
+- **Kein Spott über echte Personen, Marken oder Spiele.** Keine Anspielungen, die nur mit Kenntnis eines bestimmten Adventures funktionieren.
+- **Ab 13 und darunter harmlos:** keine Gewalt, kein Tod auf dem Bildschirm, keine Kraftausdrücke. Die Bruchlandung ist die gefährlichste Szene.
+- **Man kann nicht sterben und nicht festhängen.** Jede Sackgasse ist ein Fehler im Spiel (Kapitel 4).
+- **Einsamkeit als leiser Unterton:** Das Funkgerät ist der einzige Kontakt. Die Stimmen kommen nur als Text und Rauschen.
+
+## 2. Figuren
+
+| Figur | Rolle | Eigenart | Wo |
+| --- | --- | --- | --- |
+| Mika Lorbeer | Spielfigur, Kurierin | Pragmatisch, trockener Humor. „Hat bisher jeden Kaktus überlebt, aber keiner hat sie überlebt.“ Lernt im Spiel Pflanzen kennen. | überall |
+| Gernot (HW-2) | Hauswart-Roboter | Mürrisch, liebt die Hausordnung mit 412 Paragrafen, fegt ständig. Mag insgeheim Gesellschaft. Wird vom Hindernis zum Verbündeten. | Pförtnerhaus, überall |
+| Dr. Agathe Sporn | Botanikerin, nur über Funk | Freundlich, gebildet, ausweichend. Wechselt bei heiklen Fragen das Thema zu Bodenwerten. | Funk |
+| Der Sämling, später „Ottokar“ | sprechende Pflanze | Kapitel 1 raschelt er nur. Kapitel 2 sagt er einzelne Wörter. Ab Kapitel 3 spricht er in Sätzen mit eigener Grammatik. Seinen Namen sucht er sich aus einem Saatgutkatalog aus. | Topf, den Mika trägt |
+| Frau Pfiff | Murmeltier, Tauschhändlerin | Tauscht nur nach eigenen, wechselnden Regeln. Hortet Dinge, die glänzen oder rascheln. | Murmeltierbau |
+| Kalle | Funkamateur im Tal | Redselig, hilfsbereit, betreibt ein „Rätseltelefon“. Gibt die Hinweise (Kapitel 6). | Funk |
+
+**Stimmen:** Das Spiel ist nicht vertont. Jede Figur hat einen eigenen Ton für die Textanzeige (kurze Silbenlaute) und eine eigene Farbe im Textfeld.
+
+**Spielfigur (entschieden am 22.12.2026):** Mika ist fest vorgegeben. So passen Dialoge und Witze genau.
+
+## 3. Schauplätze
+
+Die Station Moosgrat liegt auf einem Felssattel unter einem Gletscher. Die Gewächshäuser sind über Gänge und eine Seilbahn verbunden. Jedes Haus hat eine eigene Farbpalette.
+
+| Nr. | Schauplatz | Inhalt | ab Kapitel |
+| --- | --- | --- | --- |
+| S1 | Gletscherhang mit Wrack | Lastensegler, Funkgerät, erste Pflanzstelle in einer Felsspalte | Prolog |
+| S2 | Pförtnerhaus | Gernots Reich, Hausordnung an der Wand, Besucherbuch | Prolog |
+| S3 | Hof | Verbindet alle Häuser, Brunnen, Wetterstation | Prolog |
+| S4 | Haus 1 – Anzucht | Beete, Töpfe, Wärmelampen, Saatgutschrank | 1 |
+| S5 | Haus 2 – Tropen | Heizung kaputt, beschlagene Scheiben, Kletterwand | 1 |
+| S6 | Funkraum | Großes Funkgerät, Antenne auf dem Dach | 1 |
+| S7 | Haus 3 – Pilzkeller | Dunkel, feucht, Sporenkammern | 2 |
+| S8 | Haus 4 – Wasserwerk | Zisterne, Pumpen, Rohrsystem | 2 |
+| S9 | Murmeltierbau | Frau Pfiffs Tauschlager | 2 |
+| S10 | Seilbahn und Bergstation | Kabine hängt fest, Blick über das Tal | 2 |
+| S11 | Haus 5 – Wüste | Kakteen, Sand, Glasdach mit Sprung | 3 |
+| S12 | Haus 6 – Archiv | Saatgutbank, Laborbücher, Sporns altes Büro | 3 |
+| S13 | Stollen | Wurzeln der Mutterpflanze unter der Station | 3 |
+| S14 | Haus 7 | Die Mutterpflanze, Finale | 4 |
+
+Umfang: 14 Schauplätze mit zusammen rund 24 Szenen (manche Schauplätze haben 2 oder 3 Ansichten).
+
+## 4. Kapitel und Rätsel-Abhängigkeiten
+
+### Kapitelfolge
+
+Ein Kapitel ist ein Tag auf der Station. Zwischen 2 Kapiteln vergeht eine Nacht, und die Pflanzen wachsen (Kapitel 5).
+
+| Kapitel | Titel | Ziel | Neue Orte | Dauer |
+| --- | --- | --- | --- | --- |
+| Prolog | Bruchlandung | In die Station kommen, Funkkontakt, Samen pflanzen | S1–S3 | 15 min |
+| 1 | Anzucht | Strom wieder an, Funkraum öffnen, Gernot überzeugen | S4–S6 | 60 min |
+| 2 | Wasser | Wasser für die Station, Seilbahn frei machen, Ottokar spricht | S7–S10 | 75 min |
+| 3 | Wurzeln | Die Wahrheit über Sporn und Haus 7 | S11–S13 | 75 min |
+| 4 | Haus 7 | Haus 7 öffnen, Entscheidungen, Ende | S14 | 45 min |
+
+Der Umfang mit Prolog und 4 Kapiteln ist am 22.12.2026 entschieden. Gesamte Spielzeit beim ersten Durchspielen: rund 4,5 h. Mit allen Nebenrätseln und Enden: rund 7 h.
+
+### Rätsel-Abhängigkeiten über die Kapitel
+
+Das Diagramm zeigt die Hauptziele und wie Pflanzen über Nächte hinweg wirken. Gestrichelte Pfeile sind Wachstum über eine Nacht. Jedes Ziel mit einer Pflanze hat einen Ausweichweg (grau), damit man nie festhängt.
+
+```mermaid
+flowchart TD
+  subgraph P[Prolog]
+    P1[Funkgerät aus dem Wrack] --> P2[Funkkontakt mit Sporn]
+    P2 --> P3[Kiste öffnen]
+    P3 --> P4[Sämling in Topf pflanzen]
+    P5[Besucherausweis basteln] --> P6[Gernot lässt Mika herein]
+  end
+  subgraph K1[Kapitel 1: Anzucht]
+    A1[Sicherung im Saatgutschrank] --> A2[Strom an]
+    A2 --> A3[Funkraum offen]
+    A4[Leiterling säen] -.Nacht.-> B1
+    A5[Brummbovist-Sporen in Mauerritze] -.Nacht.-> B3
+    A6[Duftfahne pflanzen] -.Nacht.-> B5
+  end
+  subgraph K2[Kapitel 2: Wasser]
+    B1[Leiterling ist Leiter] --> B2[Dach von Haus 4]
+    B1x[Ausweich: Leiter aus Rohren bauen] --> B2
+    B3[Bovist sprengt Mauer] --> B4[Abkürzung zum Pilzkeller]
+    B3x[Ausweich: Gernot schließt auf nach Paragraf 88] --> B4
+    B5[Duftfahne lockt Frau Pfiff] --> B6[Tausch: Seilbahnkurbel]
+    B5x[Ausweich: Tausch gegen Glitzerfolie] --> B6
+    B2 --> B7[Zisterne läuft]
+    B4 --> B7
+    B6 --> B8[Seilbahn frei]
+    B9[Echolilie pflanzen] -.Nacht.-> C3
+  end
+  subgraph K3[Kapitel 3: Wurzeln]
+    B8 --> C1[Haus 5 und Archiv]
+    C1 --> C2[Laborbücher: Sporns Geheimnis]
+    C3[Echolilie spricht Gernots Kennwort] --> C4[Stollentür]
+    C3x[Ausweich: Gernot das Kennwort entlocken] --> C4
+    C4 --> C5[Wurzeln der Mutterpflanze]
+  end
+  subgraph K4[Kapitel 4: Haus 7]
+    C2 --> D1[Siegel von Haus 7]
+    C5 --> D1
+    D1 --> D2[Ottokar trifft die Mutterpflanze]
+    D2 --> D3{Entscheidung}
+    D3 --> E1[Ende: Abflug]
+    D3 --> E2[Ende: Neue Gärtnerin]
+    D3 --> E3[Ende: Wildwuchs]
+    D3 --> E4[Ende: Gernots Urlaub]
+  end
+  P4 -.Nacht.-> K1
+  P6 --> A1
+  A3 --> B7
+  B7 --> C1
+  classDef alt fill:#eee,stroke:#999,color:#555
+  class B1x,B3x,B5x,C3x alt
+```
+
+Die genaue Rätselliste je Kapitel entsteht in Meilenstein M3 bis M6 im Skript. Das Werkzeug `tools/graph` zeichnet den Abhängigkeitsgraphen dann aus dem Skript (Kapitel 9). Dieses Diagramm ist der Plan, das Skript ist die Wahrheit.
+
+### Regeln für Rätsel
+
+1. Jedes Rätsel hat einen Grund in der Geschichte. Mika weiß immer, was sie gerade will.
+2. Jedes Kapitel hat 2 bis 3 Ziele, die man in beliebiger Reihenfolge lösen kann.
+3. Jedes Rätsel, das eine gewachsene Pflanze braucht, hat einen Ausweichweg im selben Kapitel ohne diese Pflanze. Der Ausweichweg ist länger, aber nie schwerer zu finden.
+4. Kein Rätsel mit Zeitdruck, keine Reaktionsspiele, kein Pixelsuchen. Hotspots sind mindestens 44 × 44 CSS-Pixel groß.
+5. Kein Gegenstand geht unwiderruflich verloren, solange er noch gebraucht wird.
+6. Kombinationen müssen in der Welt Sinn ergeben. Absurde Lösungen sind erlaubt, wenn eine Figur sie vorher andeutet.
+7. Am Ende jedes Kapitels sind alle Rätsel des Kapitels erledigt oder übersprungen. Ein Kapitel nimmt keine offenen Rätsel ins nächste mit, nur Pflanzen.
+
+### Enden (Vorschlag)
+
+Das Ende hängt von der Entscheidung in Haus 7 und von Merkern aus dem ganzen Spiel ab.
+
+| Ende | Bedingung | Inhalt |
+| --- | --- | --- |
+| Abflug | Segler repariert, Ottokar bleibt bei der Mutterpflanze | Mika fliegt allein ins Tal. Die Station schläft weiter. |
+| Neue Gärtnerin | Gernot ist Freund (Merker), Mika bleibt | Mika übernimmt die Station mit Gernot und Ottokar. Sporn darf zurück. |
+| Wildwuchs | Mika öffnet Haus 7 ganz, ohne Sporns Plan | Die Mutterpflanze überwächst die Station, fröhlich und friedlich. Mika und Ottokar schauen vom Segler zu. |
+| Gernots Urlaub | Geheim: alle 4 Wachstumswege genutzt und Paragraf 412 gefunden | Gernot nimmt nach 3 Jahren den ersten Urlaub. Mika hütet die Station. |
+
+Nach dem ersten Ende kann man ab dem Beginn von Kapitel 4 neu spielen, um andere Enden zu sehen.
+
+## 5. Wachstum als Zeit
+
+Wachstum ist die eigene Mechanik des Spiels. Man pflanzt heute für morgen.
+
+### Begriffe
+
+| Begriff | Bedeutung |
+| --- | --- |
+| Pflanzgut | Samen, Ableger, Sporen oder Knolle im Inventar |
+| Pflanzstelle | Ort in einer Szene, an dem man Pflanzgut einsetzen kann: Beet, Topf, Ritze, Spalte |
+| Bedingung | Licht, Wasser, Wärme an der Pflanzstelle, je 0 bis 2 |
+| Stufe | Wachstumsstand einer Pflanze: 0 Pflanzgut, 1 Keimling, 2 Jungpflanze, 3 ausgewachsen |
+| Nacht | Zeitsprung zwischen 2 Kapiteln. Jede Pflanze prüft dann ihre Bedingungen. |
+| Zeitlampe | Gerät in Haus 1, das eine Pflanze innerhalb eines Kapitels um 1 Stufe wachsen lässt |
+| Ausweichweg | Lösung eines Rätsels ohne die Pflanze |
+
+### Regeln
+
+1. Man pflanzt, indem man Pflanzgut aus dem Inventar auf eine Pflanzstelle zieht.
+2. Jede Pflanzstelle hat feste Werte für Licht und Wärme. Wasser gibt man mit der Gießkanne dazu oder es kommt von selbst (Regen, Leck, Zisterne).
+3. In jeder Nacht prüft jede Pflanze ihre Bedingungen. Wenn alle erfüllt sind, wächst sie um 1 Stufe. Sonst bleibt sie auf ihrer Stufe.
+4. Eine Pflanze stirbt nie. Wenn eine Bedingung fehlt, „schmollt“ sie: Die Blätter hängen, und Mika macht eine Bemerkung dazu.
+5. Man kann eine Pflanze mit der Schaufel wieder ausgraben. Sie kommt als Pflanzgut ins Inventar zurück und verliert ihre Stufe.
+6. Die Zeitlampe lässt eine Pflanze sofort um 1 Stufe wachsen. Sie braucht pro Benutzung eine geladene Batterie. Batterien gibt es in jedem Kapitel durch ein Nebenrätsel. So gibt es auch innerhalb eines Kapitels einen Pflanzenweg.
+7. Die Wirkung einer Pflanze steht vorher im Pflanzenbuch, sobald man das Pflanzgut gefunden hat. Mika liest es beim ersten Fund vor.
+
+### Pflanzen (Vorschlag)
+
+| Pflanze | Pflanzgut | Bedingungen | Stufe 3 bewirkt | Ausweichweg |
+| --- | --- | --- | --- | --- |
+| Leiterling | Samen | Licht 1, Wasser 1 | Ranke mit Sprossen wie eine Leiter | Leiter aus Rohren bauen |
+| Brummbovist | Sporen | Licht 0, Wasser 2 | Pilz quillt in einer Ritze auf und sprengt die Mauer | Gernot schließt nach Paragraf 88 auf |
+| Duftfahne | Knolle | Licht 2, Wärme 1 | Blüte lockt Tiere an | Tausch gegen Glitzerfolie |
+| Echolilie | Samen | Licht 1, Wasser 1, Wärme 1 | Blüte spricht das zuletzt gehörte Wort nach | Gernot das Kennwort entlocken |
+| Schirmblatt | Ableger | Licht 1, Wasser 2 | Riesenblatt als Regenschirm oder Gleitschirm | Plane aus dem Wrack |
+| Leuchtflechte | Sporen | Licht 0, Wasser 1 | Leuchtet im Dunkeln | Taschenlampe aus Einzelteilen |
+| Funkenkraut | Samen | Licht 2, Wärme 2 | Wärmt seine Umgebung, taut Eis | Heizung reparieren |
+| Seilgras | Ableger | Licht 1, Wasser 1 | Zähe Halme als Seil | Seil aus dem Segler |
+| Wasserkürbis | Samen | Wasser 2, Wärme 1 | Hohler Kürbis als Schwimmer | Kanister aus dem Lager |
+| Der Sämling (Ottokar) | Samen aus der Kiste | wächst immer | Spricht, hilft im Finale | keiner nötig, wächst sicher |
+
+Das Spiel hat 9 Pflanzen plus den Sämling. Von jeder Pflanze gibt es 1 bis 2 Pflanzgut-Stücke. Mehr Pflanzgut gibt es nicht, damit die Entscheidung zählt: Wohin pflanze ich den einzigen Leiterling?
+
+### Was frühes Pflanzen bringt
+
+- Kürzere Wege und eigene Szenen mit Humor, zum Beispiel Gernot, der sich über den gesprengten Paragrafen 88 beschwert.
+- Erfolge (Kapitel 11) und das geheime Ende „Gernots Urlaub“.
+- Ottokar kommentiert jede Pflanze, die man gezogen hat, und erzählt im Finale davon.
+
+### Was bei Vergessen passiert
+
+- Am Ende eines Kapitels erinnert Sporn über Funk an leere Pflanzstellen. Sie nennt keine Lösung, nur den Hinweis „Die Beete in Haus 1 sehen traurig aus“.
+- Der Ausweichweg ist in jedem Fall verfügbar. Ein automatischer Test prüft das (Kapitel 12).
+
+## 6. Hinweise über Funk
+
+Kalle im Tal betreibt ein „Rätseltelefon“ (entschieden am 22.12.2026: Hinweise kommen von Kalle, nicht von Sporn). Man ruft ihn über das Funkgerät an, das Mika immer dabeihat. Hinweise sind nie Pflicht, nie kostenpflichtig und nie zeitlich gesperrt.
+
+### Stufen
+
+| Stufe | Name | Beispiel |
+| --- | --- | --- |
+| 1 | Stups | „Was willst du gerade? Ach ja, aufs Dach von Haus 4.“ |
+| 2 | Richtung | „Für hohe Dächer braucht man was Langes. Schau mal in Haus 1.“ |
+| 3 | Deutlich | „Der Leiterling von gestern ist inzwischen ziemlich lang.“ |
+| 4 | Lösung | „Zieh die Leiterling-Ranke an die Wand von Haus 4.“ |
+
+### Ablauf
+
+1. Mika tippt auf das Funkgerät in der Inventarleiste und wählt „Kalle anrufen“.
+2. Das Spiel sucht das nächste offene Ziel, das man von hier aus erreichen kann.
+3. Kalle gibt den Hinweis der nächsten Stufe zu diesem Ziel.
+4. Ein weiterer Anruf gibt die nächste Stufe. Nach Stufe 4 wiederholt Kalle die Lösung.
+5. Wenn es mehrere offene Ziele gibt, fragt Kalle, worum es geht, mit Auswahlknöpfen.
+
+Wenn der Pflanzenweg offen ist, führt der Hinweis zuerst zum Pflanzenweg. Sonst führt er zum Ausweichweg.
+
+**Zählung:** Das Spiel zählt Hinweise pro Kapitel. Es gibt keine Strafe. Nur der Erfolg „Ohne Kalle“ verlangt ein Kapitel ohne Hinweis.
+
+**Hotspot-Anzeige:** Langes Drücken zeigt immer alle Stellen, mit denen man etwas machen kann (Kapitel 8). Das zählt nicht als Hinweis.
+
+## 7. Dialoge
+
+- Dialoge laufen über Auswahlknöpfe, höchstens 4 gleichzeitig.
+- Eine schon benutzte Auswahl erscheint grau, bleibt aber wählbar. Neue Auswahlen haben einen Punkt.
+- Auswahlen können an Bedingungen hängen: Gegenstand im Inventar, Merker gesetzt, Pflanze auf Stufe 3.
+- Manche Auswahlen setzen Merker, die spätere Szenen und das Ende ändern. Beispiele: `gernot_friend`, `sporn_trust`, `paragraph_412`.
+- Jeder Dialog hat eine Auswahl zum Beenden, zum Beispiel „Ich muss weiter.“
+- Text erscheint Zeichen für Zeichen. Tippen zeigt die ganze Zeile, weiteres Tippen die nächste Zeile.
+- Das Gesprächsprotokoll zeigt die letzten 50 Zeilen. Man öffnet es über einen Knopf im Textfeld.
+- Funkgespräche haben einen eigenen Rahmen mit Rauschen am Rand. Mika steht dabei in der Szene und hält das Funkgerät.
+
+**Textlänge:** Eine Zeile im Textfeld hat höchstens 140 Zeichen auf Deutsch. Englisch ist meist kürzer. Ein Test prüft die Länge in beiden Sprachen.
+
+## 8. Bedienung
+
+Das Spiel läuft im Querformat. Im Hochformat zeigt es die Bitte, das Gerät zu drehen.
+
+### Touch
+
+| Geste | Wirkung |
+| --- | --- |
+| Tippen auf freie Fläche | Mika läuft dorthin |
+| Doppeltippen auf freie Fläche | Mika rennt dorthin |
+| Tippen auf Hotspot | Mika geht hin und führt die Standardaktion aus: nehmen, benutzen, reden oder durchgehen. Hat der Hotspot keine solche Aktion, sieht sie ihn an. Beim ersten Mal sagt sie etwas dazu. |
+| Langes Drücken (0,4 s) irgendwo | Alle Hotspots der Szene leuchten mit Namen auf, solange der Finger liegt |
+| Langes Drücken, dann Loslassen auf einem Hotspot | Mika sieht den Hotspot an, ohne hinzugehen. Loslassen neben einem Hotspot tut nichts. |
+| Gegenstand aus der Inventarleiste ziehen | Auf Hotspot: benutzen. Auf Pflanzstelle: pflanzen. Auf anderen Gegenstand: kombinieren. Loslassen außerhalb: zurück in die Leiste |
+| Tippen auf Gegenstand in der Leiste | Ansehen mit großem Bild und Beschreibung |
+| Tippen während Mika spricht | Ganze Zeile zeigen, dann nächste Zeile |
+
+**Standardaktion (entschieden am 22.12.2026):** Ein Tippen genügt für fast alles. Es gibt kein Verbmenü. Alle Aktionen sind mit einem Finger möglich, ohne Maus und ohne Tastatur:
+
+| Aktion | Touch | Maus |
+| --- | --- | --- |
+| Laufen | Tippen auf freie Fläche | Klick |
+| Nehmen, benutzen, reden, durchgehen | Tippen auf Hotspot | Klick |
+| Hotspot ansehen | Langes Drücken, auf dem Hotspot loslassen | Rechtsklick |
+| Alle Hotspots zeigen | Langes Drücken | Leertaste halten |
+| Gegenstand ansehen | Tippen in der Inventarleiste | Klick in der Leiste |
+| Gegenstand benutzen, pflanzen, kombinieren | Ziehen aus der Leiste | Ziehen aus der Leiste |
+
+Hotspots haben auf dem Handy eine Trefferfläche von mindestens 44 × 44 CSS-Pixel, auch wenn das Bild kleiner ist. Liegen zwei Hotspots näher als 44 px beieinander, wählt das Spiel den näheren zur Fingermitte und zeigt seinen Namen kurz an.
+
+- Beim Ziehen zeigt der Hotspot unter dem Finger seinen Namen und die Aktion, zum Beispiel „Leiterling auf Beet A pflanzen“. Erst das Loslassen führt sie aus.
+- Die Inventarleiste liegt unten, ist einklappbar und blättert ab 8 Gegenständen.
+- Oben rechts: Menü (Speichern, Laden, Einstellungen, Pflanzenbuch, Gesprächsprotokoll).
+- Ausgänge zeigen einen Pfeil, wenn man sie aufleuchten lässt. Doppeltippen auf einen Ausgang wechselt sofort die Szene.
+
+### Maus und Tastatur
+
+| Eingabe | Wirkung |
+| --- | --- |
+| Klick | wie Tippen |
+| Rechtsklick auf Hotspot | Ansehen |
+| Leertaste gedrückt halten | Hotspot-Anzeige |
+| Tab, Enter | Hotspots der Reihe nach wählen und benutzen |
+| I | Inventar, dann Pfeiltasten und Enter |
+| 1 bis 4 | Auswahl im Dialog |
+| Esc | Menü |
+
+### Barrierefreiheit
+
+- Kein Rätsel hängt nur an Farbe oder nur an Ton.
+- Textgröße in 3 Stufen, Textgeschwindigkeit in 3 Stufen oder sofort.
+- Option „Aktion bestätigen“: Tippen wählt, ein Haken führt aus.
+- `prefers-reduced-motion` schaltet Kamerafahrten und Partikel ab.
+- Screenreader: Hotspot-Namen und Dialoge in einer Live-Region. Vollständige Bedienbarkeit per Screenreader ist kein Ziel von Version 1.
+
+## 9. Grafikstil und Produktionsaufwand
+
+### Stil „Herbarium“ (Vorschlag)
+
+Die Welt sieht aus wie eine Collage aus einem Herbarium und Notizbuch. Das ist eigen und hält den Aufwand klein.
+
+- Szenen bestehen aus flachen Formen wie ausgeschnittenes Papier, in 3 Ebenen (hinten, Mitte, vorn).
+- Leichte Papierstruktur und feine Bleistiftlinien für Details. Beschriftungen in Handschrift wie Etiketten.
+- Jedes Gewächshaus hat eine Palette aus 5 Farben. Pflanzen sind die farbigsten Dinge im Bild.
+- Figuren sind Gliederpuppen aus 6 bis 10 Papierteilen (Kopf, Rumpf, Arme, Beine). Code bewegt die Teile. Es gibt keine Einzelbild-Animation.
+- Gesichter haben wenige Formen: Augen, Brauen, Mund in je 4 bis 6 Varianten. Daraus entstehen die Gefühle.
+- Pflanzen wachsen sichtbar: Jede Stufe ist eine eigene Zeichnung, der Übergang ist eine kurze Morph-Animation.
+- Szenen werden als SVG gezeichnet. Das Spiel zeigt sie scharf in jeder Auflösung.
+
+**Wer zeichnet (entschieden am 22.12.2026):** Claude zeichnet Szenen, Figuren, Gegenstände und Pflanzen als SVG-Code. So gibt es keine Lizenzfragen, und jede Grafik liegt als Text im Repo. Der Stil muss so schlicht sein, dass er sich gut als Code schreiben lässt: klare Pfade, wenige Verläufe, Papierstruktur als ein gemeinsames Muster.
+
+Das Aussehen darf sich nicht an ein bestehendes Adventure anlehnen. Vor Meilenstein M1 entstehen 3 Probebilder. Der Inhaber wählt daraus den Stil.
+
+### Ton und Musik
+
+- Pro Gewächshaus eine ruhige Musikschleife von 1 bis 2 min, dazu Wind, Tropfen und Rascheln.
+- Silbenlaute je Figur für die Textanzeige.
+- Musik und Klänge kommen aus gemeinfreien Sammlungen (CC0), entschieden am 22.12.2026. Jede Datei steht mit Quelle, Link, Abrufdatum und Lizenz in `docs/lizenzen.md`.
+- Dateien mit anderer Lizenz als CC0 dürfen nicht ins Spiel, auch nicht CC BY. Ein Test prüft, dass jede Ton-Datei in `docs/lizenzen.md` steht.
+
+### Produktionsaufwand (Schätzung)
+
+| Teil | Menge | Aufwand je Stück | Summe |
+| --- | --- | --- | --- |
+| Szenen | 24 | 6–10 h | 150–240 h |
+| Figuren (Gliederpuppen) | 6 | 8–14 h | 50–85 h |
+| Gegenstände (Szene und Inventar) | 60 | 0,5–1 h | 30–60 h |
+| Pflanzen mit 3 Stufen | 10 | 2–3 h | 20–30 h |
+| Geschichte, Rätselplan | 5 Kapitel | 10–20 h | 50–100 h |
+| Dialoge Deutsch | rund 2.500 Zeilen | 1–2 min | 40–80 h |
+| Übersetzung Englisch und Prüfung | rund 2.500 Zeilen | 0,5–1 min | 20–40 h |
+| Musik und Klänge (CC0 suchen, schneiden, abmischen) | 8 Schleifen, 80 Klänge | – | 20–40 h |
+| Engine, Skriptsprache, Werkzeuge | – | – | 150–250 h |
+| Tests, Spieltests, Feinschliff | – | – | 80–150 h |
+| **Summe** | | | **rund 610–1.080 h** |
+
+Die Grafik ist der größte Posten. Weil Claude die SVG-Grafik schreibt, sinkt der Aufwand des Inhabers für Grafik auf Auswahl und Abnahme. Meilenstein M1 misst den echten Aufwand an 2 Szenen. Danach wird die Schätzung neu gerechnet.
+
+## 10. Skript und Spielstand
+
+### Skriptsprache „Rankenskript“ (Vorschlag)
+
+Das Spiel beschreibt Szenen, Hotspots, Dialoge, Rätsel und Pflanzen in einer eigenen Skriptsprache. Dateien enden auf `.rk`, eine Datei pro Szene oder Dialog. Schlüsselwörter sind Englisch, Texte stehen auf Deutsch direkt im Skript. Der Übersetzer des Skripts zieht die Texte beim Bau in `de.json` heraus. Zur Laufzeit liest das Spiel alle Texte aus den Sprachkatalogen.
+
+**Szene mit Hotspots:**
+
+```
+scene gh1 "Haus 1 – Anzucht"
+  art gh1.svg
+  music gh1_loop
+  walk gh1.walk
+
+  spot bed_a "Beet A" at 412,520 size 120,60
+    planter light 1 heat 1
+    look:
+      mika "Ein leeres Beet. Wartet auf bessere Zeiten." #gh1.1
+    use watering_can:
+      water bed_a
+      mika "Prost." #gh1.2
+
+  spot cabinet "Saatgutschrank" at 820,300 size 90,160
+    use:
+      if not cabinet_open:
+        mika "Abgeschlossen. Natürlich." #gh1.3
+        hint goal power_on
+      else:
+        take fuse
+        mika "Eine Sicherung. Zwischen den Tütchen. Klar." #gh1.4
+
+  exit yard "Zum Hof" at 40,500 to yard.from_gh1
+```
+
+**Dialog mit Auswahl:**
+
+```
+dialog gernot_gate
+  gernot "Besucherausweis?" #gg.1
+  choose:
+    - "Ich bin die Kurierin." #gg.2
+      gernot "Paragraf 14: Kuriere melden sich 48 Stunden vorher an." #gg.3
+      again
+    - if has visitor_badge: "Hier, bitte." #gg.4
+      gernot "Laminiert. Ordentlich. Treten Sie ein." #gg.5
+      set gate_open
+      end
+    - once "Wie viele Paragrafen hat die Hausordnung?" #gg.6
+      gernot "412. Und einen geheimen." #gg.7
+      set heard_paragraph_412
+      again
+    - "Ich muss weiter." #gg.8
+      end
+```
+
+**Pflanze und Ziel für Hinweise:**
+
+```
+plant ladderling "Leiterling"
+  seed ladderling_seed
+  needs light 1 water 1
+  stages sprout vine ladder
+
+goal roof_gh4 "Aufs Dach von Haus 4"
+  done when roof_gh4_reached
+  via plant ladderling at stage 3 on wall_gh4
+  via alt pipes_ladder
+  hints:
+    1 "Was willst du gerade? Ach ja, aufs Dach von Haus 4." #h.r4.1
+    2 "Für hohe Dächer braucht man was Langes. Schau mal in Haus 1." #h.r4.2
+    3 "Der Leiterling von gestern ist inzwischen ziemlich lang." #h.r4.3
+    4 "Zieh die Leiterling-Ranke an die Wand von Haus 4." #h.r4.4
+```
+
+**Bausteine der Sprache:**
+
+| Baustein | Bedeutung |
+| --- | --- |
+| `scene`, `spot`, `exit`, `planter` | Szene, Hotspot, Ausgang, Pflanzstelle |
+| `look:`, `use:`, `use ITEM:`, `talk:` | Reaktionen eines Hotspots |
+| `dialog`, `choose`, `once`, `again`, `end`, `goto` | Dialoge und Sprünge |
+| `if`, `else`, `has`, `stage`, `chapter` | Bedingungen |
+| `set`, `clear`, `take`, `drop`, `give`, `combine` | Zustand ändern |
+| `plant`, `water`, `dig`, `grow` | Pflanzen |
+| `goal`, `via`, `via alt`, `hints` | Ziele, Lösungswege, Hinweise |
+| `mika`, `gernot`, `sporn`, `kalle`, `ottokar`, `pfiff` | Wer spricht |
+| `#id` | Feste Text-ID. Das Werkzeug `tools/rk-ids` vergibt fehlende IDs. |
+
+Ein Merker ist ein Name ohne Wert (gesetzt oder nicht). Zähler gibt es nur, wo nötig, zum Beispiel `count batteries`. Mehr Logik kann die Sprache nicht. Das hält sie prüfbar.
+
+**Warum eine eigene Sprache:** Bestehende Dialogsprachen beschreiben keine Szenen, Pflanzstellen und Ziele. Mit einer eigenen Sprache kann der Löser jeden Weg durch das Spiel prüfen (Kapitel 12).
+
+### Spielstand
+
+Das Spiel speichert lokal im `localStorage`. Ein Spielstand ist kleiner als 20 KB.
+
+| Schlüssel | Inhalt |
+| --- | --- |
+| `gw7.v1.settings` | Sprache, Textgröße, Textgeschwindigkeit, Lautstärke, Aktion bestätigen |
+| `gw7.v1.slot.auto` | Automatischer Spielstand, nach jedem Szenenwechsel und jedem gelösten Rätsel |
+| `gw7.v1.slot.1` … `gw7.v1.slot.3` | 3 Speicherplätze von Hand |
+| `gw7.v1.meta` | Gefundene Enden, Erfolge mit Zeitpunkt, Hinweiszähler, gesamte Spielzeit |
+| `truegames.progress` | Fortschritt für die TrueGames-App (Kapitel 11) |
+
+**Format eines Spielstands:**
+
+```js
+{
+  v: 1,                          // Format des Spielstands
+  script: "a1b2c3",              // Prüfsumme der Skriptversion
+  savedAt: "2026-12-22T18:00:00Z",
+  chapter: 2,
+  scene: "gh4", pos: [512, 540], facing: "left",
+  inventory: ["watering_can", "fuse", "ladderling_seed"],
+  flags: ["gate_open", "heard_paragraph_412"],
+  counters: { batteries: 1 },
+  plants: { bed_a: { plant: "ladderling", stage: 2, water: 1 } },
+  seen: ["gg.6"],                // benutzte Auswahlen (für grau)
+  hints: { roof_gh4: 2 },        // höchste Hinweisstufe je Ziel
+  playtime: 5400                 // Sekunden
+}
+```
+
+- Wenn sich das Skript ändert, prüft das Spiel beim Laden die Prüfsumme. Eine Migrationstabelle benennt alte Merker und Gegenstände um. Unbekannte Merker ignoriert das Spiel.
+- Man kann einen Spielstand als Datei exportieren und importieren (Menü „Daten“). So kann man das Gerät wechseln, ohne Server.
+- „Daten löschen“ unter Info löscht alle Schlüssel mit dem Präfix.
+
+## 11. Fortschritt und Katalog
+
+### Fortschritt für die TrueGames-App (`truegames.progress` v1)
+
+Das Spiel schreibt `localStorage['truegames.progress']` im Format v1 nach den Regeln in `truegames-catalog` (`docs/progress.md`, `schema/progress.v1.schema.json`, `tools/check-progress.mjs`). Es nutzt kein `xp` und kein `level`, nur Erfolge und Zahlen.
+
+| Erfolg (`id`) | Deutsch | Englisch |
+| --- | --- | --- |
+| `kapitel_1` … `kapitel_4` | Schließe Kapitel 1 … 4 ab | Finish chapter 1 … 4 |
+| `ende_abflug` | Ende: Abflug | Ending: Take-off |
+| `ende_gaertnerin` | Ende: Neue Gärtnerin | Ending: The new gardener |
+| `ende_wildwuchs` | Ende: Wildwuchs | Ending: Overgrown |
+| `ende_urlaub` | Geheimes Ende | Secret ending |
+| `gruener_daumen` | Nutze alle 4 Wachstumswege | Use all 4 growth paths |
+| `pflanzenbuch` | Ziehe jede Pflanze bis Stufe 3 | Grow every plant to stage 3 |
+| `ohne_kalle` | Schließe ein Kapitel ohne Hinweis ab | Finish a chapter without a hint |
+| `paragraf_412` | Finde den geheimen Paragrafen | Find the secret paragraph |
+
+| Zahl (`stats`) | Bezeichnung de / en |
+| --- | --- |
+| `kapitel` | Kapitel / Chapters |
+| `enden` | Gefundene Enden / Endings found |
+| `raetsel_prozent` | Gelöste Rätsel in Prozent / Puzzles solved (%) |
+| `pflanzen` | Gezogene Pflanzen / Plants grown |
+| `spielzeit_h` | Spielzeit in Stunden / Hours played |
+
+Das Spiel schreibt die Datei bei jedem Speichern neu. Den Zeitpunkt des ersten Erreichens merkt es sich in `gw7.v1.meta`.
+
+### Katalog-Eintrag (Entwurf)
+
+- `id: gewaechshaus-7`, Titel „Gewächshaus 7“ (englisch „Greenhouse 7“, prüfen). `type: pwa`, `orientation: landscape`, `durationMin: 30` (typische Sitzung), `offline: true`, `inGameAds: false`, `isOwnTitle: true`, `hasDemoOrLite: false`.
+- `ageRating.usk: 6` wegen der Bruchlandung (entschieden am 22.12.2026). Darum muss das Spiel selbst unter „Info“ einen Hinweis zur Altersfreigabe zeigen (`CONTRIBUTING.md`).
+- Kategorie: neue Kategorie `abenteuer` (entschieden am 22.12.2026). Sie muss vor dem Eintrag in `catalog.meta.json` von `truegames-catalog` stehen: `{ "id": "abenteuer", "title": { "de": "Abenteuer", "en": "Adventure" } }`.
+- `web.allowedHosts`: nur der eigene Host.
+- `saveInfo`: „Spielstand mit 3 Speicherplätzen nur auf diesem Gerät. Export als Datei möglich.“
+- `truegamesProgress: true`.
+- **Vollständig beim Eintrag:** Das Spiel kommt erst in den Katalog, wenn alle Kapitel und Enden fertig sind. Kein Kapitel darf gesperrt oder als „kommt bald“ angezeigt werden. Episoden gibt es nicht (entschieden am 22.12.2026).
+
+## 12. Tests
+
+| Ebene | Was | Werkzeug |
+| --- | --- | --- |
+| Skript | Übersetzer meldet Syntaxfehler mit Datei und Zeile; jede Text-ID ist eindeutig; jeder Gegenstand, Merker und Ausgang ist definiert | `node --test` |
+| Löser | Sucht alle Wege durch jedes Kapitel. Jedes Kapitel ist lösbar. Es gibt keinen Zustand ohne Weg zum Kapitelende (keine Sackgasse). | `tools/solve`, `node --test` |
+| Wachstum | Für jedes Ziel mit Pflanze: lösbar ohne diese Pflanze und ohne Zeitlampe (Ausweichweg) | `tools/solve` |
+| Enden | Jedes Ende ist erreichbar. Der Löser nennt den kürzesten Weg. | `tools/solve` |
+| Hinweise | Jedes Ziel hat 4 Hinweisstufen; in jedem erreichbaren Zustand findet das Hinweissystem ein offenes Ziel | `tools/solve` |
+| Laufzeit | Interpreter ohne Grafik: Aktion plus Zustand ergibt denselben neuen Zustand (deterministisch); Speichern und Laden ergeben denselben Zustand | `node --test` |
+| Spielstand | Migration aller alten Formate; kaputter Spielstand führt zu Meldung, nicht zum Absturz | `node --test` |
+| Lizenzen | jede Ton-, Schrift- und Bilddatei steht in `docs/lizenzen.md` mit CC0 oder eigener Herkunft | `node --test` |
+| Sprachen | gleiche Schlüssel in `de.json` und `en.json`, Zeilenlänge passt ins Textfeld, kein Text im Code | `node --test` |
+| Durchspielen | Der Löserweg läuft als Klickfolge im Browser durch jedes Kapitel, mit Touch-Emulation | Playwright |
+| Bedienung | Tippen, langes Drücken, Ziehen aus der Leiste, Querformat-Hinweis, Tastatur | Playwright |
+| Leistung | 60 Bilder pro Sekunde in der größten Szene auf einem Mittelklasse-Handy; Szenenwechsel unter 300 ms | Playwright mit CPU-Drosselung |
+| Fortschritt | `truegames.progress` besteht `tools/check-progress.mjs` | Node |
+| Datenschutz | nur eigener Host, keine Cookies, keine Anfragen nach außen | Playwright-Netzwerkprüfung |
+| Offline | Start ohne Netz nach erstem Besuch, alle Szenen im Cache | Playwright, Service Worker |
+| Spieltest | Mindestens 5 Personen spielen jedes Kapitel ohne Vorwissen. Gemessen: Hinweise pro Ziel, Stellen ohne Fortschritt über 5 min | Beobachtung, Notizen |
+
+## 13. Meilensteine
+
+1. **M0** Design abgenommen, Name „Gewächshaus 7“ in den Markenregistern geprüft. Repo `gewaechshaus-7` angelegt am 22.12.2026.
+2. **M1** Probe und Stil: 3 Probebilder als SVG von Claude, Inhaber wählt den Stil. Danach Prolog mit 2 Szenen als Prototyp: Laufen, Hotspots, Inventar, ein Dialog, eine Pflanze über eine Nacht. Misst den echten Aufwand pro Szene.
+3. **M2** Werkzeuge: Rankenskript-Übersetzer, Löser, Graph-Zeichner, Hinweissystem, Spielstand, Entwickleransicht (Merker setzen, Szene springen).
+4. **M3** Prolog und Kapitel 1 vollständig, mit Grafik, Musik und Tests. Erster Spieltest.
+5. **M4** Kapitel 2.
+6. **M5** Kapitel 3.
+7. **M6** Kapitel 4 und alle Enden. Ganze Geschichte auf Deutsch spielbar.
+8. **M7** Englisch, Barrierefreiheit, Feinschliff, Spieltest der ganzen Geschichte.
+9. **M8** Katalogreif: PWA offline, Screenshots, Kuratierungs-Checkliste, Katalog-Eintrag.
+
+Ein Test-Deploy erfolgt nur nach Freigabe des Inhabers. Der Katalog-Eintrag erfolgt erst nach M8.

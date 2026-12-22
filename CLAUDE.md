@@ -1,0 +1,9 @@
+# Hinweise für Claude
+
+- Antworte auf Deutsch.
+- Doku nach arc42 auf Deutsch, Schreibregeln in `truegames-core/docs/schreibregeln.md`. Neue Fachbegriffe zuerst ins Glossar (`docs/architektur.md`, Kapitel 12).
+- Spiel: `docs/spiel.md`. Architektur: `docs/architektur.md`. Offene Punkte: `docs/README.md`.
+- Eigenes Spiel: Genre und Mechaniken dürfen bekannt sein. Figuren, Orte, Namen, Witze und Aussehen müssen eigen sein. Kein Nachbau eines bestehenden Adventures.
+- Kein Server, kein Konto, kein TrueGames CoreService. Keine Fremd-Hosts, Schriften lokal. Musik und Klänge nur CC0, jede Datei in `docs/lizenzen.md`.
+- Committen, pushen und Cloudflare ändern nur auf ausdrückliche Anweisung des Inhabers. Geheimnisse nie ins Repo.
+- Status: Design als Entwurf (vor M0), noch kein Code.
