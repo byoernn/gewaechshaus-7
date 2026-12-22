@@ -1,0 +1,25 @@
+# Gegenstände von Kapitel 4
+
+item funkenbluete "Funkenkraut-Blüte"
+  look:
+    mika "Eine Blüte vom Funkenkraut. Sie ist heiß wie eine Tasse Tee, die man nicht trinken darf." #k4.it.funken
+
+item seilgras "Seilgras"
+  look:
+    mika "Ein Bündel Seilgras. Ich kann daran ziehen, so fest ich will. Es reißt nicht." #k4.it.seilgras
+
+item kletterseil "Kletterseil"
+  look:
+    mika "Das Sicherungsseil von der Kletterwand. Alt, aber fest." #k4.it.kletter
+
+item entlueftungsschluessel "Entlüftungsschlüssel"
+  look:
+    mika "Ein kleiner Vierkantschlüssel für Heizungsventile. Auf dem Anhänger steht „Frostschutz! Paragraf 140“." #k4.it.entluefter
+
+item messingsiegel "Messingsiegel"
+  look:
+    mika "Gernots Siegel von Haus 7. Es glänzt. Er hat es drei Jahre lang jeden Tag poliert." #k4.it.siegel
+
+item hausordnung_seite "Letzte Seite der Hausordnung"
+  look:
+    mika "„Paragraf 412. Der Hauswart darf Urlaub nehmen, wenn jemand die Station hütet.“" #k4.it.seite

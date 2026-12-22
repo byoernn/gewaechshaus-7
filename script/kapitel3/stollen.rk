@@ -29,6 +29,8 @@ scene stollen "Stollen"
           ottokar "Mama schläft. Wir kommen morgen. Versprochen." #so.wu.again
         else:
           set roots_seen
+          if has leuchtglas:
+            set weg_k3
           mika "Ich lege die Hand auf eine Wurzel. Sie ist warm. Ottokar raschelt aufgeregt." #so.wu.1
           ottokar "Mama. Das ist Mama. Sie schläft. Aber sie träumt von mir." #so.wu.2
           mika "Die Mutterpflanze aus dem Laborbuch. Ihre Wurzeln reichen unter die ganze Station." #so.wu.3

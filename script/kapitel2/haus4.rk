@@ -7,6 +7,7 @@ scene haus4 "Haus 4 – Wasserwerk"
   entry eingang 90,620
   entry leiter 820,590
   entry seilbahn 1190,610
+  layer haus4-ventil
   layer haus4-rohre when not got_rohre
   layer haus4-spind-offen when got_stiefel
   layer haus4-handrad when handrad_drauf
@@ -104,6 +105,25 @@ scene haus4 "Haus 4 – Wasserwerk"
       mika "Leiter aufgestellt, oben an die Luke gelehnt. Gernot würde das nie genehmigen." #h4.lu.leiter
     use rohre:
       mika "Lose Rohre sind keine Leiter. Ich muss sie irgendwie zusammenbinden." #h4.lu.rohre
+
+  spot ventil "Ventil Haus 7" at 470,250 size 76,90 stand 520,600
+    look:
+      if heizung_an:
+        mika "Das Ventil steht auf. Das Rohr nach Haus 7 ist warm und gluckert." #h4.ve.look2
+      else:
+        mika "Ein Ventil, beschriftet „Heizung Haus 7“. Eingefroren. Ohne Entlüftungsschlüssel geht da nichts." #h4.ve.look
+    use:
+      if heizung_an:
+        mika "Es läuft. Mehr auf geht nicht." #h4.ve.an
+      else:
+        mika "Mit bloßen Fingern bewegt sich das Ventil keinen Millimeter." #h4.ve.zu
+    use entlueftungsschluessel:
+      if heizung_an:
+        mika "Es läuft schon." #h4.ve.an2
+      else:
+        set heizung_an
+        set eis_weg
+        mika "Zischen, Gluckern, Klopfen. Heißes Wasser schießt in das Rohr nach Haus 7. Das Eis wird tauen." #h4.ve.auf
 
   exit hof "Zum Hof" at 0,280 size 60,440 stand 70,620 to hof.haus4
 

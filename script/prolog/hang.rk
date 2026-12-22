@@ -13,12 +13,29 @@ scene hang "Gletscherhang"
     if not intro_done:
       set intro_done
       mika "Gelandet. Mehr oder weniger. Eher weniger." #hang.intro1
-      mika "Der Segler ist hin. Bis ins Tal sind es drei Tage zu Fuß." #hang.intro2
+      mika "Das Steuerseil ist gerissen. Ohne Seil fliegt der Segler nicht, und bis ins Tal sind es drei Tage zu Fuß." #hang.intro2
       mika "Erst mal schauen, was noch heil ist." #hang.intro3
 
   spot cockpit "Cockpit" at 175,440 size 165,55 stand 300,614
     look:
-      mika "Das Cockpit. Die Haube hat einen Sprung, ich zum Glück nicht." #hang.cp.look
+      if segler_ok:
+        mika "Das neue Steuerseil sitzt. Der Segler ist flugbereit. Ich muss nur noch wollen." #hang.cp.look2
+      else:
+        mika "Das Cockpit. Die Haube hat einen Sprung. Das Steuerseil hängt schlaff herunter, gerissen." #hang.cp.look
+    use seilgras:
+      if segler_ok:
+        dialog segler_genug
+      else:
+        set segler_ok
+        set weg_k4
+        mika "Ich fädle das Seilgras ein und ziehe es fest. Es hält besser als das alte Seil. Der Segler ist flugbereit!" #hang.cp.seil1
+    use kletterseil:
+      if segler_ok:
+        dialog segler_genug
+      else:
+        set segler_ok
+        drop kletterseil
+        mika "Ich fädle das Kletterseil ein und ziehe es fest. Gernot würde sagen: gesichert. Der Segler ist flugbereit!" #hang.cp.seil2
     use:
       if not got_radio:
         set got_radio
@@ -65,7 +82,7 @@ scene hang "Gletscherhang"
       if not got_zange:
         set got_zange
         take zange
-        mika "Eine Zange. Der Rest ist für einen Segler, der nicht in drei Teilen liegt." #hang.wk.take
+        mika "Eine Zange. Ein Ersatzseil wäre schöner gewesen. Das habe ich natürlich nicht eingepackt." #hang.wk.take
       else:
         mika "Schraubenschlüssel in sieben Größen. Keiner passt zu dieser Lage." #hang.wk.leer
 

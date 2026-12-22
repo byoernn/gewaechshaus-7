@@ -10,6 +10,7 @@ import { readMeta, updateMeta, writeMeta } from './save/meta.mjs';
 import { buildProgress, writeProgress } from './save/progress.mjs';
 import { openDev } from './ui/dev.mjs';
 import * as sound from './audio/sound.mjs';
+import * as music from './audio/music.mjs';
 
 const $ = id => document.getElementById(id);
 const el = ui.el;
@@ -50,15 +51,29 @@ const itemName = id => t(`item.${id}`);
 let invCollapsed = !!store.settings().invCollapsed;
 // Ton: Einstellung lesen, Freigabe beim ersten Tippen oder Tastendruck
 sound.setEnabled(store.settings().sound !== false);
-for (const evName of ['pointerdown', 'keydown']) addEventListener(evName, () => sound.unlock(), { capture: true });
-function renderInv(highlight) {
+for (const evName of ['pointerdown', 'keydown']) addEventListener(evName, () => { sound.unlock(); if (state) music.setScene(state.scene); }, { capture: true });
+const INV_PAGE = 8;
+let invPage = 0;
+function renderInv(highlight, keep = null) {
   const bar = $('inv');
   if (highlight) invCollapsed = false;
   bar.classList.toggle('collapsed', invCollapsed);
   const toggle = el('button', { type: 'button', class: 'toggle', 'aria-expanded': String(!invCollapsed), 'aria-label': t('ui.inventory'),
     onclick: () => { invCollapsed = !invCollapsed; store.saveSettings({ ...store.settings(), invCollapsed }); renderInv(); } },
     invCollapsed || !state.inv.length ? `${t('ui.inventory')}${state.inv.length ? ` (${state.inv.length})` : ''}` : '‹');
-  bar.replaceChildren(toggle, ...(invCollapsed ? [] : state.inv).map(id => {
+  // Höchstens INV_PAGE Gegenstände sichtbar, sonst verdeckt die Leiste Hotspots unten rechts
+  const pages = Math.max(1, Math.ceil(state.inv.length / INV_PAGE));
+  if (highlight && state.inv.includes(highlight)) invPage = Math.floor(state.inv.indexOf(highlight) / INV_PAGE);
+  invPage = ((invPage % pages) + pages) % pages;
+  const shown = invCollapsed ? [] : state.inv.slice(invPage * INV_PAGE, (invPage + 1) * INV_PAGE);
+  const pager = (dir, label) => el('button', { type: 'button', class: 'toggle pager', 'aria-label': t(dir < 0 ? 'ui.inv.prev' : 'ui.inv.next'),
+    onclick: () => { invPage = (invPage + dir + pages) % pages; renderInv(); } }, label);
+  const more = !invCollapsed && pages > 1 ? [pager(1, `${invPage + 1}/${pages} ›`)] : [];
+  // keep: der Gegenstand, der gerade gezogen wird. Er bleibt im DOM, sonst endet das Ziehen.
+  const kept = keep && !shown.includes(keep.dataset.item) ? [keep] : [];
+  if (keep) Object.assign(keep.style, kept.length ? { visibility: 'hidden', position: 'absolute' } : { visibility: '', position: '' });
+  bar.replaceChildren(toggle, ...more, ...kept, ...shown.map(id => {
+    if (keep && keep.dataset.item === id) return keep;
     const b = el('button', { type: 'button', class: 'item' + (id === highlight ? ' new' : ''), 'data-item': id, 'aria-label': itemName(id), title: itemName(id) },
       el('img', { src: asset(`art/items/${itemIcon(game, state, id)}.svg`), alt: '', draggable: 'false' }));
     attachItem(b, id);
@@ -90,6 +105,10 @@ function attachItem(btn, id) {
     const g = $('ghost'); g.style.left = `${x - 48}px`; g.style.top = `${y - 80}px`;
     document.querySelectorAll('#inv .item.drop').forEach(n => n.classList.remove('drop'));
     stage.hover = null; stage.dragLabel = null; d.target = null;
+    // Über dem Blätterknopf kurz warten: nächste Seite (zum Kombinieren über Seiten hinweg)
+    const pg = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('#inv .pager');
+    if (pg && !d.pgT) d.pgT = setTimeout(() => { if (!d) return; d.pgT = null; d.flipped = true; invPage++; renderInv(null, btn); }, 450);
+    if (!pg && d.pgT) { clearTimeout(d.pgT); d.pgT = null; }
     const under = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('#inv .item');
     if (under && under.dataset.item !== id) {
       under.classList.add('drop');
@@ -110,7 +129,9 @@ function attachItem(btn, id) {
   const end = (e, cancel) => {
     if (!d) return;
     const dd = d; d = null;
+    if (dd.pgT) clearTimeout(dd.pgT);
     $('ghost').hidden = true;
+    if (dd.flipped) renderInv();
     document.querySelectorAll('#inv .item.drop').forEach(n => n.classList.remove('drop'));
     stage.hover = null; stage.dragLabel = null;
     if (dd.drag) $('toast').hidden = true;
@@ -176,7 +197,7 @@ async function play(events, { run = false } = {}) {
         await ui.say(who, t(ev.id), { choice: ev.choice, onChar: ch => sound.blip(ev.choice ? 'mika' : ev.who, ch) });
         break;
       }
-      case 'chapter': apply(); ui.hideSay(); sound.sfx.chapter(); await chapterCard(ev.n); break;
+      case 'chapter': apply(); ui.hideSay(); sound.sfx.chapter(); await chapterCard(ev.n); if (ev.n === 4) pendingK4 = true; break;
       case 'book': ui.toast(t('ui.book.new', { plant: t(`plant.${ev.plant}`) }), 2200); break;
       case 'grow': apply(); renderInv(); sound.sfx.grow(); break;
       case 'dig': apply(); renderInv(); break;
@@ -188,6 +209,7 @@ async function play(events, { run = false } = {}) {
         apply(); ui.hideSay();
         sound.sfx.scene();
         await stage.fadeTo(1);
+        music.setScene(ev.scene);
         await stage.setScene(ev.scene, game.scenes[ev.scene].entries[ev.entry], state);
         await stage.fadeTo(0);
         break;
@@ -242,10 +264,20 @@ function chapterCard(n) {
   });
 }
 
+// Ende: welches der 4 Enden, dazu „Anderes Ende ansehen“ ab dem Beginn von Kapitel 4 (spiel.md, Kapitel 4)
+const ENDINGS = ['abflug', 'gaertnerin', 'wildwuchs', 'urlaub'];
 function endCard() {
   return new Promise(() => {
-    const close = ui.card(el('h2', {}, t('ui.end.title')), el('p', {}, t('ui.end.text')),
-      el('div', {}, el('button', { type: 'button', class: 'btn', onclick: () => { close(); newGame(); } }, t('ui.new'))));
+    const e = ENDINGS.find(x => state.flags[`ende_${x}`]);
+    const k4 = store.read('kapitel4');
+    const close = ui.card(
+      e ? el('p', { class: 'kicker' }, t('ui.end.kicker')) : null,
+      el('h2', {}, e ? t(`ui.end.${e}`) : t('ui.end.title')),
+      el('p', {}, e ? t(`ui.end.${e}.text`) : t('ui.end.text')),
+      e ? el('p', {}, t('ui.end.count', { n: readMeta(storage).endings.length })) : null,
+      el('div', {},
+        e && k4 ? el('button', { type: 'button', class: 'btn', onclick: async () => { close(); await loadSave(k4); } }, t('ui.end.again')) : null,
+        el('button', { type: 'button', class: 'btn', onclick: () => { close(); newGame(); } }, t('ui.new'))));
   });
 }
 
@@ -254,10 +286,13 @@ const playtime = () => playBase + (performance.now() - playStart) / 1000;
 function makeSave() { return toSave(state, { script: SCRIPT, playtime: playtime(), facing: stage.mika.face < 0 ? 'left' : 'right' }); }
 // Automatisch speichern nach Szenenwechsel, erledigtem Ziel und Ende (spiel.md, Kapitel 10)
 let needsSave = false;
+let pendingK4 = false;
 function autosave() {
   if (!state || state.dialog) return;
   try {
     store.write('auto', makeSave());
+    // Stand vom Beginn von Kapitel 4 für „Anderes Ende ansehen“
+    if (pendingK4 && state.chapter === 4) { store.write('kapitel4', makeSave()); pendingK4 = false; }
     const meta = updateMeta(readMeta(storage), state, { playtime: playtime(), game });
     writeMeta(storage, meta);
     writeProgress(storage, buildProgress(meta, state, game));
@@ -269,6 +304,7 @@ addEventListener('visibilitychange', () => { if (document.visibilityState === 'h
 async function loadSave(save) {
   const r = fromSave(save, game, { script: SCRIPT });
   state = r.state; playBase = r.playtime; playStart = performance.now();
+  music.setScene(state.scene);
   await stage.setScene(state.scene, state.pos, state);
   stage.mika.face = r.facing === 'left' ? -1 : 1;
   renderInv();
@@ -277,6 +313,7 @@ async function loadSave(save) {
 
 async function newGame() {
   state = newState(game); playBase = 0; playStart = performance.now();
+  music.setScene(state.scene);
   await stage.setScene(state.scene, state.pos, state);
   renderInv();
   const r = begin(game, state);

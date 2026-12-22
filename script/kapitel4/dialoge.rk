@@ -1,0 +1,97 @@
+# Dialoge von Kapitel 4
+
+dialog sporn_k4
+  sporn "Kilo-Lima. Heute ist der Tag. Ich muss Ihnen noch etwas sagen. Aber nicht Ihnen allein." #s4.1
+  choose:
+    - once "Wem denn noch?" #s4.c1
+      sporn "Gernot. Ich schulde ihm eine Erklärung. Bringen Sie Ihr Funkgerät zu ihm." #s4.c1a
+      again
+    - once "Haus 7 ist vereist." #s4.c2
+      sporn "Die Heizung ist seit drei Jahren aus. Das Ventil sitzt im Wasserwerk. Oder Sie haben etwas Heißes gepflanzt?" #s4.c2a
+      again
+    - once "Mein Segler hat ein gerissenes Steuerseil." #s4.c3
+      sporn "Ein Seil also. Auf der Station gibt es Seile. Und Gras, das so heißt." #s4.c3a
+      again
+    - "Bis später." #s4.c9
+      sporn "Ich bin hier. Ende." #s4.c9a
+      end
+
+dialog gernot_sporn
+  mika "Gernot, hier will jemand mit Ihnen reden." #gs.1
+  sporn "Gernot? Hier ist Agathe. Agathe Sporn." #gs.2
+  gernot "Dr. Sporn. Sie haben Hausverbot. Paragraf 212. Auch über Funk." #gs.3
+  sporn "Ich weiß. Ich habe nach 22 Uhr gegossen. Aber ich muss Ihnen sagen, warum." #gs.4
+  sporn "Die Mutterpflanze trank nur nachts. Solange ich nachts goss, schlief sie ruhig." #gs.5
+  sporn "Dann durfte ich nicht mehr. Sie wurde durstig und wach. Und sie wuchs, um ihren Samen zu suchen." #gs.6
+  sporn "Es tut mir leid, Gernot. Ich hätte es Ihnen sagen müssen. Sie hatten recht mit Ihren Regeln. Nur nicht mit dieser." #gs.7
+  gernot "..." #gs.8
+  gernot "Sie haben Paragraf 212 also aus gutem Grund gebrochen." #gs.9
+  sporn "Und mein Plan war: Ottokar singt sie wieder in den Schlaf, und Mika bringt ihn ins Tal." #gs.10
+  ottokar "Nein! Ich will, dass Mama wach ist. Ich will sie kennenlernen!" #gs.11
+  gernot "Paragraf 2: Die Hausordnung dient den Bewohnern. Nicht umgekehrt." #gs.12
+  gernot "Das Hausverbot ist aufgehoben. Und das Siegel auch." #gs.13
+  set siegel_weg
+  set gernot_friend
+  take messingsiegel
+  gernot "Hier, das Siegel. Ich brauche es nicht mehr. Ich habe es drei Jahre lang poliert. Umsonst." #gs.14
+  mika "Nicht umsonst, Gernot. Es glänzt sehr schön." #gs.15
+  gernot "Das ist wahr. Danke, Frau Lorbeer." #gs.16
+  end
+
+dialog pfiff_k4
+  pfiff "Du schon wieder. Hast du was Glänzendes? Heute nehme ich nur Glänzendes." #p4.1
+  choose:
+    - once "Was haben Sie denn heute?" #p4.c1
+      pfiff "Eine Seite Papier. Sie flog vor drei Jahren aus Gernots Kasten. Mit Stempel! Sehr wertvoll." #p4.c1a
+      again
+    - if has messingsiegel: "Dieses Siegel gegen die Seite?" #p4.c2
+      pfiff "Messing! Poliert! Das ist das Glänzendste, was ich je gesehen habe. Abgemacht!" #p4.c2a
+      drop messingsiegel
+      take hausordnung_seite
+      set paragraph_412
+      mika "„Paragraf 412. Der Hauswart darf Urlaub nehmen, wenn jemand die Station hütet.“ Na sowas." #p4.c2b
+    - "Ich komme wieder." #p4.c9
+      pfiff "Mit Glanz. Sonst gar nicht." #p4.c9a
+      end
+
+dialog entscheidung
+  ottokar "Mama sagt, sie hat mich vermisst. Sie sagt, sie wird nicht mehr wuchern. Jetzt bin ich ja da." #en.1
+  ottokar "Und sie fragt, was du willst, Mika. Du hast mich hergebracht. Du darfst wählen." #en.2
+  choose:
+    - if segler_ok: "Ottokar, bleib bei deiner Mutter. Ich fliege heim." #en.c1
+      ottokar "Du kommst mich besuchen? Versprochen? Mit Gießkanne?" #en.c1a
+      mika "Versprochen. Mit Gießkanne." #en.c1b
+      set ende_abflug
+      mika "Am nächsten Morgen hebt der Segler ab. Unten winken ein Roboter, ein Murmeltier und eine sehr große Pflanze." #en.c1c
+      finish
+    - if gernot_friend: "Ich bleibe. Jemand muss hier nachts gießen." #en.c2
+      gernot "Nachts gießen. Paragraf 212 ist hiermit gestrichen. Willkommen, Gärtnerin Lorbeer." #en.c2a
+      sporn "Dann komme ich morgen hoch. Mit Kuchen. Ende." #en.c2b
+      set ende_gaertnerin
+      mika "Die Station Moosgrat wacht auf. Ich habe jetzt einen Roboter, eine Pflanze und sehr viele Beete." #en.c2c
+      finish
+    - if segler_ok: "Mach alle Fenster auf. Wachs, so viel du willst." #en.c3
+      ottokar "Wirklich? Mama, hast du gehört? Alle Fenster!" #en.c3a
+      set ende_wildwuchs
+      mika "Vom Segler aus sehe ich, wie die Station grün wird. Ganz oben, auf der höchsten Blüte, winkt Ottokar." #en.c3b
+      gernot "Paragraf 1: Die Hausordnung ist einzuhalten. Paragraf 1 hat heute frei." #en.c3c
+      finish
+    - if gernot_friend and paragraph_412: "Gernot, nimm Urlaub. Paragraf 412." #en.c4
+      gernot "Urlaub. Ich hatte noch nie Urlaub. Was macht man da?" #en.c4a
+      sporn "Man besucht alte Kollegen im Tal. Ich setze Teewasser auf." #en.c4b
+      set ende_urlaub
+      mika "Gernot fährt mit der Seilbahn ins Tal, den Besen unter dem Arm. Ottokar und ich hüten die Station." #en.c4c
+      finish
+    - "Ich muss noch etwas erledigen." #en.c9
+      ottokar "Wir warten. Wir sind Pflanzen. Warten können wir gut." #en.c9a
+      end
+
+dialog mutter_wacht
+  mika "Ein Rauschen geht durch Haus 7. Die Mutterpflanze öffnet ihre Blüten, eine nach der anderen." #mw.1
+  ottokar "Mama? Ich bin's. Ottokar. Mika hat mich gebracht." #mw.2
+  mika "Eine riesige Blüte senkt sich zu Ottokars Topf. Ganz sanft. Wie eine Umarmung." #mw.3
+  end
+
+dialog segler_genug
+  mika "Das Steuerseil sitzt schon. Ein Seil reicht." #sg.1
+  end

@@ -229,6 +229,44 @@ Kapitel 3 beginnt am Morgen im Funkraum. Mit der Seilbahn fährt Mika zur Bergst
 
 **Übergang zu Kapitel 4.** Nach dem Gespräch mit Sporn kommt die Nacht. Am Morgen zeigt das Spiel die Titelkarte „Haus 7“ und den Hinweis „Fortsetzung folgt“, bis M6 fertig ist.
 
+### Rätselliste Kapitel 4 (M6, 22.12.2026, überarbeitet nach Prüfung, vom Inhaber bestätigt)
+
+Kapitel 4 beginnt am Morgen im Funkraum. Ottokar ist aufgeregt. Haus 7 ist doppelt verschlossen: Die Tür ist vereist, und Gernots Siegel hängt davor (Paragraf 399). Mika will zur Mutterpflanze und will sich den Heimflug offen halten.
+
+| Ziel | Lösung mit Pflanze | Ausweichweg | Orte |
+| --- | --- | --- | --- |
+| Das Eis an Haus 7 tauen | Mika pflückt eine Blüte vom Funkenkraut im Wüstenbeet. Die Blüte ist heiß und taut das Eis. Mika kann jederzeit eine neue Blüte pflücken. | Ventil „Heizung Haus 7“ im Wasserwerk aufdrehen. Das Ventil ist seit Kapitel 2 sichtbar und klemmt. Den Entlüftungsschlüssel holt Mika von der Werkzeugwand im Pförtnerhaus. | Haus 5, Hof, Haus 4, Pförtnerhaus |
+| Gernots Siegel lösen | kein Pflanzenweg. Mika hält das Funkgerät an Gernot. Sporn entschuldigt sich selbst und erklärt Paragraf 212: Die Mutterpflanze trank nur nachts. Als Sporn nicht mehr gießen durfte, wachte sie auf und wucherte. Gernot hebt das Hausverbot und das Siegel auf. Mika bekommt das Messingsiegel. Merker `gernot_friend`. | entfällt (kein Pflanzenweg) | Hof, Funk |
+| Den Segler flugbereit machen | Seilgras aus dem Felsbeet an der Bergstation ersetzt das gerissene Steuerseil. | Kletterseil aus Haus 2. Gernot gibt es heraus, weil Mika jetzt nicht mehr klettert (Paragraf 133, das Seil war die Sicherung). | Bergstation, Haus 2, Gletscherhang |
+| Die Mutterpflanze wecken | Hinter den Ranken schläft die Mutterpflanze. Ottokar „erzählt“ ihr von Mikas Pflanzen. Mika zeigt dazu ein Ding aus eigenen Pflanzen: Echolilien-Blüte, Funkenkraut-Blüte, Glas mit Leuchtflechte oder Seilgras. | Mika liest das Laborbuch vor. Sporns letzte Seite weckt sie auch. | Haus 7 |
+
+**Vorher anlegen (kleine Änderungen in Prolog bis Kapitel 2).**
+- Gletscherhang: Der Segler ist heil bis auf das gerissene Steuerseil. Der Text „in drei Teilen“ wird geändert.
+- Wasserwerk: Spot „Ventil Haus 7“ mit Text „Eingefroren. Ohne Entlüftungsschlüssel geht da nichts.“
+- Haus 2: Das Seil an der Kletterwand ist sichtbar.
+- Ottokar summt seine Melodie auch ohne Zeitlampe. In Haus 7 öffnet sie die Ranken.
+
+**Sporns Plan.** Im Gespräch mit Gernot sagt Sporn auch, was sie wollte: Ottokar sollte die Mutterpflanze in den Schlaf singen und dann mit Mika ins Tal fliegen. Ottokar will das nicht. Er will, dass seine Mutter wach ist.
+
+**Neue Szene S14 Haus 7.** Ein Raum. Vorn liegen die Ranken, hinten schläft die Mutterpflanze unter dem kaputten Glasdach. Der Hof bekommt Ebenen für Eis, Siegel und die offene Tür.
+
+**Entscheidung.** Die Mutterpflanze wacht auf und antwortet nur mit Blüten und Rascheln, Ottokar übersetzt. Dann wählt Mika:
+
+| Auswahl | Bedingung | Ende |
+| --- | --- | --- |
+| „Ottokar, bleib bei deiner Mutter. Ich fliege heim.“ | Segler flugbereit | Abflug: Die Mutterpflanze ist ruhig, weil ihr Samen da ist. Mika fliegt allein ins Tal. |
+| „Ich bleibe. Jemand muss hier nachts gießen.“ | `gernot_friend` | Neue Gärtnerin: Mika bleibt mit Gernot und Ottokar. Sporn kommt zurück. |
+| „Mach alle Fenster auf. Wachs, so viel du willst.“ | Segler flugbereit | Wildwuchs: Die Mutterpflanze wuchs nur aus Sehnsucht nach ihrem Samen. Jetzt wächst sie fröhlich über die Station. Ottokar winkt von oben, Mika schaut vom Segler zu. |
+| „Gernot, nimm Urlaub. Paragraf 412.“ | `gernot_friend` und `paragraph_412` | Gernots Urlaub: Gernot fährt nach 3 Jahren ins Tal und besucht Sporn. Mika und Ottokar hüten die Station. |
+
+**Paragraf 412 (geheim).** Die letzte Seite der Hausordnung fehlt. Frau Pfiff hat sie in ihrem Tauschlager. Sie tauscht sie gegen das Messingsiegel, denn es glänzt. Darauf steht: „Paragraf 412. Der Hauswart darf Urlaub nehmen, wenn jemand die Station hütet.“ Merker `paragraph_412`.
+
+**Erfolg `gruener_daumen`.** Die 4 Wachstumswege sind: ein Pflanzenweg in Kapitel 2, einer in Kapitel 3, einer in Kapitel 4 und die Zeitlampe. Das ist nur ein Erfolg und keine Bedingung für ein Ende.
+
+**Nach dem Ende.** Nach dem Abspann zeigt das Spiel „Anderes Ende ansehen“. Das lädt den Stand vom Beginn von Kapitel 4.
+
+**Nicht mehr im Spiel:** Schirmblatt und Wasserkürbis. Für sie gibt es kein Kapitel mehr, in dem sie wachsen könnten. In Kapitel 4 gibt es keine Batterie, weil nach Kapitel 4 keine Nacht mehr kommt.
+
 ### Regeln für Rätsel
 
 1. Jedes Rätsel hat einen Grund in der Geschichte. Mika weiß immer, was sie gerade will.
@@ -245,10 +283,10 @@ Das Ende hängt von der Entscheidung in Haus 7 und von Merkern aus dem ganzen Sp
 
 | Ende | Bedingung | Inhalt |
 | --- | --- | --- |
-| Abflug | Segler repariert, Ottokar bleibt bei der Mutterpflanze | Mika fliegt allein ins Tal. Die Station schläft weiter. |
-| Neue Gärtnerin | Gernot ist Freund (Merker), Mika bleibt | Mika übernimmt die Station mit Gernot und Ottokar. Sporn darf zurück. |
-| Wildwuchs | Mika öffnet Haus 7 ganz, ohne Sporns Plan | Die Mutterpflanze überwächst die Station, fröhlich und friedlich. Mika und Ottokar schauen vom Segler zu. |
-| Gernots Urlaub | Geheim: alle 4 Wachstumswege genutzt und Paragraf 412 gefunden | Gernot nimmt nach 3 Jahren den ersten Urlaub. Mika hütet die Station. |
+| Abflug | Segler repariert, Ottokar bleibt bei der Mutterpflanze | Mika fliegt allein ins Tal. Die Mutterpflanze ist ruhig, weil ihr Samen da ist. |
+| Neue Gärtnerin | Gernot ist Freund (Merker, in Kapitel 4 immer gesetzt), Mika bleibt | Mika übernimmt die Station mit Gernot und Ottokar. Sporn darf zurück. |
+| Wildwuchs | Segler repariert, Mika öffnet Haus 7 ganz, gegen Sporns Plan | Die Mutterpflanze überwächst die Station, fröhlich und friedlich. Ottokar winkt von oben, Mika schaut vom Segler zu. |
+| Gernots Urlaub | Geheim: Gernot ist Freund und Paragraf 412 gefunden (geändert am 22.12.2026) | Gernot nimmt nach 3 Jahren den ersten Urlaub und besucht Sporn im Tal. Mika und Ottokar hüten die Station. |
 
 Nach dem ersten Ende kann man ab dem Beginn von Kapitel 4 neu spielen, um andere Enden zu sehen.
 
@@ -286,14 +324,12 @@ Wachstum ist die eigene Mechanik des Spiels. Man pflanzt heute für morgen.
 | Brummbovist | Sporen | Licht 0, Wasser 2 | Pilz quillt in einer Ritze auf und sprengt die Mauer | Gernot schließt nach Paragraf 88 auf |
 | Duftfahne | Knolle | Licht 2, Wärme 1 | Blüte lockt Tiere an | Tausch gegen Glitzerfolie |
 | Echolilie | Samen | Licht 1, Wasser 1, Wärme 1 | Blüte spricht das zuletzt gehörte Wort nach | Gernot das Kennwort entlocken |
-| Schirmblatt | Ableger | Licht 1, Wasser 2 | Riesenblatt als Regenschirm oder Gleitschirm | Plane aus dem Wrack |
 | Leuchtflechte | Sporen | Licht 0, Wasser 1 | Leuchtet im Dunkeln | Taschenlampe aus Einzelteilen |
-| Funkenkraut | Samen | Licht 2, Wärme 2 | Wärmt seine Umgebung, taut Eis | Heizung reparieren |
-| Seilgras | Ableger | Licht 1, Wasser 1 | Zähe Halme als Seil | Seil aus dem Segler |
-| Wasserkürbis | Samen | Wasser 2, Wärme 1 | Hohler Kürbis als Schwimmer | Kanister aus dem Lager |
+| Funkenkraut | Samen | Licht 2, Wärme 2 | Wärmt seine Umgebung, taut Eis | Heizungsventil im Wasserwerk |
+| Seilgras | Ableger | Licht 1, Wasser 1 | Zähe Halme als Seil | Kletterseil aus Haus 2 |
 | Der Sämling (Ottokar) | Samen aus der Kiste | wächst immer | Spricht, hilft im Finale | keiner nötig, wächst sicher |
 
-Das Spiel hat 9 Pflanzen plus den Sämling. Von jeder Pflanze gibt es 1 bis 2 Pflanzgut-Stücke. Mehr Pflanzgut gibt es nicht, damit die Entscheidung zählt: Wohin pflanze ich den einzigen Leiterling?
+Das Spiel hat 7 Pflanzen plus den Sämling (Schirmblatt und Wasserkürbis gestrichen am 22.12.2026). Von jeder Pflanze gibt es 1 bis 2 Pflanzgut-Stücke. Mehr Pflanzgut gibt es nicht, damit die Entscheidung zählt: Wohin pflanze ich den einzigen Leiterling?
 
 ### Was frühes Pflanzen bringt
 
@@ -362,6 +398,7 @@ Das Spiel läuft im Querformat. Im Hochformat zeigt es die Bitte, das Gerät zu 
 | Langes Drücken (0,4 s) irgendwo | Alle Hotspots der Szene leuchten mit Namen auf, solange der Finger liegt |
 | Langes Drücken, dann Loslassen auf einem Hotspot | Mika sieht den Hotspot an, ohne hinzugehen. Loslassen neben einem Hotspot tut nichts. |
 | Gegenstand aus der Inventarleiste ziehen | Auf Hotspot: benutzen. Auf Pflanzstelle: pflanzen. Auf anderen Gegenstand: kombinieren. Loslassen außerhalb: zurück in die Leiste |
+| Gegenstand auf den Blätterknopf ziehen und kurz halten | Die Leiste zeigt die nächste Seite. So kann man auch Gegenstände von verschiedenen Seiten kombinieren. |
 | Tippen auf Gegenstand in der Leiste | Ansehen mit großem Bild und Beschreibung. Hat der Gegenstand eine eigene Aktion (zum Beispiel das Funkgerät), zeigt die Ansicht den Knopf „Benutzen“. |
 | Gegenstand auf Mika ziehen | Gegenstand benutzen, wie der Knopf „Benutzen“ |
 | Tippen während Mika spricht | Ganze Zeile zeigen, dann nächste Zeile |
@@ -380,7 +417,7 @@ Das Spiel läuft im Querformat. Im Hochformat zeigt es die Bitte, das Gerät zu 
 Hotspots haben auf dem Handy eine Trefferfläche von mindestens 44 × 44 CSS-Pixel, auch wenn das Bild kleiner ist. Liegen zwei Hotspots näher als 44 px beieinander, wählt das Spiel den näheren zur Fingermitte und zeigt seinen Namen kurz an.
 
 - Beim Ziehen zeigt der Hotspot unter dem Finger seinen Namen und die Aktion, zum Beispiel „Leiterling auf Beet A pflanzen“. Erst das Loslassen führt sie aus.
-- Die Inventarleiste liegt unten, ist einklappbar und blättert ab 8 Gegenständen.
+- Die Inventarleiste liegt unten, ist einklappbar und blättert ab 8 Gegenständen (gebaut in M6). Sonst verdeckt sie Hotspots unten rechts.
 - Oben rechts: Menü (Speichern, Laden, Einstellungen, Pflanzenbuch, Gesprächsprotokoll).
 - Ausgänge zeigen einen Pfeil, wenn man sie aufleuchten lässt. Doppeltippen auf einen Ausgang wechselt sofort die Szene.
 
@@ -426,8 +463,9 @@ Das Aussehen darf sich nicht an ein bestehendes Adventure anlehnen. Die 3 Probeb
 
 - Pro Gewächshaus eine ruhige Musikschleife von 1 bis 2 min, dazu Wind, Tropfen und Rascheln.
 - Silbenlaute je Figur für die Textanzeige.
-- Musik und Klänge kommen aus gemeinfreien Sammlungen (CC0), entschieden am 22.12.2026. Jede Datei steht mit Quelle, Link, Abrufdatum und Lizenz in `docs/lizenzen.md`.
-- Dateien mit anderer Lizenz als CC0 dürfen nicht ins Spiel, auch nicht CC BY. Ein Test prüft, dass jede Ton-Datei in `docs/lizenzen.md` steht.
+- Musik und Klänge erzeugt der Browser (Web Audio), entschieden am 22.12.2026 (P25, P29). Das Spiel hat keine Audiodateien.
+- Musik: ruhige Flächen und eine Spieluhr. Jede Szene gehört zu einer Stimmung (draußen, Station, Haus, Wüste, dunkel, Funk, Finale). Ottokars Melodie kommt in jeder Stimmung vor.
+- Kommen später doch Dateien dazu, gilt: nur CC0, nicht CC BY. Jede Datei steht dann mit Quelle, Link, Abrufdatum und Lizenz in `docs/lizenzen.md`.
 
 ### Produktionsaufwand (Schätzung)
 
@@ -661,7 +699,7 @@ Das Spiel schreibt die Datei bei jedem automatischen Speichern neu. `raetsel_pro
 4. **M3** Prolog und Kapitel 1 vollständig, mit Grafik, Musik und Tests. Erster Spieltest. **Gebaut und abgenommen am 22.12.2026.** Fertig: 4 neue Szenen (Hof, Haus 1, Haus 2, Funkraum), Rätsel nach der Rätselliste in Kapitel 4, Pflanzenbuch, Protokoll, Silbenlaute und Klänge, Tests bis zum Ende von Kapitel 1. Offen: Musik (Entscheidung des Inhabers) und der Spieltest selbst ([spieltest.md](spieltest.md)).
 5. **M4** Kapitel 2. **Gebaut und abgenommen am 22.12.2026.** Fertig: 4 neue Szenen (Pilzkeller, Wasserwerk, Dach, Seilbahn), Frau Pfiff, 4 Ziele mit Pflanzenweg und Ausweichweg nach der Rätselliste in Kapitel 4, Pflanzgut für Kapitel 3, Durchlauf im Browser bis zum Ende von Kapitel 2.
 6. **M5** Kapitel 3. **Gebaut und abgenommen am 22.12.2026.** Fertig: 4 neue Szenen (Bergstation, Haus 5, Haus 6, Stollen), 4 Ziele nach der Rätselliste in Kapitel 4, Pflanzgut für Kapitel 4, Durchlauf im Browser bis zum Ende von Kapitel 3.
-7. **M6** Kapitel 4 und alle Enden. Ganze Geschichte auf Deutsch spielbar.
+7. **M6** Kapitel 4. **Gebaut und abgenommen am 22.12.2026.** Fertig: Haus 7, 5 Ziele, 4 Enden mit „Anderes Ende ansehen“, Musik im Browser, Durchlauf im Browser bis zum Ende „Abflug“. Die ganze Geschichte ist auf Deutsch spielbar. Offen: englische Texte, Spieltest.
 8. **M7** Englisch, Barrierefreiheit, Feinschliff, Spieltest der ganzen Geschichte.
 9. **M8** Katalogreif: PWA offline, Screenshots, Kuratierungs-Checkliste, Katalog-Eintrag.
 

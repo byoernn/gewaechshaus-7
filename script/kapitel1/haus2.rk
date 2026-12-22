@@ -5,6 +5,7 @@ scene haus2 "Haus 2 – Tropen"
   walk 40,530 1260,530 1270,712 40,712
   depth 530 0.56 712 0.72
   entry eingang 1200,620
+  layer haus2-seil when not got_kletterseil
   layer haus2-sporen when not got_sporen
   layer haus2-knolle when not got_knolle
   layer haus2-stift when not got_stift
@@ -46,14 +47,21 @@ scene haus2 "Haus 2 – Tropen"
 
   spot kletterwand "Kletterwand" at 470,160 size 240,280 stand 600,560
     look:
-      mika "Eine Kletterwand für Pflanzen. Die Pflanzen sind weg. Die Griffe sind geblieben." #h2.kw.look
+      mika "Eine Kletterwand für Pflanzen. Die Pflanzen sind weg. Die Griffe und das Sicherungsseil sind geblieben." #h2.kw.look
     use:
-      if chapter >= 2 and not got_kabel:
-        set got_kabel
-        take kabelbinder
-        mika "An der Kletterwand hängt ein Bündel Kabelbinder. Für Pflanzen gedacht. Jetzt für mich." #h2.kw.kabel
+      if chapter >= 4 and not got_kletterseil:
+        gernot "Klettern nur mit Sicherung. Paragraf 133." #h2.kw.k4a
+        mika "Ich will nicht klettern. Ich will nur das Seil." #h2.kw.k4b
+        gernot "Ein Seil ohne Kletterer ist keine Sicherung. Dann dürfen Sie es nehmen." #h2.kw.k4c
+        set got_kletterseil
+        take kletterseil
       else:
-        gernot "Klettern nur mit Sicherung. Paragraf 133." #h2.kw.use
+        if chapter >= 2 and not got_kabel:
+          set got_kabel
+          take kabelbinder
+          mika "An der Kletterwand hängt ein Bündel Kabelbinder. Für Pflanzen gedacht. Jetzt für mich." #h2.kw.kabel
+        else:
+          gernot "Klettern nur mit Sicherung. Paragraf 133." #h2.kw.use
 
   spot kasten "Sicherungskasten" at 820,256 size 110,156 stand 875,580
     look:

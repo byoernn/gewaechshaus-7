@@ -153,6 +153,16 @@ test('Löser: Ausweichweg, Ziele, Hinweise, Abdeckung der Texte', async () => {
   assert.deepEqual(r.neverOpen, []);
   assert.equal(r.noHint.length, 0);
   assert.deepEqual(r.undone, []);
-  const cov = coverage(game, { starts: r.all, walks: 1500, len: 80 }); r.shown.forEach(id => cov.add(id)); plantCoverage(game, r.starts).forEach(id => cov.add(id));
+  const cov = coverage(game, { starts: r.all, walks: 1500, len: 80 }); r.shown.forEach(id => cov.add(id)); plantCoverage(game, r.starts, r.all).forEach(id => cov.add(id));
   assert.deepEqual(unusedTexts(game, texts, cov), []);
+  // Alle 4 Enden sind erreichbar: aus jedem Zustand mit wacher Mutterpflanze jede Auswahl probieren
+  const ends = new Set();
+  for (const w of r.all.filter(x => x.flags.mutter_wach && !x.dialog)) {
+    const d = step(game, { ...structuredClone(w), scene: 'haus7' }, { t: 'use', spot: 'mutter' }).state;
+    for (const o of visibleOptions(game, d)) {
+      const e = step(game, d, { t: 'choose', id: o.id }).state;
+      if (e.finished) Object.keys(e.flags).filter(f => f.startsWith('ende_')).forEach(f => ends.add(f));
+    }
+  }
+  assert.deepEqual([...ends].sort(), ['ende_abflug', 'ende_gaertnerin', 'ende_urlaub', 'ende_wildwuchs']);
 });

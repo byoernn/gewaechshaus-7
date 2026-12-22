@@ -35,6 +35,15 @@ export function updateMeta(meta, state, { now = new Date().toISOString(), playti
     const done = Object.entries(game.goals ?? {}).filter(([, g]) => test(game, state, g.done)).map(([id]) => id);
     m.goalsDone = [...new Set([...m.goalsDone, ...done])];
   }
+  // Enden und Erfolge aus Merkern des Skripts (spiel.md, Rätselliste Kapitel 4)
+  const f = state.flags ?? {};
+  for (const e of ['abflug', 'gaertnerin', 'wildwuchs', 'urlaub']) {
+    if (!f[`ende_${e}`] || !state.finished) continue;
+    if (!m.endings.includes(e)) m.endings.push(e);
+    m.achievements[`ende_${e}`] ??= now;
+  }
+  if (f.paragraph_412) m.achievements.paragraf_412 ??= now;
+  if (f.weg_k2 && f.weg_k3 && f.weg_k4 && f.lamp_used) m.achievements.gruener_daumen ??= now;
   const grown = Object.values(state.planters ?? {}).filter(p => p.stage >= 1).map(p => p.plant);
   m.grown = [...new Set([...m.grown, ...grown])];
   m.playtime = Math.max(m.playtime, Math.round(playtime));

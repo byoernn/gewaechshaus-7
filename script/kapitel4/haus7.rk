@@ -1,0 +1,99 @@
+# Szene: Haus 7, die Mutterpflanze
+
+scene haus7 "Haus 7"
+  art haus7
+  walk 40,560 1240,560 1260,712 20,712
+  depth 560 0.58 712 0.72
+  entry eingang 120,630
+  layer haus7-ranken when not ranken_offen
+  layer haus7-wach when mutter_wach
+
+  on enter:
+    if not haus7_seen:
+      set haus7_seen
+      mika "Haus 7. Es ist warm und grün und still. Ganz hinten atmet etwas sehr Großes." #h7.intro1
+      ottokar "Mama! Da ist sie. Mika, ich zittere. Hmm-hmm-hmmm." #h7.intro2
+
+  spot ranken "Ranken" at 380,120 size 300,440 stand 340,620
+    look:
+      if ranken_offen:
+        mika "Die Ranken haben einen Gang gebildet. Wie ein Tor aus Blättern." #h7.ra.look2
+      else:
+        mika "Ranken, dick wie Arme, versperren den Weg. Sie bewegen sich im Takt von Ottokars Summen." #h7.ra.look
+    use:
+      if ranken_offen:
+        mika "Der Weg ist frei." #h7.ra.frei
+      else:
+        mika "Ich drücke dagegen. Die Ranken drücken freundlich zurück. Mit Kraft komme ich hier nicht weiter." #h7.ra.nein
+    use topf:
+      if ranken_offen:
+        ottokar "Sie hören mir zu! Sie hören mir wirklich zu." #h7.ra.topf2
+      else:
+        set ranken_offen
+        mika "Ottokar, sing für sie. Deine Melodie." #h7.ra.topf1
+        ottokar "Hmm-hmm-hmmm, hmm-hmm-hmmmm." #h7.ra.topf3
+        mika "Die Ranken lauschen. Dann rollen sie sich zur Seite, eine nach der anderen." #h7.ra.topf4
+
+  spot mutter "Mutterpflanze" at 720,60 size 500,500 stand 760,640
+    look:
+      if mutter_wach:
+        mika "Die Mutterpflanze ist wach. Ihre Blüten drehen sich zu Ottokar wie Sonnenblumen zur Sonne." #h7.mu.look3
+      else:
+        if ranken_offen:
+          mika "Die Mutterpflanze. Riesig, und sie schläft. Ottokar flüstert: „Erzähl ihr von uns.“" #h7.mu.look2
+        else:
+          mika "Hinter den Ranken sehe ich Blätter, so groß wie Segel." #h7.mu.look
+    use:
+      if not ranken_offen:
+        mika "Die Ranken lassen mich nicht durch." #h7.mu.zu
+      else:
+        if mutter_wach:
+          dialog entscheidung
+        else:
+          ottokar "Sie schläft tief. Zeig ihr etwas, das du gepflanzt hast. Oder lies ihr vor. Sie mag Stimmen." #h7.mu.tipp
+    use echobluete:
+      if ranken_offen and not mutter_wach:
+        set weg_k4
+        mika "Ich halte ihr die Echolilie hin. Die Blüte flüstert: „Kehrblech.“" #h7.mu.echo
+        ottokar "Das hat Mika gezogen, Mama. Sie hat Gernot belauscht. Mit Absicht!" #h7.mu.echo2
+        set mutter_wach
+        dialog mutter_wacht
+      else:
+        mika "Jetzt nicht." #h7.mu.nicht1
+    use funkenbluete:
+      if ranken_offen and not mutter_wach:
+        set weg_k4
+        mika "Ich halte ihr die Funkenkraut-Blüte hin. Sie glüht und knistert." #h7.mu.funken
+        ottokar "Aus der Wüste, Mama! Da war es so heiß, dass sogar Mika geschwitzt hat." #h7.mu.funken2
+        set mutter_wach
+        dialog mutter_wacht
+      else:
+        mika "Jetzt nicht." #h7.mu.nicht2
+    use leuchtglas:
+      if ranken_offen and not mutter_wach:
+        set weg_k4
+        mika "Ich halte das Glas mit Leuchtflechte hoch. Grünes Licht fällt auf die Blätter." #h7.mu.glas
+        ottokar "Die leuchtet im Dunkeln, Mama. Damit haben wir deine Wurzeln gefunden." #h7.mu.glas2
+        set mutter_wach
+        dialog mutter_wacht
+      else:
+        mika "Jetzt nicht." #h7.mu.nicht3
+    use seilgras:
+      if ranken_offen and not mutter_wach:
+        set weg_k4
+        mika "Ich lege ihr einen Halm Seilgras hin. Zäh wie ein Tau." #h7.mu.seil
+        ottokar "Vom Felsbeet ganz oben, Mama. Damit fliegt Mikas Segler wieder." #h7.mu.seil2
+        set mutter_wach
+        dialog mutter_wacht
+      else:
+        mika "Jetzt nicht." #h7.mu.nicht4
+    use laborbuch:
+      if ranken_offen and not mutter_wach:
+        set mutter_wach
+        mika "Ich lese vor. „Tag 1: Heute habe ich einen Samen gepflanzt. Ich nenne sie einfach Mama-Pflanze.“" #h7.mu.buch1
+        mika "Ich lese bis zur letzten Seite. „Es tut mir leid.“ Ein Rauschen geht durch Haus 7." #h7.mu.buch2
+        mika "Die Mutterpflanze öffnet ihre Blüten. Sie hat zugehört. Die ganze Zeit." #h7.mu.buch3
+      else:
+        mika "Jetzt nicht." #h7.mu.nicht5
+
+  exit hof "Zum Hof" at 0,260 size 70,460 stand 80,630 to hof.haus7

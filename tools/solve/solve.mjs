@@ -323,8 +323,16 @@ export function coverage(game, { walks = 400, len = 120, seed = 7, starts = null
 // Texte mit freiwilligem Pflanzgut und gewachsenen Pflanzen: Der Löser sucht jedes Kapitel ein
 // zweites Mal ab, mit allem Pflanzgut im Gepäck und (ab Kapitel 2) jeder Pflanze ausgewachsen an
 // der ersten freien Pflanzstelle, deren Licht und Wärme genau passen.
-export function plantCoverage(game, starts) {
+export function plantCoverage(game, starts, all = null) {
   const shown = new Set();
+  // Ziele mit eigener Öffnungsbedingung liegen tief im Kapitel. Dort startet je eine weitere Suche,
+  // im ersten Zustand, in dem das Ziel offen ist.
+  const deep = [];
+  if (all) for (const [id, g] of Object.entries(game.goals ?? {})) {
+    if (!g.open || (g.chapter ?? 0) < 2) continue;
+    const s = all.find(x => !x.dialog && openGoals(game, x).includes(id));
+    if (s) deep.push(s);
+  }
   const seeds = [...optionalSeeds(game)];
   const spots = Object.entries(game.scenes).flatMap(([sc, x]) => x.spots.filter(sp => sp.planter).map(sp => ({ id: `${sc}.${sp.id}`, ...sp.planter })));
   // Wo wirkt eine Pflanze? Dort, wo das Skript „holds STELLE PFLANZE“ prüft.
@@ -336,8 +344,10 @@ export function plantCoverage(game, starts) {
   // Nebensachen und Textschalter zählen nicht zum Zustand. Eine Variante hat sie alle,
   // damit auch die Texte „danach“ (schon genommen, schon gesehen) vorkommen.
   const cos = cosmetic(game);
-  for (const st of starts) for (let r = 0; r < rounds; r++) for (const full of [false, true]) {
+  const runs = [...starts.map(st => [st, false]), ...deep.map(st => [st, true])];
+  for (const [st, isDeep] of runs) for (let r = 0; r < rounds; r++) for (const full of [false, true]) {
     if (full && (r > 0 || (st.chapter ?? 0) < 1)) continue;
+    if (isDeep && (r > 0 || !full)) continue;
     const v = structuredClone(st);
     v.inv = [...new Set([...v.inv, ...seeds, ...(full ? cos.items : [])])];
     if (full) for (const f of cos.flags) v.flags[f] = true;
@@ -373,7 +383,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const texts = JSON.parse(fs.readFileSync(new URL('../../src/gen/de.json', import.meta.url)));
   const cov = coverage(game, { starts: r.all, walks: 1500, len: 80 });
   r.shown.forEach(id => cov.add(id));
-  plantCoverage(game, r.starts).forEach(id => cov.add(id));
+  plantCoverage(game, r.starts, r.all).forEach(id => cov.add(id));
   const unused = unusedTexts(game, texts, cov);
   console.log(`Ausweichweg ohne Wachstum: ${alt.solvable ? 'lösbar' : 'NICHT lösbar'}`);
   console.log(`Ziele nicht erreichbar: ${r.unreachedGoals.join(', ') || 'keine'}`);

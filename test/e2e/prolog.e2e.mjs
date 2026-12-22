@@ -63,7 +63,17 @@ async function choose(textPart) {
   return settle();
 }
 // Gegenstand aus der Leiste ziehen
+// Gegenstand auf die sichtbare Seite der Leiste holen (höchstens 8 je Seite)
+async function showItem(item) {
+  for (let i = 0; i < 4 && !(await page.locator(`#inv .item[data-item="${item}"]`).count()); i++) await page.locator('#inv .pager').click();
+}
 async function drag(item, target) {
+  await showItem(item);
+  if (target.item) {
+    // Kombinieren über Seiten: beide auf eine Seite bringen geht nicht immer, dann über den Blätterknopf ziehen
+    await showItem(target.item);
+    if (!(await page.locator(`#inv .item[data-item="${item}"]`).count())) await showItem(item);
+  }
   const from = await page.locator(`#inv .item[data-item="${item}"]`).boundingBox();
   let tx, ty;
   if (target.item) { const b = await page.locator(`#inv .item[data-item="${target.item}"]`).boundingBox(); tx = b.x + b.width / 2; ty = b.y + b.height / 2; }
@@ -109,7 +119,7 @@ try {
   check(!(await state()).flags.crate_open, 'Kiste bleibt zu, bis Sporn gefunkt hat');
 
   // Funkgerät ansehen und benutzen
-  await page.locator('#inv .item[data-item="funkgeraet"]').click();
+  await showItem('funkgeraet'); await page.locator('#inv .item[data-item="funkgeraet"]').click();
   await page.waitForSelector('#panel:not([hidden])');
   await shot('gegenstand');
   await page.locator('#panel button', { hasText: 'Benutzen' }).click();
@@ -123,7 +133,7 @@ try {
   check((await state()).flags.knows_kalle, 'Sporn nennt Kalles Rätseltelefon');
 
   // Hinweis von Kalle: Funkgerät benutzen, Kalle wählen, Ziel wählen
-  await page.locator('#inv .item[data-item="funkgeraet"]').click();
+  await showItem('funkgeraet'); await page.locator('#inv .item[data-item="funkgeraet"]').click();
   await page.locator('#panel button', { hasText: 'Benutzen' }).click();
   st = await settle();
   await choose('Kalles Rätseltelefon');
@@ -357,7 +367,68 @@ try {
   check(st.card && (await page.locator('#card h2').textContent()) === 'Haus 7', 'Titelkarte Kapitel 4');
   await page.locator('#card button').click();
   st = await settle();
-  check(st.card && (await state()).finished, 'Ende der Probefassung erreicht');
+  check((await state()).chapter === 4 && !(await state()).finished, 'Kapitel 4 beginnt');
+
+  // Leiste mit Seiten: beim Ziehen über den Blätterknopf blättert sie weiter
+  {
+    const n = (await state()).inv.length;
+    check(n > 8 && (await page.locator('#inv .item').count()) <= 8, `Leiste zeigt höchstens 8 von ${n} Gegenständen`);
+    while ((await page.locator('#inv .pager').textContent()).trim().startsWith('1/') === false) await page.locator('#inv .pager').click();
+    const first = await page.locator('#inv .item').first().getAttribute('data-item');
+    const a = await page.locator('#inv .item').first().boundingBox(), p = await page.locator('#inv .pager').boundingBox();
+    await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await page.mouse.down();
+    for (let i = 1; i <= 8; i++) await page.mouse.move(a.x + a.width / 2 + (p.x + p.width / 2 - a.x - a.width / 2) * i / 8, a.y + a.height / 2);
+    await page.waitForTimeout(700);
+    const label = (await page.locator('#inv .pager').textContent()).trim();
+    await page.mouse.move(640, 200); await page.mouse.up(); await settle();
+    check(label.startsWith('2/') && (await has(first)), 'Ziehen über den Blätterknopf zeigt Seite 2');
+  }
+
+  // Kapitel 4: Sporn spricht mit Gernot, Frau Pfiff tauscht das Siegel
+  await useSpot('tuer');
+  await drag('funkgeraet', { spot: 'gernot' });
+  check((await state()).flags.siegel_weg && await has('messingsiegel'), 'Gernot löst das Siegel');
+  st = await drag('messingsiegel', { spot: 'erdloch' });
+  st = await choose('Dieses Siegel');
+  check((await state()).flags.paragraph_412, 'Paragraf 412 von Frau Pfiff');
+  // Funkenkraut-Blüte und Seilgras von oben
+  await useSpot('haus4'); await useSpot('seilbahn'); await useSpot('kabine');
+  await useSpot('haus5'); await useSpot('wuestenbeet');
+  check(await has('funkenbluete'), 'Funkenkraut-Blüte gepflückt');
+  await useSpot('bergstation'); await useSpot('felsbeet');
+  check(await has('seilgras'), 'Seilgras geschnitten');
+  await useSpot('kabine'); await useSpot('tuer'); await useSpot('hof');
+  await drag('funkenbluete', { spot: 'haus7' });
+  check((await state()).flags.eis_weg, 'Die heiße Blüte taut das Eis');
+  await shot('hof-kapitel4');
+  // Segler am Hang
+  await useSpot('tor'); await useSpot('zurueck');
+  await drag('seilgras', { spot: 'cockpit' });
+  check((await state()).flags.segler_ok, 'Segler flugbereit');
+  await useSpot('weg'); await useSpot('tor');
+  // Haus 7
+  await useSpot('haus7');
+  check((await state()).scene === 'haus7', 'In Haus 7');
+  await drag('topf', { spot: 'ranken' });
+  check((await state()).flags.ranken_offen, 'Ottokar singt, die Ranken weichen');
+  await drag('leuchtglas', { spot: 'mutter' });
+  check((await state()).flags.mutter_wach, 'Die Mutterpflanze ist wach');
+  await shot('haus7');
+  st = await useSpot('mutter');
+  check(st.choices, 'Entscheidung');
+  st = await choose('bleib bei deiner Mutter');
+  check(st.card && (await state()).finished && (await state()).flags.ende_abflug, 'Ende: Abflug');
+  check((await page.locator('#card h2').textContent()) === 'Abflug', 'Endkarte Abflug');
+  await page.waitForTimeout(400);
+  await shot('ende');
+  const meta = await page.evaluate(() => JSON.parse(localStorage.getItem('gw7.v1.meta')));
+  check(meta.endings.includes('abflug') && meta.achievements.ende_abflug && meta.achievements.paragraf_412, 'Ende und Paragraf 412 im Fortschritt');
+  // Anderes Ende ansehen: zurück an den Beginn von Kapitel 4
+  await page.locator('#card button', { hasText: 'Anderes Ende' }).click();
+  await page.waitForTimeout(600);
+  const again = await state();
+  check(again.chapter === 4 && !again.finished && !again.flags.siegel_weg, 'Anderes Ende: Beginn von Kapitel 4');
+  await page.evaluate(() => { const a = JSON.parse(localStorage.getItem('gw7.v1.slot.auto')); return a; });
   await page.waitForTimeout(500);
   await shot('ende');
 
@@ -366,7 +437,7 @@ try {
   check(JSON.stringify(auto).length < 20480, 'Spielstand kleiner als 20 KB');
   const prog = await page.evaluate(() => localStorage.getItem('truegames.progress'));
   const pj = JSON.parse(prog ?? 'null');
-  check(pj?.v === 1 && pj.achievements.find(x => x.id === 'kapitel_3')?.unlockedAt, 'truegames.progress mit Erfolg kapitel_3');
+  check(pj?.v === 1 && pj.achievements.find(x => x.id === 'kapitel_4')?.unlockedAt && pj.achievements.find(x => x.id === 'ende_abflug')?.unlockedAt, 'truegames.progress mit kapitel_4 und ende_abflug');
   (await import('node:fs')).writeFileSync(`${outDir}progress${mobile ? '-mobil' : ''}.json`, prog);
   // Neu laden und Platz 1 laden
   await page.reload();

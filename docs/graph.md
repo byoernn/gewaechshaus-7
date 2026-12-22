@@ -18,6 +18,11 @@ flowchart TD
   stollentuer["Die Stollentür öffnen"]
   wurzeln["Zu den Wurzeln"]
   rede["Sporn zur Rede stellen"]
+  eis["Das Eis an Haus 7 tauen"]
+  siegel["Gernots Siegel lösen"]
+  segler["Den Segler flugbereit machen"]
+  mutter["Die Mutterpflanze wecken"]
+  wahl["Entscheiden"]
   kiste["Die Kiste öffnen"]
   saat["Den Samen einpflanzen"]
   giessen["Den Samen gießen"]
@@ -40,6 +45,12 @@ flowchart TD
   stollentuer --> wurzeln
   archiv --> rede
   wurzeln --> rede
+  rede --> eis
+  rede --> siegel
+  rede --> segler
+  eis --> mutter
+  siegel --> mutter
+  mutter --> wahl
   kiste --> saat
   saat --> giessen
   weg --> pfoertner

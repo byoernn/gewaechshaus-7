@@ -17,6 +17,7 @@ dialog pfiff
     - if has bluete: "Diese Blüte gegen die Kurbel?" #pf.c3
       pfiff "Schnupper. Oh. Oh! Das ist Sommer zum Mitnehmen. Abgemacht!" #pf.c3a
       drop bluete
+      set weg_k2
       take kurbel
       set pfiff_done
       mika "Die Kurbel ist meine. Frau Pfiff verschwindet mit der Blüte im Erdloch und summt." #pf.c3b

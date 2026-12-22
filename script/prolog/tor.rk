@@ -6,6 +6,8 @@ scene tor "Pförtnerhaus"
   depth 580 0.5 712 0.64
   entry from_hang 170,630
   entry vor_tor 940,604
+  layer tor-brett
+  layer tor-schluessel when chapter >= 4 and not got_entluefter
   layer tor-zu when not gate_open
   layer tor-offen when gate_open
 
@@ -43,6 +45,20 @@ scene tor "Pförtnerhaus"
       else:
         mika "Paragraf 212: „Gießen nach 22 Uhr ist untersagt.“ Wer schreibt so was auf?" #tor.ho.3
 
+  spot brett "Schlüsselbrett" at 600,380 size 76,96 stand 640,612
+    look:
+      if chapter >= 4 and not got_entluefter:
+        mika "Gernots Schlüsselbrett. Ein kleiner Vierkantschlüssel hängt daran: „Frostschutz! Paragraf 140“." #tor.br.look2
+      else:
+        mika "Gernots Schlüsselbrett. Jeder Haken ist beschriftet. Die meisten sind leer." #tor.br.look
+    use:
+      if chapter >= 4 and not got_entluefter:
+        set got_entluefter
+        take entlueftungsschluessel
+        gernot "Paragraf 140: Frostschutz ist Pflicht. Nehmen Sie ihn. Und bringen Sie ihn zurück. Irgendwann." #tor.br.take
+      else:
+        mika "An den leeren Haken ist nichts zu holen." #tor.br.leer
+
   spot haus7 "Haus 7" at 1096,240 size 180,240 stand 1160,600
     look:
       mika "Haus 7. Vernagelt. Und eine Ranke, die das gar nicht stört." #tor.h7.look
@@ -51,17 +67,20 @@ scene tor "Pförtnerhaus"
     look:
       mika "Das Tor zur Station. Drei Schlösser und ein Schild: „Paragraf 2“." #tor.to.look
     use:
-      if not gate_open:
-        mika "Abgeschlossen. Und Paragraf 2 sieht nicht verhandelbar aus." #tor.to.zu
+      if entered_station:
+        go hof.vom_tor
       else:
-        if not planted topf:
-          mika "Erst der Samen. Sporn klang, als ginge es um ihr Leben." #tor.to.saat
+        if not gate_open:
+          mika "Abgeschlossen. Und Paragraf 2 sieht nicht verhandelbar aus." #tor.to.zu
         else:
-          if not watered topf:
-            mika "Die Erde im Topf ist trocken. Erst gießen, dann rein." #tor.to.giess
+          if not planted topf:
+            mika "Erst der Samen. Sporn klang, als ginge es um ihr Leben." #tor.to.saat
           else:
-            mika "Na dann. Auf in die Station." #tor.to.los
-            set entered_station
-            go hof.vom_tor
+            if not watered topf:
+              mika "Die Erde im Topf ist trocken. Erst gießen, dann rein." #tor.to.giess
+            else:
+              mika "Na dann. Auf in die Station." #tor.to.los
+              set entered_station
+              go hof.vom_tor
 
   exit zurueck "Zurück zum Hang" at 0,460 size 140,250 stand 50,652 to hang.from_tor

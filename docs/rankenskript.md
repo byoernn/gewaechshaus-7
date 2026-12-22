@@ -1,4 +1,4 @@
-# Rankenskript: Referenz (Stand M5)
+# Rankenskript: Referenz (Stand M6)
 
 Stand: 22.12.2026 · Gilt für den Übersetzer in `tools/rk/compile.mjs`.
 
@@ -177,7 +177,7 @@ dialog gernot_tor
 
 ## Abweichungen vom Beispiel in spiel.md
 
-| Beispiel in spiel.md | Stand M5 |
+| Beispiel in spiel.md | Stand M6 |
 | --- | --- |
 | `art gh1.svg`, `walk gh1.walk` | `art gh1` ohne Endung, Lauffläche als Punktliste direkt im Skript |
 | `spot … at X,Y size B,H` | zusätzlich `stand X,Y` (Standpunkt) |

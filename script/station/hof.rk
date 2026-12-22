@@ -13,6 +13,7 @@ scene hof "Hof"
   entry ritze 724,560
   entry haus4 1172,566
   entry gitter 1236,560
+  entry haus7 760,552
   layer hof-gernot front 640
   layer hof-wetter-offen when got_batterie
   layer hof-funk-licht when strom
@@ -24,6 +25,10 @@ scene hof "Hof"
   layer hof-keller-offen when keller_offen
   layer hof-duftfahne when holds hof.beet duftfahne and stage hof.beet >= 1
   layer hof-pfiff when pfiff_da and not pfiff_done
+  layer hof-pfiff when chapter >= 4 and not paragraph_412 and pfiff_done
+  layer hof-eis when chapter >= 4 and not eis_weg
+  layer hof-siegel when chapter >= 4 and not siegel_weg
+  layer hof-h7-offen when eis_weg and siegel_weg
 
   on enter:
     if not hof_seen:
@@ -31,6 +36,10 @@ scene hof "Hof"
       gernot "Willkommen auf der Station Moosgrat. Bitte Schuhe abtreten. Paragraf 5." #hof.intro1
       mika "Hier ist seit Jahren keiner. Für wen soll ich die Schuhe abtreten?" #hof.intro2
       gernot "Für die Hausordnung. Ihr Bett steht im Gästezimmer. Paragraf 7." #hof.intro3
+    if chapter >= 4 and not hof4_seen:
+      set hof4_seen
+      mika "Der vierte Morgen. Haus 7 glitzert in der Sonne. Eis an der Tür, Gernots Siegel davor." #hof.k4.intro
+      gernot "Haus 7 bleibt versiegelt. Paragraf 399. Heute auch." #hof.k4.intro2
     if chapter >= 3 and not hof3_seen:
       set hof3_seen
       ottokar "Guten Morgen, Hof! Guten Morgen, Gernot! Guten Morgen, Brunnen!" #hof.k3.intro
@@ -83,6 +92,11 @@ scene hof "Hof"
         gernot "Ich schließe den Keller auf. Bitte keine Pilze streicheln." #hof.ge.stiefel3
     use formular_k1:
       dialog gernot_k1
+    use funkgeraet:
+      if chapter >= 4 and not siegel_weg:
+        dialog gernot_sporn
+      else:
+        gernot "Ein Funkgerät. Funken ist erlaubt. Paragraf 150. Leise bitte." #hof.ge.funk
     use topf:
       gernot "Ein Keimling. Gut sichtbar beschriftet? Nein? Ich sehe darüber hinweg. Einmal." #hof.ge.topf
     use dienstausweis:
@@ -130,7 +144,23 @@ scene hof "Hof"
     look:
       mika "Haus 7. Vernagelt, und die Ranke wächst trotzdem durchs Dach. Sie hat Paragraf 2 nicht gelesen." #hof.h7.look
     use:
-      gernot "Haus 7 ist gesperrt. Paragraf 399. Fragen dazu sind auch gesperrt. Paragraf 400." #hof.h7.use
+      if eis_weg and siegel_weg:
+        go haus7.eingang
+      else:
+        if chapter >= 4 and not eis_weg:
+          mika "Die Tür ist dick vereist. Das Schloss ist ein Eisklumpen. Ich bräuchte etwas Heißes." #hof.h7.eis
+        else:
+          gernot "Haus 7 ist gesperrt. Paragraf 399. Fragen dazu sind auch gesperrt. Paragraf 400." #hof.h7.use
+    use funkenbluete:
+      if eis_weg:
+        mika "Das Eis ist schon weg." #hof.h7.fb2
+      else:
+        if chapter >= 4:
+          set eis_weg
+          set weg_k4
+          mika "Ich halte die heiße Blüte an die Tür. Es zischt und tropft. Nach einer Minute ist das Eis weg." #hof.h7.fb1
+        else:
+          mika "Die Tür ist vernagelt, nicht vereist. Heute hilft das nicht." #hof.h7.fb0
 
   spot rohr "Rohr" at 630,384 size 110,58 stand 760,552
     look:
@@ -148,6 +178,7 @@ scene hof "Hof"
           mika "Eine Ritze in der Mauer zu Haus 3. Dunkel, nass, moosig. Für mich nichts, für einen Pilz ein Palast." #hof.ri.look
     use:
       if wall_burst:
+        set weg_k2
         go haus3.loch
       else:
         mika "Die Ritze ist zu schmal für mich. Für einen Pilz wäre sie gerade richtig." #hof.ri.use
@@ -212,6 +243,7 @@ scene hof "Hof"
     use:
       if holds hof.gitter leiterling and stage hof.gitter >= 1:
         mika "Sprosse für Sprosse. Der Leiterling hält. Er kichert sogar ein bisschen." #hof.gi.klettern
+        set weg_k2
         go dach4.gitter
       else:
         mika "Das Gitter ist zu wackelig für mich. Es ist für Pflanzen gebaut, nicht für Kurierinnen." #hof.gi.use
@@ -247,10 +279,13 @@ scene hof "Hof"
         else:
           mika "Ein Erdloch. Es riecht nach Heu und Neugier. Im Moment ist niemand zu Hause." #hof.el.look
     use:
-      if pfiff_da:
-        dialog pfiff
+      if chapter >= 4 and not paragraph_412:
+        dialog pfiff_k4
       else:
-        mika "Hallo? Niemand antwortet. Nur ein leises Rascheln, ganz tief unten." #hof.el.use
+        if pfiff_da:
+          dialog pfiff
+        else:
+          mika "Hallo? Niemand antwortet. Nur ein leises Rascheln, ganz tief unten." #hof.el.use
     use glitzerfolie:
       if pfiff_da:
         dialog pfiff
@@ -262,5 +297,7 @@ scene hof "Hof"
         dialog pfiff
     use bluete:
       dialog pfiff
+    use messingsiegel:
+      dialog pfiff_k4
 
   exit tor "Zum Tor" at 1230,540 size 50,172 stand 1240,600 to tor.vor_tor

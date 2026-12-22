@@ -73,3 +73,6 @@ export const sfx = {
   chapter: () => { [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, { at: i * .12, dur: .5, vol: .09 })); },
   nope: () => tone(196, { type: 'triangle', dur: .12, vol: .08 }),
 };
+
+// Für die Musik (src/audio/music.mjs): gemeinsamer Audio-Kontext und Lautstärke
+export const audio = () => (ctx && master ? { ctx, master } : null);

@@ -1,8 +1,8 @@
-# Spieltest der Probefassung (M3 bis M5)
+# Spieltest (M3 bis M6)
 
 Stand: 22.12.2026 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
 
-Diese Datei beschreibt den ersten Spieltest. Er prüft Prolog und die Kapitel 1 bis 3 mit Menschen, die das Spiel nicht kennen. Die Probefassung läuft lokal (`npm run dev`) oder als Artifact.
+Diese Datei beschreibt den ersten Spieltest. Er prüft Prolog und die Kapitel 1 bis 4 mit Menschen, die das Spiel nicht kennen. Die Probefassung läuft lokal (`npm run dev`) oder als Artifact.
 
 ## Ablauf
 
@@ -21,6 +21,9 @@ Ziel: 3 bis 5 Testpersonen, davon mindestens 2 auf dem Handy und 1 Person ab 13 
 | Spielzeit Kapitel 1 | Plan: 60 min |
 | Spielzeit Kapitel 2 | Plan: 75 min |
 | Spielzeit Kapitel 3 | Plan: 75 min |
+| Spielzeit Kapitel 4 | Plan: 45 min |
+| Ende | Welches Ende hat die Person gewählt, und warum? Hat sie „Anderes Ende ansehen“ benutzt? |
+| Musik | Stört die Musik nach 30 min? Passt die Stimmung zur Szene? |
 | Pflanzenweg oder Ausweichweg | Welche Pflanzen hat die Person in Kapitel 1 gepflanzt? Welchen Weg nimmt sie in Kapitel 2? |
 | Hinweise von Kalle | Anzahl je Ziel (im Spielstand: `hints`, `hintLog`) |
 | Hängen ohne Hinweis | Ort und Dauer |

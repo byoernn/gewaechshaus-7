@@ -1,6 +1,6 @@
 # Dokumentation
 
-Stand: 22.12.2026 · Status: Design abgenommen (M0), Prototyp abgenommen (M1), Werkzeuge abgenommen (M2). Probefassung mit Prolog und Kapitel 1 abgenommen (M3). Kapitel 2 abgenommen (M4). Kapitel 3 abgenommen (M5). Nächster Meilenstein: M6 Kapitel 4
+Stand: 22.12.2026 · Status: Design abgenommen (M0), Prototyp abgenommen (M1), Werkzeuge abgenommen (M2). Probefassung mit Prolog und Kapitel 1 abgenommen (M3). Kapitel 2 abgenommen (M4). Kapitel 3 abgenommen (M5). Kapitel 4 mit 4 Enden abgenommen (M6). Nächster Meilenstein: M7 Englisch, Barrierefreiheit, Feinschliff
 
 Bisheriger Arbeitstitel: Pflanzen-Adventure.
 
@@ -41,6 +41,7 @@ Quellen (abgerufen 22.12.2026): [itch.io wurzelwerkteam](https://wurzelwerkteam.
 - Katalog: neue Kategorie `abenteuer`, eingetragen in `truegames-catalog` am 22.12.2026. Bis zum Eintrag des Spiels zeigt die App sie leer.
 - Ablage: eigenes Repo `gewaechshaus-7`, privat.
 - Figuren und Namen gegen bekannte Werke geprüft, Ergebnis und Regeln in `spiel.md`, Kapitel 14.
+- M6 abgenommen am 22.12.2026: Kapitel 4, 4 Enden, Musik im Browser (P29), Leiste mit Seiten.
 - M5 abgenommen am 22.12.2026: Kapitel 3, Geschichte der Mutterpflanze, P28.
 - M4 abgenommen am 22.12.2026: Kapitel 2, Frau Pfiff am Erdloch, P26 (Pflanzen wachsen in einer Nacht aus), schnellerer Löser (P27).
 - M3 abgenommen am 22.12.2026: Prolog und Kapitel 1, Pflanzenbuch, Klänge, `truegames.progress` v1.
@@ -53,5 +54,7 @@ Quellen (abgerufen 22.12.2026): [itch.io wurzelwerkteam](https://wurzelwerkteam.
 - [ ] Name: DPMA, EUIPO und Play Store auf „Gewächshaus 7“ und „Greenhouse 7“ prüfen (Inhaber).
 - [ ] Musik: Quelle entscheiden (Inhaber). Möglich: CC0-Schleifen aus Sammlungen wie entschieden, oder eigene Musik, die das Spiel im Browser erzeugt wie die Klänge (P25).
 - [ ] Ersten Spieltest durchführen ([spieltest.md](spieltest.md)).
-- [ ] Laufzeit des Lösers beobachten: rund 7 s je Suche, die Tests brauchen rund 50 s.
+- [ ] Englische Texte (`en.json`), Pflicht ab Version 1.
+- [ ] Diagnosemodus: kommt gemeinsam für alle Spiele aus truegames-core (`docs/diagnose.md`, Entwurf läuft). Nichts Eigenes bauen. Nach der Abnahme dort einbinden: standardmäßig aus, Versand nur an die eigene Origin.
+- [ ] Laufzeit des Lösers beobachten: rund 9 s je Suche, die Tests brauchen rund 80 s.
 

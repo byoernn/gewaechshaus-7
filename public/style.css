@@ -22,6 +22,7 @@ button { font: inherit; color: inherit; }
 #menuBtn { position: absolute; right: 16px; top: 14px; width: 72px; height: 72px; border: 0; font-size: 38px; cursor: pointer; }
 
 #inv { position: absolute; left: 12px; bottom: 12px; height: 104px; display: flex; gap: 6px; padding: 6px 8px; align-items: center; min-width: 116px; }
+#inv .pager { font-size: 26px; min-width: 76px; }
 #inv .toggle { border: 0; background: transparent; font: 28px Caveat, cursive; min-width: 56px; height: 92px; padding: 0 10px; cursor: pointer; color: var(--frame); }
 #inv.collapsed { min-width: 0; }
 #inv { transition: opacity .2s; }

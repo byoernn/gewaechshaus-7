@@ -7,6 +7,7 @@ import * as S from './scenes.mjs';
 import * as K from './kapitel1.mjs';
 import * as K2 from './kapitel2.mjs';
 import * as K3 from './kapitel3.mjs';
+import * as K4 from './kapitel4.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const out = path.join(root, 'public/art');
@@ -46,6 +47,13 @@ for (const [name, fn] of Object.entries(K3)) {
   else total += write(`${kebab(name)}.svg`, fn().svg({ texture: 'clip' }));
 }
 for (const [name, fn] of Object.entries(K3.ICONS3)) total += write(`items/${name}.svg`, fn().svg({ texture: 'clip', scale: 1 }));
+// Kapitel 4
+for (const [name, fn] of Object.entries(K4)) {
+  if (typeof fn !== 'function') continue;
+  if (name === 'haus7') total += write('haus7.svg', fn().svg({ title: 'Haus 7' }));
+  else total += write(`${kebab(name)}.svg`, fn().svg({ texture: 'clip' }));
+}
+for (const [name, fn] of Object.entries(K4.ICONS4)) total += write(`items/${name}.svg`, fn().svg({ texture: 'clip', scale: 1 }));
 
 const parts = [];
 for (const name of S.MIKA_ORDER) {

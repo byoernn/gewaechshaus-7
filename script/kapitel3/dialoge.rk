@@ -40,7 +40,7 @@ dialog sporn_k3_ende
       night
       chapter 4
       ottokar "Mika? Heute ist der Tag. Ich bin so aufgeregt, dass meine Blätter zittern." #s3.e5
-      finish
+      ottokar "Wenn ich aufgeregt bin, summe ich. Hörst du? Hmm-hmm-hmmm." #s3.e8
     - "Ich habe noch etwas zu erledigen." #s3.e6
       sporn "Gut. Ich bin hier." #s3.e7
       end

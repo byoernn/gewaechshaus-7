@@ -50,9 +50,9 @@ Nicht Teil des Systems: Server-Logik, Anmeldung, `truegames-core`, `truegames-id
 
 ## 5. Bausteinsicht
 
-| Baustein | Ordner | Aufgabe | Stand M5 |
+| Baustein | Ordner | Aufgabe | Stand M6 |
 | --- | --- | --- | --- |
-| Skript | `script/` | `.rk`-Dateien, eine pro Szene oder Dialog, nach Kapiteln geordnet | `script/prolog/`, `script/station/` (Hof), `script/kapitel1/` bis `script/kapitel3/` |
+| Skript | `script/` | `.rk`-Dateien, eine pro Szene oder Dialog, nach Kapiteln geordnet | `script/prolog/`, `script/station/` (Hof), `script/kapitel1/` bis `script/kapitel4/` |
 | Übersetzer | `tools/rk/` | Parser, Prüfungen, Ausgabe `game.json` und `de.json`, Vergabe fehlender Text-IDs | Syntax in [rankenskript.md](rankenskript.md); erzeugt `src/gen/`; `ids.mjs` vergibt Text-IDs |
 | Löser | `tools/solve/` | Breitensuche über Zustände, Berichte zu Sackgassen, Ausweichwegen, Enden | Lösbarkeit, Sackgassen, Ausweichweg ohne Wachstum, Ziele, Hinweise, Texte ohne Auftritt; erkennt Textschalter; schneidet an Kapitelgrenzen (P24); Szenengruppen, Dialogschritte und Nebensachen ohne Wirkung (P27) |
 | Graph | `tools/graph/` | Zeichnet den Rätselgraphen als Mermaid aus `game.json` | aus den Zuständen des Lösers, Ausgabe `docs/graph.md` |
@@ -61,7 +61,7 @@ Nicht Teil des Systems: Server-Logik, Anmeldung, `truegames-core`, `truegames-id
 | Eingabe | `src/input/` | Pointer Events, Tippen, langes Drücken, Ziehen, Tastatur | Tippen, Doppeltippen, langes Drücken, Rechtsklick, Leertaste; Ziehen in `src/main.mjs` |
 | Wegfindung | `src/walk/` | Laufflächen als Polygone, kürzester Weg (A* auf Sichtgraph) | kürzester Weg (Dijkstra) auf dem Sichtgraphen der inneren Ecken |
 | Oberfläche | `src/ui/`, `src/main.mjs` | Textfeld, Auswahlknöpfe, Inventarleiste, Menü, Pflanzenbuch, Protokoll | einklappbare Leiste, Entwickleransicht (`?dev`, `src/ui/dev.mjs`), Pflanzenbuch, Protokoll, Titelkarte je Kapitel, Schalter für Ton; ohne weitere Einstellungen |
-| Ton | `src/audio/` | Web Audio: Musikschleifen, Klänge, Silbenlaute | Silbenlaute je Figur und Klänge, im Browser erzeugt (P25); Musik fehlt |
+| Ton | `src/audio/` | Web Audio: Musikschleifen, Klänge, Silbenlaute | Silbenlaute, Klänge und Musik, im Browser erzeugt (P25, P29); `music.mjs` mit Stimmung je Szene |
 | Speicher | `src/save/` | Speicherplätze, Migration, Export und Import, `truegames.progress` | Migration (`migrate.mjs`), Meta (`meta.mjs`), `truegames.progress` v1 (`progress.mjs`) |
 | Texte | `src/i18n/` | `de.json` (erzeugt), `en.json` (übersetzt), `ui.de.json` (Oberfläche) | nur Deutsch |
 | Grafik | `tools/art/` | Bibliothek Herbarium und alle Zeichnungen als Code; erzeugt `public/art/` | vorhanden |
@@ -147,6 +147,8 @@ Daten des Spielstands: siehe [spiel.md](spiel.md), Kapitel 10.
 | P26 | 22.12.2026 | Pflanzen für das nächste Kapitel haben nur 1 Stufe (`stages 1`) und wachsen in einer Nacht aus | Zwischen 2 Kapiteln liegt nur 1 Nacht. Mit 3 Stufen wäre die Wirkung erst 2 Kapitel später da. | 3 Stufen mit mehreren Nächten; Wirkung schon ab Stufe 1 |
 | P27 | 22.12.2026 | Der Löser fasst zusammen: Szenen, zwischen denen Mika ohne Änderung hin und her gehen kann (Szenengruppe); jeden Dialog als einen Schritt; Dinge, die nur Texte und das Wachstum des Sämlings ändern (Batterie, Zeitlampe). Texte mit Pflanzgut und gewachsenen Pflanzen prüft eine zweite, begrenzte Suche je Kapitel. | Kapitel 2 hatte sonst über 140.000 Zustände und 45 s Laufzeit, jetzt rund 1.300 Zustände und 5 s. Die Prüfung der Texte hängt nicht mehr vom Zufall ab. | Ziele einzeln prüfen; mehr Zufallsläufe |
 | P28 | 22.12.2026 | Die zweite Suche für Texte (P27) startet je Kapitel zusätzlich mit allen Nebensachen und gesetzten Textschaltern. Prüft das Skript eine Pflanze an mehreren Stellen, gibt es je Stelle eine Variante. Jede Suche endet nach 300 Zuständen. | Texte „danach“ (schon genommen) hingen sonst vom Zufall ab. Mit 1.500 Zuständen dauerte die Prüfung über 50 s, mit 300 rund 8 s. | Mehr Zufallsläufe; längere Suche |
+| P29 | 22.12.2026 | Musik erzeugt der Browser (Web Audio): Flächen, Spieluhr, Ottokars Melodie, eine Stimmung je Szene | Gleiche Technik wie P25, keine Lizenzprüfung, kein Download, offline. Risiko: eintönig. Dann zurück zu CC0-Dateien. | Musik aus CC0-Sammlungen |
+| P30 | 22.12.2026 | Enden als Merker `ende_*` im Skript. Die Endkarte liest sie. Ein Stand vom Beginn von Kapitel 4 liegt im Platz `kapitel4` für „Anderes Ende ansehen“. | Keine neue Anweisung im Rankenskript nötig. Ein Test prüft, dass alle 4 Enden erreichbar sind. | Eigene Anweisung `ending` |
 
 ## 10. Qualitätsanforderungen
 

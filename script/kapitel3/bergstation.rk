@@ -69,6 +69,7 @@ scene bergstation "Bergstation"
       if stollen_offen:
         mika "Die Tür ist schon offen. Die Blüte flüstert trotzdem weiter." #bs.sl.eb2
       else:
+        set weg_k3
         set stollen_offen
         mika "Ich halte die Blüte ans Mikrofon. Sie räuspert sich." #bs.sl.eb1
         gernot "„Kehrblech.“" #bs.sl.eb3
@@ -88,6 +89,15 @@ scene bergstation "Bergstation"
 
   spot felsbeet "Felsbeet" at 600,540 size 200,50 stand 700,620
     planter light 1 heat 0
+    use:
+      if holds bergstation.felsbeet seilgras and stage bergstation.felsbeet >= 1:
+        if has seilgras:
+          mika "Ein Bündel Seilgras habe ich schon." #bs.fb.genug
+        else:
+          take seilgras
+          mika "Ich schneide ein langes Bündel Seilgras ab. Es wächst sofort ein bisschen nach." #bs.fb.seil
+      else:
+        mika "Steine und Erde. Hier hält sich nur, wer sich festkrallen kann." #bs.fb.use
     look:
       if planted bergstation.felsbeet:
         mika "Im Felsbeet wächst jetzt etwas. Der Wind zerrt daran, aber es hält sich fest." #bs.fb.look2

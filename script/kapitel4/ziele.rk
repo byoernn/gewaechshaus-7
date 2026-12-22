@@ -1,0 +1,48 @@
+# Ziele von Kapitel 4
+
+goal eis "Das Eis an Haus 7 tauen"
+  chapter 4
+  done when eis_weg
+  hints:
+    1 "Die Tür von Haus 7 ist vereist. Was ist heiß auf dieser Station?" #h.eis.1
+    2 "Etwas Heißes gepflanzt? Oder eine Heizung, die seit Jahren aus ist." #h.eis.2
+    3 "Im Wasserwerk sitzt das Ventil für die Heizung von Haus 7. Dafür brauchst du einen Entlüftungsschlüssel." #h.eis.3
+    4 "Der Schlüssel hängt am Brett im Pförtnerhaus. Zieh ihn auf das Ventil im Wasserwerk." #h.eis.4
+
+goal siegel "Gernots Siegel lösen"
+  chapter 4
+  done when siegel_weg
+  hints:
+    1 "Gernot löst das Siegel nicht für dich. Aber vielleicht für jemanden, der ihm etwas erklären muss." #h.siegel.1
+    2 "Sporn will mit Gernot reden. Sie ist nur über Funk zu erreichen." #h.siegel.2
+    3 "Du hast ein Funkgerät dabei. Bring es zu Gernot." #h.siegel.3
+    4 "Zieh dein Funkgerät auf Gernot im Hof." #h.siegel.4
+
+goal segler "Den Segler flugbereit machen"
+  chapter 4
+  done when segler_ok
+  hints:
+    1 "Dein Segler oben am Hang braucht ein neues Steuerseil." #h.segler.1
+    2 "Ein zähes Seil. Vielleicht wächst eins. Oder es hängt irgendwo zur Sicherung." #h.segler.2
+    3 "Seilgras im Felsbeet an der Bergstation, oder das Seil an der Kletterwand in Haus 2." #h.segler.3
+    4 "Hol das Kletterseil in Haus 2 und zieh es am Gletscherhang auf das Cockpit." #h.segler.4
+
+goal mutter "Die Mutterpflanze wecken"
+  chapter 4
+  open when eis_weg and siegel_weg
+  done when mutter_wach
+  hints:
+    1 "Haus 7 ist offen. Ottokar will zu seiner Mutter." #h.mutter.1
+    2 "Die Ranken mögen Musik. Und die Mutterpflanze mag Geschichten über ihren Samen." #h.mutter.2
+    3 "Ottokar kann singen. Und zeig der Mutterpflanze zwei Dinge aus deinen Pflanzen. Oder lies ihr vor." #h.mutter.3
+    4 "Zieh den Topf auf die Ranken. Dann zieh das Laborbuch auf die Mutterpflanze." #h.mutter.4
+
+goal wahl "Entscheiden"
+  chapter 4
+  open when mutter_wach
+  done when ende_abflug or ende_gaertnerin or ende_wildwuchs or ende_urlaub
+  hints:
+    1 "Die Mutterpflanze ist wach. Jetzt bist du dran, Mika." #h.wahl.1
+    2 "Sprich mit der Mutterpflanze. Ottokar übersetzt." #h.wahl.2
+    3 "Wenn du heimfliegen willst, braucht dein Segler ein neues Steuerseil." #h.wahl.3
+    4 "Benutze die Mutterpflanze und wähle, was du willst." #h.wahl.4

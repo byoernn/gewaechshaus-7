@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720"><defs><filter id="tex" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .23 0 0 0 0 .18 0 0 0 0 .12 .55 0 0 0 -.18" result="n"/><feComposite in="n" in2="SourceAlpha" operator="in" result="nc"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="nc"/></feMerge></filter></defs>
+<g filter="url(#tex)"><g transform="translate(4 5)" opacity=".24"><polygon points="605.5,392.8 605.9,364.6 604.8,336.6 620.6,327.3 638.7,339.1 661.2,320.8 683.8,338.1 707.2,322.4 737.3,340.3 735.2,392.5 692.4,391.7 649,392.3" fill="#3a2e22"/></g>
+<polygon points="605.1,393.3 605.3,364.1 604.8,336.6 621,327 641.1,341.5 660.3,321.3 684.7,338.7 705.5,324.9 735.8,341.2 736.1,392.8 693.2,392.7 650,392.5" fill="#dcecf0" opacity="0.9"/>
+<path d="M620,392 v-30 M652,392 v-44 M690,392 v-36 M720,392 v-28" fill="none" stroke="#a9c8d2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+<polygon points="609.4,299.5 617.4,301.2 613.4,318" fill="#dcecf0"/>
+<polygon points="635.4,298.8 642.5,299.7 638.7,317.3" fill="#dcecf0"/>
+<polygon points="663.1,299.3 673.5,300.4 666.5,316.9" fill="#dcecf0"/>
+<polygon points="696,300.1 702.9,298.7 698.9,318.1" fill="#dcecf0"/>
+<polygon points="722.9,300.8 731.2,299.8 726.8,318.1" fill="#dcecf0"/></g>
+</svg>

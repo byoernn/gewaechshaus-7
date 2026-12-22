@@ -27,7 +27,8 @@ export function toSave(state, { script, playtime = 0, facing = 'right', now = ne
 
 // Ein beendeter Spielstand einer Probefassung geht weiter, wenn das Spiel jetzt Ziele
 // für sein Kapitel hat (z. B. Ende von M3 in Kapitel 2, danach kam Kapitel 2 dazu).
-export const resumable = (save, game) => !!save?.finished && Object.values(game.goals ?? {}).some(g => (g.chapter ?? 0) === (save.chapter ?? 0));
+// Ein Stand mit einem der 4 Enden ist wirklich zu Ende.
+export const resumable = (save, game) => !!save?.finished && !(save.flags ?? []).some(f => f.startsWith('ende_')) && Object.values(game.goals ?? {}).some(g => (g.chapter ?? 0) === (save.chapter ?? 0));
 
 // game dient der Prüfung: unbekannte Merker, Gegenstände und Szenen fallen weg
 export function fromSave(save, game, { script } = {}) {

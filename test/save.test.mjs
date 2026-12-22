@@ -98,8 +98,11 @@ test('truegames.progress v1: alle Erfolge, gültige Texte und Zahlen', async () 
   assert.equal(un.kapitel_1, '2026-12-22T10:00:00Z');
   assert.equal(un.ohne_kalle, '2026-12-22T10:00:00Z');
   assert.equal(un.kapitel_2, null);
-  const fin = updateMeta(emptyMeta(), { ...s, chapter: 4, hintLog: { ...s.hintLog, 2: 1, 3: 1 }, finished: true }, { game });
-  assert.equal(fin.achievements.kapitel_4, undefined, 'Kapitel 4 ohne Ziele zählt beim Ende nicht');
+  const fin = updateMeta(emptyMeta(), { ...s, chapter: 4, hintLog: { ...s.hintLog, 2: 1, 3: 1 }, finished: true, flags: { ...s.flags, ende_urlaub: true, paragraph_412: true } }, { game });
+  assert.ok(fin.achievements.kapitel_4, 'Kapitel 4 ist mit dem Ende abgeschlossen');
+  assert.ok(fin.achievements.ende_urlaub && fin.achievements.paragraf_412, 'Ende und Paragraf 412');
+  assert.deepEqual(fin.endings, ['urlaub']);
+  assert.equal(fin.achievements.gruener_daumen, undefined, 'Grüner Daumen braucht alle 4 Wachstumswege');
   assert.ok(fin.achievements.kapitel_3, 'Kapitel 3 ist abgeschlossen');
   assert.ok(fin.achievements.kapitel_2, 'Kapitel 2 ist abgeschlossen');
   assert.ok(Object.keys(p.stats).length <= 10);

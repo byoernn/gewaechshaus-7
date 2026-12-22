@@ -66,6 +66,15 @@ scene haus5 "Haus 5 – Wüste"
 
   spot wuestenbeet "Wüstenbeet" at 860,460 size 260,64 stand 990,600
     planter light 2 heat 2
+    use:
+      if holds haus5.wuestenbeet funkenkraut and stage haus5.wuestenbeet >= 1:
+        if has funkenbluete:
+          mika "Eine heiße Blüte in der Tasche reicht mir." #h5.wb.genug
+        else:
+          take funkenbluete
+          mika "Ich pflücke eine Blüte vom Funkenkraut. Sie ist heiß. Ich halte sie ganz vorsichtig." #h5.wb.bluete
+      else:
+        mika "Heißer Sand. Ich buddle ein bisschen. Es ist wie Urlaub, nur ohne Meer." #h5.wb.use
     look:
       if planted haus5.wuestenbeet:
         mika "Im Wüstenbeet wächst jetzt etwas. Es mag die Hitze. Wenigstens einer." #h5.wb.look2
