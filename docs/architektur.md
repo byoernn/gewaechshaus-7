@@ -117,12 +117,12 @@ Daten des Spielstands: siehe [spiel.md](spiel.md), Kapitel 10.
 
 | Nr. | Datum | Entscheidung | Begründung | Verworfen |
 | --- | --- | --- | --- | --- |
-| P1 | Vorschlag | Eigene Skriptsprache, Übersetzen beim Bau | Löser kann alle Wege prüfen; kein Parser im Browser | ink, Yarn Spinner: beschreiben keine Szenen und Pflanzstellen |
-| P2 | Vorschlag | Canvas 2D mit SVG als Quelle, einmal gerastert pro Szene | Scharf in jeder Auflösung, flüssig auf Handys | Reines SVG im DOM: langsam bei vielen Ebenen und Partikeln |
-| P3 | Vorschlag | Wachstum nur in der Nacht zwischen Kapiteln, plus Zeitlampe | Einfach zu verstehen und zu prüfen | Echtzeit-Wachstum: schwer zu prüfen, verleitet zum Warten |
-| P4 | Vorschlag | `localStorage` statt IndexedDB | Spielstand unter 20 KB, einfacher | IndexedDB: unnötig für die Datenmenge |
-| P5 | Vorschlag | Keine Vertonung | Aufwand, zwei Sprachen | Sprachaufnahmen |
-| P6 | Vorschlag | Kein TrueGames CoreService | Reines Einzelspieler-Spiel | – |
+| P1 | 22.12.2026 | Eigene Skriptsprache, Übersetzen beim Bau | Löser kann alle Wege prüfen; kein Parser im Browser | ink, Yarn Spinner: beschreiben keine Szenen und Pflanzstellen |
+| P2 | 22.12.2026 | Canvas 2D mit SVG als Quelle, einmal gerastert pro Szene | Scharf in jeder Auflösung, flüssig auf Handys | Reines SVG im DOM: langsam bei vielen Ebenen und Partikeln |
+| P3 | 22.12.2026 | Wachstum nur in der Nacht zwischen Kapiteln, plus Zeitlampe | Einfach zu verstehen und zu prüfen | Echtzeit-Wachstum: schwer zu prüfen, verleitet zum Warten |
+| P4 | 22.12.2026 | `localStorage` statt IndexedDB | Spielstand unter 20 KB, einfacher | IndexedDB: unnötig für die Datenmenge |
+| P5 | 22.12.2026 | Keine Vertonung | Aufwand, zwei Sprachen | Sprachaufnahmen |
+| P6 | 22.12.2026 | Kein TrueGames CoreService | Reines Einzelspieler-Spiel | – |
 | P7 | 22.12.2026 | Name „Gewächshaus 7“, Repo `gewaechshaus-7`, Präfix `gw7` | Passt zu den 7 Häusern und zum Geheimnis in Haus 7; Websuche fand kein gleichnamiges Spiel | Wurzelwerk (Jam-Spiel und App), Keimzeit (Bandname), Ableger |
 | P8 | 22.12.2026 | Prolog und 4 Kapitel, 4 Enden | Volle Geschichte; M1 prüft den Aufwand früh | 3 Kapitel; Episoden |
 | P9 | 22.12.2026 | Claude zeichnet die Grafik als SVG-Code | Keine Lizenzfragen, Grafik als Text im Repo prüfbar | Inhaber zeichnet; Grafik im Auftrag |

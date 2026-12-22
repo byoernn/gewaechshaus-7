@@ -34,13 +34,12 @@ Quellen (abgerufen 22.12.2026): [itch.io wurzelwerkteam](https://wurzelwerkteam.
 - Altersfreigabe: USK 6.
 - Spielfigur: fest Mika Lorbeer.
 - Musik und Klänge: aus CC0-Sammlungen, Quellen in `docs/lizenzen.md`.
-- Katalog: neue Kategorie `abenteuer`.
+- Katalog: neue Kategorie `abenteuer`, eingetragen in `truegames-catalog` am 22.12.2026. Bis zum Eintrag des Spiels zeigt die App sie leer.
 - Ablage: eigenes Repo `gewaechshaus-7`, privat.
+- Bestätigt: Enden und Pflanzen (`spiel.md` 4 und 5), Rankenskript (`spiel.md` 10), Entscheidungen P1 bis P6 (`architektur.md` 9).
 
 ## Offene Punkte
 
 - [ ] Name: DPMA, EUIPO und Play Store auf „Gewächshaus 7“ und „Greenhouse 7“ prüfen (Inhaber).
 - [ ] Figuren: Passen Gernot, Sporn, Ottokar, Frau Pfiff und Kalle in Eigenart und Namen? Prüfung gegen bekannte Adventures vor M3.
-- [ ] Kategorie `abenteuer` in `truegames-catalog/catalog.meta.json` eintragen (vor dem Katalog-Eintrag, auf Anweisung des Inhabers).
-- [ ] Vorschläge bestätigen: Enden und Pflanzen (`spiel.md` 4 und 5), Rankenskript (`spiel.md` 10), Entscheidungen P1 bis P6 (`architektur.md` 9).
 - [ ] Design abnehmen (M0).

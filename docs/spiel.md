@@ -155,7 +155,7 @@ Die genaue Rätselliste je Kapitel entsteht in Meilenstein M3 bis M6 im Skript. 
 6. Kombinationen müssen in der Welt Sinn ergeben. Absurde Lösungen sind erlaubt, wenn eine Figur sie vorher andeutet.
 7. Am Ende jedes Kapitels sind alle Rätsel des Kapitels erledigt oder übersprungen. Ein Kapitel nimmt keine offenen Rätsel ins nächste mit, nur Pflanzen.
 
-### Enden (Vorschlag)
+### Enden (entschieden am 22.12.2026)
 
 Das Ende hängt von der Entscheidung in Haus 7 und von Merkern aus dem ganzen Spiel ab.
 
@@ -194,7 +194,7 @@ Wachstum ist die eigene Mechanik des Spiels. Man pflanzt heute für morgen.
 6. Die Zeitlampe lässt eine Pflanze sofort um 1 Stufe wachsen. Sie braucht pro Benutzung eine geladene Batterie. Batterien gibt es in jedem Kapitel durch ein Nebenrätsel. So gibt es auch innerhalb eines Kapitels einen Pflanzenweg.
 7. Die Wirkung einer Pflanze steht vorher im Pflanzenbuch, sobald man das Pflanzgut gefunden hat. Mika liest es beim ersten Fund vor.
 
-### Pflanzen (Vorschlag)
+### Pflanzen (entschieden am 22.12.2026)
 
 | Pflanze | Pflanzgut | Bedingungen | Stufe 3 bewirkt | Ausweichweg |
 | --- | --- | --- | --- | --- |
@@ -362,7 +362,7 @@ Die Grafik ist der größte Posten. Weil Claude die SVG-Grafik schreibt, sinkt d
 
 ## 10. Skript und Spielstand
 
-### Skriptsprache „Rankenskript“ (Vorschlag)
+### Skriptsprache „Rankenskript“ (entschieden am 22.12.2026)
 
 Das Spiel beschreibt Szenen, Hotspots, Dialoge, Rätsel und Pflanzen in einer eigenen Skriptsprache. Dateien enden auf `.rk`, eine Datei pro Szene oder Dialog. Schlüsselwörter sind Englisch, Texte stehen auf Deutsch direkt im Skript. Der Übersetzer des Skripts zieht die Texte beim Bau in `de.json` heraus. Zur Laufzeit liest das Spiel alle Texte aus den Sprachkatalogen.
 
@@ -519,7 +519,7 @@ Das Spiel schreibt die Datei bei jedem Speichern neu. Den Zeitpunkt des ersten E
 
 - `id: gewaechshaus-7`, Titel „Gewächshaus 7“ (englisch „Greenhouse 7“, prüfen). `type: pwa`, `orientation: landscape`, `durationMin: 30` (typische Sitzung), `offline: true`, `inGameAds: false`, `isOwnTitle: true`, `hasDemoOrLite: false`.
 - `ageRating.usk: 6` wegen der Bruchlandung (entschieden am 22.12.2026). Darum muss das Spiel selbst unter „Info“ einen Hinweis zur Altersfreigabe zeigen (`CONTRIBUTING.md`).
-- Kategorie: neue Kategorie `abenteuer` (entschieden am 22.12.2026). Sie muss vor dem Eintrag in `catalog.meta.json` von `truegames-catalog` stehen: `{ "id": "abenteuer", "title": { "de": "Abenteuer", "en": "Adventure" } }`.
+- Kategorie: neue Kategorie `abenteuer` (entschieden am 22.12.2026). Sie steht seit dem 22.12.2026 in `catalog.meta.json` von `truegames-catalog`.
 - `web.allowedHosts`: nur der eigene Host.
 - `saveInfo`: „Spielstand mit 3 Speicherplätzen nur auf diesem Gerät. Export als Datei möglich.“
 - `truegamesProgress: true`.
