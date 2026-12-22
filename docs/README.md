@@ -8,6 +8,7 @@ Bisheriger Arbeitstitel: Pflanzen-Adventure.
 | --- | --- |
 | [spiel.md](spiel.md) | Prämisse, Figuren, Schauplätze, Kapitel, Rätselgraph, Wachstum, Hinweise, Dialoge, Bedienung, Grafik, Aufwand, Skript, Spielstand, Fortschritt, Katalog, Tests, Meilensteine |
 | [architektur.md](architektur.md) | Architektur nach arc42 |
+| [stil/](stil/) | Stilproben A Herbarium (gewählt), B Flach, C Tusche |
 | [schreibregeln.md](schreibregeln.md) | Verweis auf die Schreibregeln in `truegames-core` |
 
 ## Namensprüfung (Stand 22.12.2026, nur Websuche, keine Markenregister)
@@ -26,7 +27,7 @@ Quellen (abgerufen 22.12.2026): [itch.io wurzelwerkteam](https://wurzelwerkteam.
 - Name: **Gewächshaus 7**. Repo `gewaechshaus-7`, Präfix `gw7`. Die Prüfung in den Markenregistern steht noch aus (offener Punkt 1).
 - Ausgangslage und Kern der Geschichte: wie im Entwurf.
 - Umfang: Prolog und 4 Kapitel, rund 4,5 h, 4 Enden.
-- Grafik: Claude zeichnet als SVG-Code im Stil „Herbarium“. 3 Probebilder vor M1.
+- Grafik: Claude zeichnet als SVG-Code im Stil „Herbarium“. Probe A in `docs/stil/` ist die Vorlage.
 - Veröffentlichung: Katalog-Eintrag erst mit der ganzen Geschichte, keine Episoden.
 - Hinweise: kommen von Kalle.
 - Bedienung: Tippen führt die Standardaktion aus. Ansehen per langem Drücken und Loslassen auf dem Hotspot. Alles geht mit einem Finger (`spiel.md`, Kapitel 8).
@@ -41,5 +42,5 @@ Quellen (abgerufen 22.12.2026): [itch.io wurzelwerkteam](https://wurzelwerkteam.
 - [ ] Name: DPMA, EUIPO und Play Store auf „Gewächshaus 7“ und „Greenhouse 7“ prüfen (Inhaber).
 - [ ] Figuren: Passen Gernot, Sporn, Ottokar, Frau Pfiff und Kalle in Eigenart und Namen? Prüfung gegen bekannte Adventures vor M3.
 - [ ] Kategorie `abenteuer` in `truegames-catalog/catalog.meta.json` eintragen (vor dem Katalog-Eintrag, auf Anweisung des Inhabers).
-- [ ] Vorschläge bestätigen: Enden und Pflanzen (`spiel.md` 4 und 5), Stil „Herbarium“ (nach 3 Probebildern), Rankenskript (`spiel.md` 10), Entscheidungen P1 bis P6 (`architektur.md` 9).
+- [ ] Vorschläge bestätigen: Enden und Pflanzen (`spiel.md` 4 und 5), Rankenskript (`spiel.md` 10), Entscheidungen P1 bis P6 (`architektur.md` 9).
 - [ ] Design abnehmen (M0).

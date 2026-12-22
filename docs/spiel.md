@@ -319,7 +319,7 @@ Hotspots haben auf dem Handy eine Trefferfläche von mindestens 44 × 44 CSS-Pix
 
 ## 9. Grafikstil und Produktionsaufwand
 
-### Stil „Herbarium“ (Vorschlag)
+### Stil „Herbarium“ (entschieden am 22.12.2026)
 
 Die Welt sieht aus wie eine Collage aus einem Herbarium und Notizbuch. Das ist eigen und hält den Aufwand klein.
 
@@ -333,7 +333,7 @@ Die Welt sieht aus wie eine Collage aus einem Herbarium und Notizbuch. Das ist e
 
 **Wer zeichnet (entschieden am 22.12.2026):** Claude zeichnet Szenen, Figuren, Gegenstände und Pflanzen als SVG-Code. So gibt es keine Lizenzfragen, und jede Grafik liegt als Text im Repo. Der Stil muss so schlicht sein, dass er sich gut als Code schreiben lässt: klare Pfade, wenige Verläufe, Papierstruktur als ein gemeinsames Muster.
 
-Das Aussehen darf sich nicht an ein bestehendes Adventure anlehnen. Vor Meilenstein M1 entstehen 3 Probebilder. Der Inhaber wählt daraus den Stil.
+Das Aussehen darf sich nicht an ein bestehendes Adventure anlehnen. Die 3 Probebilder liegen in `docs/stil/`: A Herbarium, B Flach, C Tusche. Das Skript `tools/stilproben/gen.mjs` erzeugt sie aus derselben Geometrie. Der Inhaber hat am 22.12.2026 Probe A gewählt. Probe A ist die Vorlage für Paletten, Papierstruktur, Schatten und Figuren.
 
 ### Ton und Musik
 
@@ -549,7 +549,7 @@ Das Spiel schreibt die Datei bei jedem Speichern neu. Den Zeitpunkt des ersten E
 ## 13. Meilensteine
 
 1. **M0** Design abgenommen, Name „Gewächshaus 7“ in den Markenregistern geprüft. Repo `gewaechshaus-7` angelegt am 22.12.2026.
-2. **M1** Probe und Stil: 3 Probebilder als SVG von Claude, Inhaber wählt den Stil. Danach Prolog mit 2 Szenen als Prototyp: Laufen, Hotspots, Inventar, ein Dialog, eine Pflanze über eine Nacht. Misst den echten Aufwand pro Szene.
+2. **M1** Prototyp im Stil Herbarium (Probebilder erledigt am 22.12.2026): Prolog mit 2 Szenen als Prototyp: Laufen, Hotspots, Inventar, ein Dialog, eine Pflanze über eine Nacht. Misst den echten Aufwand pro Szene.
 3. **M2** Werkzeuge: Rankenskript-Übersetzer, Löser, Graph-Zeichner, Hinweissystem, Spielstand, Entwickleransicht (Merker setzen, Szene springen).
 4. **M3** Prolog und Kapitel 1 vollständig, mit Grafik, Musik und Tests. Erster Spieltest.
 5. **M4** Kapitel 2.

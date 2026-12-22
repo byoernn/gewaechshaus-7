@@ -64,6 +64,7 @@ Nicht Teil des Systems: Server-Logik, Anmeldung, `truegames-core`, `truegames-id
 | Ton | `src/audio/` | Web Audio: Musikschleifen, Klänge, Silbenlaute |
 | Speicher | `src/save/` | Speicherplätze, Migration, Export und Import, `truegames.progress` |
 | Texte | `src/i18n/` | `de.json` (erzeugt), `en.json` (übersetzt) |
+| Stilproben | `tools/stilproben/` | Erzeugt die Probebilder in `docs/stil/` |
 | Assets | `public/` | SVG-Szenen, Figurenteile, Musik (Opus), Schriften (WOFF2), Icons, Service Worker |
 | Worker | `src/worker.js` | Liefert Assets aus, setzt Sicherheits-Header |
 
@@ -132,6 +133,7 @@ Daten des Spielstands: siehe [spiel.md](spiel.md), Kapitel 10.
 | P14 | 22.12.2026 | Musik und Klänge aus CC0-Sammlungen | Mehr Auswahl als selbst erzeugte Töne, keine Lizenzpflichten | Töne im Code erzeugen; Musik im Auftrag |
 | P15 | 22.12.2026 | Neue Katalog-Kategorie `abenteuer` | Passt zum Genre | Kategorie `denken` |
 | P16 | 22.12.2026 | Eigenes Repo `gewaechshaus-7`, privat | Ein Repo pro Spiel | Ablage in `truegames-core` |
+| P17 | 22.12.2026 | Grafikstil Herbarium (Probe A in `docs/stil/`) | Am eigensten, passt zur Station, trägt die stille Stimmung | B Flach, C Tusche |
 
 ## 10. Qualitätsanforderungen
 
@@ -149,7 +151,7 @@ Alle Tests: [spiel.md](spiel.md), Kapitel 12.
 | Risiko | Gegenmaßnahme |
 | --- | --- |
 | Grafikaufwand sprengt den Plan | M1 misst den Aufwand an 2 Szenen; schlichter Herbarium-Stil; Gliederpuppen statt Einzelbilder |
-| SVG-Grafik von Claude wirkt zu einfach oder uneinheitlich | 3 Probebilder vor M1; gemeinsame Bausteine (Paletten, Papiermuster, Figurenteile) in einer SVG-Bibliothek; Inhaber nimmt jede Szene ab |
+| SVG-Grafik von Claude wirkt zu einfach oder uneinheitlich | Probe A als Vorlage; gemeinsame Bausteine (Paletten, Papiermuster, Figurenteile) in einer SVG-Bibliothek; Inhaber nimmt jede Szene ab |
 | Zustandsraum zu groß für den Löser | Löser arbeitet pro Kapitel; Positionen und reine Texte zählen nicht zum Zustand |
 | Humor wirkt in der Übersetzung nicht | Wortwitze je Sprache neu schreiben statt übersetzen; Spieltest auf Englisch |
 | Nähe zu bekannten Adventures in Figuren oder Witzen | Prüfung jeder Figur und jedes Ortes vor M3 gegen bekannte Werke; nur eigene Namen |
