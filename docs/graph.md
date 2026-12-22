@@ -10,6 +10,10 @@ flowchart TD
   strom["Strom wieder anschalten"]
   gernot["Gernot überzeugen"]
   funkraum["Mit Sporn im Funkraum sprechen"]
+  wasser["Wasser für die Station"]
+  seilbahn["Die Seilbahn frei machen"]
+  ottokar["Dem Sämling einen Namen geben"]
+  bericht["Sporn berichten"]
   kiste["Die Kiste öffnen"]
   saat["Den Samen einpflanzen"]
   giessen["Den Samen gießen"]
@@ -21,6 +25,12 @@ flowchart TD
   gaeste --> gernot
   strom --> funkraum
   gernot --> funkraum
+  funkraum --> wasser
+  funkraum --> seilbahn
+  funkraum --> ottokar
+  wasser --> bericht
+  seilbahn --> bericht
+  ottokar --> bericht
   kiste --> saat
   saat --> giessen
   weg --> pfoertner

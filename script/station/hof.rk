@@ -1,4 +1,4 @@
-# Szene: Hof der Station (Prolog und Kapitel 1)
+# Szene: Hof der Station (Prolog bis Kapitel 2)
 
 scene hof "Hof"
   art hof
@@ -9,12 +9,21 @@ scene hof "Hof"
   entry haus1 175,572
   entry haus2 460,572
   entry funk 1060,572
+  entry keller 768,560
+  entry ritze 724,560
+  entry haus4 1172,566
+  entry gitter 1236,560
   layer hof-gernot front 640
   layer hof-wetter-offen when got_batterie
   layer hof-funk-licht when strom
   layer hof-mound-gitter when planted hof.gitter
   layer hof-mound-ritze when planted hof.ritze
   layer hof-mound-beet when planted hof.beet
+  layer hof-leiterling when holds hof.gitter leiterling and stage hof.gitter >= 1
+  layer hof-loch when wall_burst
+  layer hof-keller-offen when keller_offen
+  layer hof-duftfahne when holds hof.beet duftfahne and stage hof.beet >= 1
+  layer hof-pfiff when pfiff_da and not pfiff_done
 
   on enter:
     if not hof_seen:
@@ -22,6 +31,18 @@ scene hof "Hof"
       gernot "Willkommen auf der Station Moosgrat. Bitte Schuhe abtreten. Paragraf 5." #hof.intro1
       mika "Hier ist seit Jahren keiner. Für wen soll ich die Schuhe abtreten?" #hof.intro2
       gernot "Für die Hausordnung. Ihr Bett steht im Gästezimmer. Paragraf 7." #hof.intro3
+    if chapter >= 2 and not hof2_seen:
+      set hof2_seen
+      mika "Der Hof am zweiten Morgen. Der Brunnen plätschert, die Zisterne schweigt." #hof.k2.intro
+    if chapter >= 2 and holds hof.ritze brummbovist and stage hof.ritze >= 1 and not wall_burst:
+      set wall_burst
+      mika "Die Mauer zu Haus 3 hat ein Loch! Der Brummbovist hat sie über Nacht aufgedrückt. Er brummt zufrieden." #hof.k2.loch1
+      gernot "Paragraf 88 regelt den Zugang zum Keller. Von einem Pilz steht da nichts. Das ist eine Lücke. Im Paragrafen." #hof.k2.loch2
+    if chapter >= 2 and holds hof.beet duftfahne and stage hof.beet >= 1 and not pfiff_da:
+      set pfiff_da
+      mika "Die Duftfahne blüht. Der ganze Hof riecht nach Honig und Heu." #hof.k2.duft1
+      pfiff "Schnupper. Schnupper! Wer hat hier den Sommer gepflanzt?" #hof.k2.duft2
+      mika "Ein Murmeltier. Mit Brille. Und es spricht." #hof.k2.duft3
 
   spot gaeste "Gästezimmer" at 10,420 size 80,140 stand 110,606
     look:
@@ -49,6 +70,13 @@ scene hof "Hof"
       dialog gernot_formular
     use formular:
       gernot "Das Formular ist leer. Leere Formulare bearbeite ich nicht. Paragraf 78." #hof.ge.leer
+    use gummistiefel:
+      if keller_offen:
+        gernot "Die Kellertür ist offen. Stiefel bitte im Keller anbehalten. Paragraf 88, Absatz 2." #hof.ge.stiefel2
+      else:
+        gernot "Gummistiefel. Kniehoch, rutschfest, grün. Paragraf 88 ist erfüllt." #hof.ge.stiefel1
+        set keller_offen
+        gernot "Ich schließe den Keller auf. Bitte keine Pilze streicheln." #hof.ge.stiefel3
     use topf:
       gernot "Ein Keimling. Gut sichtbar beschriftet? Nein? Ich sehe darüber hinweg. Einmal." #hof.ge.topf
     use dienstausweis:
@@ -60,6 +88,29 @@ scene hof "Hof"
         go haus1.eingang
       else:
         gernot "Die Gewächshäuser öffnen um 7 Uhr. Paragraf 12. Jetzt ist Nachtruhe." #hof.zu1
+
+  exit haus4 "Haus 4" at 1144,404 size 58,110 stand 1172,560 to haus4.eingang
+    use:
+      if chapter >= 2:
+        go haus4.eingang
+      else:
+        gernot "Das Wasserwerk ist zu. Paragraf 31: Neues Personal arbeitet sich erst einen Tag ein." #hof.zu4
+
+  spot keller "Kellertür" at 742,440 size 52,80 stand 768,556
+    look:
+      if keller_offen:
+        mika "Die Kellertür steht offen. Treppen nach unten, Geruch nach nassem Wald." #hof.ke.look2
+      else:
+        mika "Eine niedrige Tür in der Mauer. „Haus 3 – Pilzkeller“. Abgeschlossen." #hof.ke.look
+    use:
+      if keller_offen:
+        go haus3.treppe
+      else:
+        if chapter >= 2:
+          gernot "Den Keller betritt man nur in Gummistiefeln. Paragraf 88. Ich schließe erst auf, wenn ich Stiefel sehe." #hof.ke.zu2
+          set knows_p88
+        else:
+          gernot "Der Pilzkeller ist zu. Pilze brauchen Ruhe. Paragraf 87." #hof.ke.zu
 
   exit haus2 "Haus 2" at 422,388 size 76,112 stand 460,566 to haus2.eingang
     use:
@@ -79,13 +130,21 @@ scene hof "Hof"
     look:
       mika "Ein Rohr, das tropft. Genau in die Ritze darunter. Seit Jahren, schätze ich." #hof.ro.look
 
-  spot ritze "Mauerritze" at 680,450 size 60,64 stand 760,556
+  spot ritze "Mauerritze" at 680,450 size 60,64 stand 724,556
     planter light 0 heat 0
     look:
-      if planted hof.ritze:
-        mika "Da steckt jetzt was drin. Dunkel und nass, wie in einem Keller." #hof.ri.look2
+      if wall_burst:
+        mika "Aus der Ritze ist ein Loch geworden. Groß genug für mich. Dahinter ist der Pilzkeller." #hof.ri.look3
       else:
-        mika "Eine Ritze in der Mauer zu Haus 3. Dunkel, nass, moosig. Für mich nichts, für einen Pilz ein Palast." #hof.ri.look
+        if planted hof.ritze:
+          mika "Da steckt jetzt was drin. Dunkel und nass, wie in einem Keller." #hof.ri.look2
+        else:
+          mika "Eine Ritze in der Mauer zu Haus 3. Dunkel, nass, moosig. Für mich nichts, für einen Pilz ein Palast." #hof.ri.look
+    use:
+      if wall_burst:
+        go haus3.loch
+      else:
+        mika "Die Ritze ist zu schmal für mich. Für einen Pilz wäre sie gerade richtig." #hof.ri.use
 
   spot brunnen "Brunnen" at 510,470 size 180,140 stand 600,640
     look:
@@ -95,7 +154,7 @@ scene hof "Hof"
     use thermoskanne:
       mika "Ich fülle mit Brunnenwasser auf. Die Thermoskanne ist jetzt eine Gießkanne mit Vergangenheit." #hof.br.thermo
 
-  spot wetter "Wetterstation" at 780,390 size 70,190 stand 860,590
+  spot wetter "Wetterstation" at 798,390 size 56,190 stand 860,590
     look:
       if got_batterie:
         mika "Die Wetterstation misst jetzt nur noch Wind. Das kann sie auch ohne Strom." #hof.we.look2
@@ -134,24 +193,68 @@ scene hof "Hof"
     use ausweis:
       mika "Der Kartenleser mag keine Rettungsfolie. Verständlich." #hof.fu.besuch
 
-  spot gitter "Rankgitter" at 1160,340 size 110,175 stand 1200,560
+  spot gitter "Rankgitter" at 1206,340 size 70,175 stand 1236,556
     planter light 1 heat 0
     look:
-      if planted hof.gitter:
-        mika "Am Rankgitter steckt jetzt mein Pflanzschild. Mal sehen, wer hier hochklettert." #hof.gi.look2
+      if holds hof.gitter leiterling and stage hof.gitter >= 1:
+        mika "Der Leiterling ist bis zum Dach gewachsen. Mit Sprossen. Wie bestellt." #hof.gi.look3
       else:
-        mika "Ein Rankgitter an der Wand von Haus 4. Reicht bis zum Dach. Für eine Kletterpflanze wäre das eine Treppe." #hof.gi.look
+        if planted hof.gitter:
+          mika "Am Rankgitter steckt jetzt mein Pflanzschild. Mal sehen, wer hier hochklettert." #hof.gi.look2
+        else:
+          mika "Ein Rankgitter an der Wand von Haus 4. Reicht bis zum Dach. Für eine Kletterpflanze wäre das eine Treppe." #hof.gi.look
+    use:
+      if holds hof.gitter leiterling and stage hof.gitter >= 1:
+        mika "Sprosse für Sprosse. Der Leiterling hält. Er kichert sogar ein bisschen." #hof.gi.klettern
+        go dach4.gitter
+      else:
+        mika "Das Gitter ist zu wackelig für mich. Es ist für Pflanzen gebaut, nicht für Kurierinnen." #hof.gi.use
 
   spot beet "Sonnenbeet" at 860,600 size 190,56 stand 950,670
     planter light 2 heat 1
     look:
-      if planted hof.beet:
-        mika "Im Sonnenbeet wächst jetzt etwas. Und das Erdloch nebenan schnuppert." #hof.be.look2
+      if holds hof.beet duftfahne and stage hof.beet >= 1:
+        mika "Die Duftfahne blüht in Gelb und Violett. Es duftet wie eine Wiese im Juli." #hof.be.look3
       else:
-        mika "Ein Beet in der Sonne, warm von der Mauer. Daneben ein Erdloch. Irgendwer wohnt da." #hof.be.look
+        if planted hof.beet:
+          mika "Im Sonnenbeet wächst jetzt etwas. Und das Erdloch nebenan schnuppert." #hof.be.look2
+        else:
+          mika "Ein Beet in der Sonne, warm von der Mauer. Daneben ein Erdloch. Irgendwer wohnt da." #hof.be.look
+    use:
+      if holds hof.beet duftfahne and stage hof.beet >= 1:
+        if got_bluete:
+          mika "Eine Blüte reicht. Die anderen sollen weiter duften." #hof.be.genug
+        else:
+          set got_bluete
+          take bluete
+          mika "Ich pflücke eine Blüte. Die Duftfahne nimmt es mir nicht übel. Sie hat genug." #hof.be.pflueck
+      else:
+        mika "Schöne Erde. Warm. Ich könnte hier Wurzeln schlagen. Oder etwas anderes." #hof.be.use
 
-  spot erdloch "Erdloch" at 1090,630 size 80,40 stand 1130,690
+  spot erdloch "Erdloch" at 1060,580 size 120,92 stand 1130,690
     look:
-      mika "Ein Erdloch. Es riecht nach Heu und Neugier. Im Moment ist niemand zu Hause." #hof.el.look
+      if pfiff_da and not pfiff_done:
+        mika "Frau Pfiff sitzt vor ihrem Erdloch und putzt ihre Brille. Hinter ihr glänzt etwas Metallisches." #hof.el.look2
+      else:
+        if pfiff_done:
+          mika "Das Erdloch. Von drinnen hört man Frau Pfiff zählen. Ihre Schätze, nehme ich an." #hof.el.look3
+        else:
+          mika "Ein Erdloch. Es riecht nach Heu und Neugier. Im Moment ist niemand zu Hause." #hof.el.look
+    use:
+      if pfiff_da:
+        dialog pfiff
+      else:
+        mika "Hallo? Niemand antwortet. Nur ein leises Rascheln, ganz tief unten." #hof.el.use
+    use glitzerfolie:
+      if pfiff_da:
+        dialog pfiff
+      else:
+        set pfiff_da
+        mika "Ich lasse das Bonbonpapier knistern. Knister, knister." #hof.el.folie1
+        pfiff "Raschelt da was? Glitzert da was? Für mich?" #hof.el.folie2
+        mika "Ein Murmeltier. Mit Brille. Es klettert heraus und starrt auf die Folie." #hof.el.folie3
+        dialog pfiff
+    use bluete:
+      dialog pfiff
 
   exit tor "Zum Tor" at 1230,540 size 50,172 stand 1240,600 to tor.vor_tor

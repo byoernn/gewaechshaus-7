@@ -1,0 +1,87 @@
+# Szene: Haus 3, Pilzkeller
+
+scene haus3 "Haus 3 – Pilzkeller"
+  art haus3
+  walk 40,540 1250,540 1270,712 10,712
+  depth 540 0.58 712 0.72
+  entry treppe 1150,600
+  entry loch 160,610
+  layer haus3-loch when wall_burst
+  layer haus3-handrad when not got_handrad
+  layer haus3-folie when not got_folie
+  layer haus3-mound when planted haus3.moosbank
+
+  on enter:
+    if not haus3_seen:
+      set haus3_seen
+      mika "Der Pilzkeller. Dunkel, feucht und voller Pilze, die leise leuchten. Wie ein Nachthimmel, der nach Erde riecht." #h3.intro
+
+  spot regal "Regal" at 500,240 size 200,190 stand 600,600
+    look:
+      if got_handrad:
+        mika "Ein Regal voller Pilzkörbe. Wo das Handrad lag, ist jetzt ein sauberer Kreis im Staub." #h3.re.look2
+      else:
+        mika "Im Regal liegt zwischen den Pilzkörben ein Handrad. Rot, rund, mit dem Schild „Pumpe Haus 4“." #h3.re.look
+    use:
+      if got_handrad:
+        mika "Die Pilzkörbe lasse ich in Ruhe. Die Pilze schauen mich schon so an." #h3.re.leer
+      else:
+        set got_handrad
+        take handrad
+        mika "Das Handrad für die Pumpe. Wer legt so etwas in den Keller? Ich ahne es. Er hat einen Besen." #h3.re.take
+        gernot "Das Handrad war dort sicher verwahrt. Paragraf 30: Ohne Wasserwart kein Wasser." #h3.re.gernot
+
+  spot kammer "Sporenkammer" at 280,320 size 180,200 stand 380,600
+    look:
+      if got_folie:
+        mika "Die Sporenkammer. Pilze in Reih und Glied, sonst nichts." #h3.ka.look2
+      else:
+        mika "Eine Sporenkammer mit Glasdeckel. Neben den Pilzen glitzert ein Bonbonpapier." #h3.ka.look
+    use:
+      if got_folie:
+        mika "Da ist nichts mehr, was nicht wächst." #h3.ka.leer
+      else:
+        set got_folie
+        take glitzerfolie
+        mika "Bonbonpapier, Sorte Himbeere, uralt. Es glitzert und knistert. Irgendwer wird das lieben." #h3.ka.take
+
+  spot flechte "Leuchtflechte" at 760,170 size 150,150 stand 830,600
+    look:
+      if got_flechte:
+        mika "Die Leuchtflechte glimmt weiter. Sie braucht kein Licht, sie macht es selbst." #h3.fl.look2
+      else:
+        mika "Eine Flechte, die im Dunkeln leuchtet. An einer Stelle stäuben Sporen ab." #h3.fl.look
+    use:
+      if got_flechte:
+        mika "Genug Sporen. Sonst leuchtet bald meine Jacke." #h3.fl.leer
+      else:
+        set got_flechte
+        take flechten_sporen
+        mika "Ich schabe ein paar Sporen in meine Hand. Meine Finger leuchten jetzt grün. Praktisch und unheimlich." #h3.fl.take
+
+  spot moosbank "Moosbank" at 760,520 size 230,60 stand 870,650
+    planter light 0 heat 0
+    look:
+      if planted haus3.moosbank:
+        mika "In der Moosbank wächst jetzt etwas. Im Dunkeln, wie es sich gehört." #h3.mo.look2
+      else:
+        mika "Eine Bank aus Moos, feucht und weich. Für Pflanzen, die das Dunkle mögen." #h3.mo.look
+
+  spot wand "Nasse Wand" at 60,280 size 200,260 stand 160,610
+    look:
+      if wall_burst:
+        mika "Ein Loch in der Wand, mit Pilzresten an den Rändern. Durch das Loch sehe ich den Hof." #h3.wa.look2
+      else:
+        mika "Eine nasse Wand. Draußen tropft das Rohr. Hier drinnen tropft es auch, nur leiser." #h3.wa.look
+    use:
+      if wall_burst:
+        go hof.ritze
+      else:
+        mika "Feste Steine. Für mich jedenfalls." #h3.wa.use
+
+  exit treppe "Treppe zum Hof" at 1120,200 size 150,330 stand 1150,600 to hof.keller
+    use:
+      if keller_offen:
+        go hof.keller
+      else:
+        mika "Oben ist die Kellertür. Von innen geht sie auch nicht auf. Gut, dass es das Loch gibt." #h3.tr.zu

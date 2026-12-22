@@ -16,7 +16,24 @@ scene funkraum "Funkraum"
     look:
       mika "Ein Funkgerät so groß wie ein Kühlschrank. Mit Knöpfen, die nach Wichtigkeit aussehen." #fr.ge.look
     use:
-      dialog sporn_funkraum
+      if chapter >= 2:
+        dialog sporn_k2
+      else:
+        dialog sporn_funkraum
+
+  spot regal "Regal" at 380,150 size 120,190 stand 440,580
+    look:
+      if got_katalog or not chapter >= 2:
+        mika "Im Regal stehen Funkhandbücher. Spannend wie eine Wettervorhersage für gestern." #fr.re.look2
+      else:
+        mika "Ein Regal mit Funkhandbüchern. Dazwischen ein dicker Saatgutkatalog." #fr.re.look
+    use:
+      if got_katalog or not chapter >= 2:
+        mika "Die Handbücher lasse ich stehen. Ich kann schon funken." #fr.re.leer
+      else:
+        set got_katalog
+        take saatgutkatalog
+        mika "Der Saatgutkatalog. Schwer wie ein Ziegelstein und voller Namen." #fr.re.take
 
   spot fenster "Fenster" at 120,140 size 240,170 stand 240,560
     look:

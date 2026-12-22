@@ -1,0 +1,68 @@
+# Szene: Dach von Haus 4
+
+scene dach4 "Dach von Haus 4"
+  art dach4
+  walk 80,540 1200,540 1220,700 60,700
+  depth 540 0.58 700 0.7
+  entry luke 330,620
+  entry gitter 1120,620
+  layer dach4-offen when rinne_offen
+  layer dach4-kabine when not seilbahn
+  layer dach4-ranke when holds hof.gitter leiterling and stage hof.gitter >= 1
+
+  on enter:
+    if not dach4_seen:
+      set dach4_seen
+      mika "Das Dach. Wind, Sonne und eine Aussicht, für die Leute sonst Eintritt zahlen." #d4.intro
+
+  spot rinne "Schmelzwasser-Rinne" at 420,300 size 380,90 stand 600,600
+    look:
+      if rinne_offen:
+        mika "In der Rinne fließt Schmelzwasser vom Gletscher in das Rohr nach unten." #d4.ri.look2
+      else:
+        mika "Eine Rinne vom Gletscher bis zum Dach. Ein Schieber sperrt sie ab. Das Wasser läuft daneben vorbei." #d4.ri.look
+
+  spot schieber "Schieber" at 620,250 size 110,150 stand 660,600
+    look:
+      if rinne_offen:
+        mika "Der Schieber ist offen. Das Wasser hat seinen Weg gefunden." #d4.sc.look2
+      else:
+        mika "Ein Schieber mit einer rostigen Mutter. Zu fest für meine Finger." #d4.sc.look
+    use:
+      if rinne_offen:
+        mika "Offen lassen. Wasser ist gut." #d4.sc.offen
+      else:
+        mika "Ich ziehe. Ich drücke. Ich verhandle. Der Schieber bewegt sich nicht." #d4.sc.fest
+    use zange:
+      if rinne_offen:
+        mika "Der Schieber ist schon offen." #d4.sc.schon
+      else:
+        set rinne_offen
+        mika "Die Zange packt die Mutter. Knirsch. Der Schieber geht auf, und das Wasser stürzt ins Rohr." #d4.sc.auf
+        if handrad_drauf:
+          set wasser
+          mika "Von unten kommt ein Gurgeln. Die Pumpe läuft schon. Die Zisterne füllt sich!" #d4.sc.wasser
+          gernot "Durchsage: Die Wasserversorgung ist wieder in Betrieb. Bitte nicht im Brunnen planschen. Paragraf 19 bleibt." #d4.sc.durchsage
+        else:
+          mika "Das Wasser rauscht nach unten bis zur Pumpe. Dort steht es jetzt und wartet." #d4.sc.warten
+
+  spot aussicht "Seilbahn" at 860,90 size 360,170 stand 1000,580
+    look:
+      if seilbahn:
+        mika "Die Kabine der Seilbahn steht jetzt an der Talstation. Von hier sieht sie aus wie ein Spielzeug." #d4.au.look2
+      else:
+        mika "Die Seilbahn ins Tal. Die Kabine hängt mitten über dem Abgrund. Sie schaukelt, als ob sie winkt." #d4.au.look
+
+  exit luke "Dachluke" at 250,520 size 160,70 stand 330,620 to haus4.leiter
+    use:
+      if leiter_steht:
+        go haus4.leiter
+      else:
+        mika "Ohne Leiter drinnen wären das vier Meter freier Fall. Ich nehme lieber den Leiterling." #d4.lu.tief
+
+  exit gitter "Leiterling" at 1150,300 size 120,320 stand 1120,620 to hof.gitter
+    use:
+      if holds hof.gitter leiterling and stage hof.gitter >= 1:
+        go hof.gitter
+      else:
+        mika "Am Rand geht es senkrecht runter. Ohne etwas zum Festhalten bleibe ich hier." #d4.gi.tief

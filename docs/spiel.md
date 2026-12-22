@@ -62,7 +62,7 @@ Die Station Moosgrat liegt auf einem Felssattel unter einem Gletscher. Die Gewä
 | S6 | Funkraum | Großes Funkgerät, Antenne auf dem Dach | 1 |
 | S7 | Haus 3 – Pilzkeller | Dunkel, feucht, Sporenkammern | 2 |
 | S8 | Haus 4 – Wasserwerk | Zisterne, Pumpen, Rohrsystem | 2 |
-| S9 | Murmeltierbau | Frau Pfiffs Tauschlager | 2 |
+| S9 | Murmeltierbau | Frau Pfiffs Tauschlager. In Kapitel 2 nur das Erdloch im Hof (Rätselliste Kapitel 2). | 2 |
 | S10 | Seilbahn und Bergstation | Kabine hängt fest, Blick über das Tal | 2 |
 | S11 | Haus 5 – Wüste | Kakteen, Sand, Glasdach mit Sprung | 3 |
 | S12 | Haus 6 – Archiv | Saatgutbank, Laborbücher, Sporns altes Büro | 3 |
@@ -175,7 +175,33 @@ Die Beete in Haus 1 (Licht 1, Wärme 1) nehmen jedes Pflanzgut an. Dort wächst 
 
 **Der Sämling** wächst jede Nacht, auch ohne Wasser (`fixed`). Das Gießen im Prolog gehört zur Geschichte. Darum braucht er keinen Ausweichweg.
 
-**Ende der Probefassung.** Nach der Nacht von Kapitel 1 zeigt das Spiel die Titelkarte von Kapitel 2 und den Hinweis „Fortsetzung folgt“, bis M4 fertig ist.
+**Übergang zu Kapitel 2.** Nach dem Gespräch im Funkraum kommt die Nacht. Am Morgen sagt der Sämling sein erstes Wort, und Kapitel 2 beginnt im Funkraum.
+
+### Rätselliste Kapitel 2 (Entwurf M4, 22.12.2026)
+
+Kapitel 2 beginnt am Morgen nach dem Gespräch im Funkraum. Die Zisterne ist leer, die Seilbahn hängt fest, und der Sämling sagt sein erstes Wort. Neue Szenen: Haus 3 (Pilzkeller), Haus 4 (Wasserwerk), Dach von Haus 4, Talstation der Seilbahn. Haus 4 ist in Kapitel 1 noch zu (Gernot, Paragraf 31).
+
+| Ziel | Lösung mit Pflanze | Ausweichweg | Orte |
+| --- | --- | --- | --- |
+| Wasser für die Station | Die Zisterne füllt sich, wenn 2 Dinge stimmen: Der Schieber der Schmelzwasser-Rinne auf dem Dach ist offen (Zange), und das Handrad sitzt an der Pumpe. Aufs Dach führt der Leiterling am Rankgitter. Das Handrad liegt im Pilzkeller. Der Brummbovist sprengt die Mauer zum Pilzkeller auf. | Dach: Leiter aus Rohren (Wasserwerk) und Kabelbindern (Haus 2), aufgestellt unter der Dachluke. Pilzkeller: Gernot schließt die Kellertür auf, wenn Mika Gummistiefel hat (Paragraf 88). Die Stiefel stehen im Spind im Wasserwerk. | Hof, Haus 3, Haus 4, Dach |
+| Die Seilbahn frei machen | Die Kurbel der Seilbahn-Winde hat Frau Pfiff. Die blühende Duftfahne lockt sie aus dem Erdloch. Sie tauscht die Kurbel gegen eine Blüte der Duftfahne. | Bonbonpapier (Glitzerfolie) aus dem Pilzkeller am Erdloch rascheln lassen. Frau Pfiff kommt heraus und tauscht die Kurbel gegen die Folie. | Hof, Haus 3, Talstation |
+| Dem Sämling einen Namen geben | Kein Pflanzenweg. Der Sämling sagt einzelne Wörter. Mit dem Saatgutkatalog aus dem Funkraum sucht er sich seinen Namen aus: Ottokar. | entfällt | Funkraum |
+| Sporn berichten | Wenn die 3 Ziele erledigt sind, berichtet Mika am großen Funkgerät. Danach kommt die Nacht. | entfällt | Funkraum |
+
+**Pflanzen für Kapitel 3 (freiwillig).**
+
+| Pflanzgut | Fundort | Richtige Pflanzstelle | Wirkung in Kapitel 3 |
+| --- | --- | --- | --- |
+| Echolilie-Samen | Kabine der Seilbahn | Beete in Haus 1 (Licht 1, Wärme 1), gießen | spricht Gernots Kennwort an der Stollentür nach |
+| Leuchtflechte-Sporen | Wand im Pilzkeller | Moosbank im Pilzkeller (Licht 0), gießen | leuchtet im dunklen Stollen |
+
+**Nebenrätsel: zweite Batterie.** In der Kabine der Seilbahn liegt eine Batterie für die Zeitlampe. Mit ihr wächst Ottokar ein weiteres Mal.
+
+**Wachstum in einer Nacht.** Leiterling, Brummbovist und Duftfahne wachsen in einer Nacht aus (`stages 1`). Nur so wirken sie am nächsten Tag. Kapitel 5 nennt Stufe 3 als „ausgewachsen“. Für Pflanzen mit nur 1 Stufe ist Stufe 1 ausgewachsen (Entscheidung P26 in `architektur.md`).
+
+**Frau Pfiff** wohnt im Erdloch im Hof. Der Murmeltierbau (S9) bekommt in Kapitel 2 noch keine eigene Szene. Frau Pfiff kommt zum Tauschen heraus.
+
+**Ende der Probefassung.** Nach dem Bericht an Sporn zeigt das Spiel die Titelkarte von Kapitel 3 und den Hinweis „Fortsetzung folgt“, bis M5 fertig ist.
 
 ### Regeln für Rätsel
 
@@ -607,7 +633,7 @@ Das Spiel schreibt die Datei bei jedem automatischen Speichern neu. `raetsel_pro
 2. **M1** Prototyp im Stil Herbarium (Probebilder erledigt am 22.12.2026): Prolog mit 2 Szenen als Prototyp: Laufen, Hotspots, Inventar, ein Dialog, eine Pflanze über eine Nacht. Misst den echten Aufwand pro Szene. **Gebaut und abgenommen am 22.12.2026.** Ergebnis: Kapitel 9 (Messung), Syntax: [rankenskript.md](rankenskript.md).
 3. **M2** Werkzeuge: Rankenskript-Übersetzer, Löser, Graph-Zeichner, Hinweissystem, Spielstand, Entwickleransicht (Merker setzen, Szene springen). **Gebaut und abgenommen am 22.12.2026.** Dazu Wegfindung, Ebenen vor Mika und einklappbare Inventarleiste. Der Schreiber für `truegames.progress` folgte in M3.
 4. **M3** Prolog und Kapitel 1 vollständig, mit Grafik, Musik und Tests. Erster Spieltest. **Gebaut und abgenommen am 22.12.2026.** Fertig: 4 neue Szenen (Hof, Haus 1, Haus 2, Funkraum), Rätsel nach der Rätselliste in Kapitel 4, Pflanzenbuch, Protokoll, Silbenlaute und Klänge, Tests bis zum Ende von Kapitel 1. Offen: Musik (Entscheidung des Inhabers) und der Spieltest selbst ([spieltest.md](spieltest.md)).
-5. **M4** Kapitel 2.
+5. **M4** Kapitel 2. **Gebaut und abgenommen am 22.12.2026.** Fertig: 4 neue Szenen (Pilzkeller, Wasserwerk, Dach, Seilbahn), Frau Pfiff, 4 Ziele mit Pflanzenweg und Ausweichweg nach der Rätselliste in Kapitel 4, Pflanzgut für Kapitel 3, Durchlauf im Browser bis zum Ende von Kapitel 2.
 6. **M5** Kapitel 3.
 7. **M6** Kapitel 4 und alle Enden. Ganze Geschichte auf Deutsch spielbar.
 8. **M7** Englisch, Barrierefreiheit, Feinschliff, Spieltest der ganzen Geschichte.

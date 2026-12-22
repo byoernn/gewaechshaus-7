@@ -85,7 +85,16 @@ export function clampToWalk(poly, x, y) {
 export { inside as insideWalk };
 
 // ---------- Ausführung ----------
-const clone = s => structuredClone(s);
+// Schnelle Kopie des Zustands (der Löser ruft step sehr oft auf). Unbekannte Felder kopiert structuredClone.
+const KNOWN = new Set(['v', 'scene', 'pos', 'flags', 'inv', 'planters', 'used', 'dialog', 'nights', 'finished', 'n', 'entered', 'hints', 'hintCount', 'chapter', 'book', 'hintLog']);
+const clone = s => {
+  const c = { ...s, pos: s.pos && [...s.pos], flags: { ...s.flags }, inv: [...s.inv], used: { ...s.used }, hints: { ...s.hints }, book: [...(s.book ?? [])], hintLog: { ...s.hintLog } };
+  c.planters = {};
+  for (const k in s.planters) c.planters[k] = { ...s.planters[k] };
+  c.dialog = s.dialog && { ...s.dialog };
+  for (const k in s) if (!KNOWN.has(k) && typeof s[k] === 'object' && s[k] !== null) c[k] = structuredClone(s[k]);
+  return c;
+};
 
 function pick(game, s, ev, list) {
   const lines = game.lines[list];

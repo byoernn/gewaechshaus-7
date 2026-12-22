@@ -25,6 +25,10 @@ export function toSave(state, { script, playtime = 0, facing = 'right', now = ne
   };
 }
 
+// Ein beendeter Spielstand einer Probefassung geht weiter, wenn das Spiel jetzt Ziele
+// für sein Kapitel hat (z. B. Ende von M3 in Kapitel 2, danach kam Kapitel 2 dazu).
+export const resumable = (save, game) => !!save?.finished && Object.values(game.goals ?? {}).some(g => (g.chapter ?? 0) === (save.chapter ?? 0));
+
 // game dient der Prüfung: unbekannte Merker, Gegenstände und Szenen fallen weg
 export function fromSave(save, game, { script } = {}) {
   if (!save || save.v !== SAVE_VERSION) throw new Error('Unbekanntes Spielstand-Format');
@@ -37,7 +41,7 @@ export function fromSave(save, game, { script } = {}) {
     inv: (save.inventory ?? []).filter(i => game.items[i]),
     planters: Object.fromEntries(Object.entries(save.plants ?? {}).filter(([, p]) => game.plants[p.plant])),
     used: Object.fromEntries((save.seen ?? []).map(id => [id, true])),
-    dialog: null, nights: save.counters?.nights ?? 0, finished: !!save.finished, n: save.counters?.n ?? 0, entered: true,
+    dialog: null, nights: save.counters?.nights ?? 0, finished: !!save.finished && !resumable(save, game), n: save.counters?.n ?? 0, entered: true,
     hints: Object.fromEntries(Object.entries(save.hints ?? {}).filter(([g]) => game.goals?.[g])), hintCount: save.counters?.hintCount ?? 0,
     chapter: save.chapter ?? 0, book: (save.book ?? []).filter(p => game.plants[p]), hintLog: save.hintLog ?? {},
   };

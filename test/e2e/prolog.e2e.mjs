@@ -243,16 +243,79 @@ try {
   check(st.card && (await page.locator('#card h2').textContent()) === 'Wasser', 'Titelkarte Kapitel 2');
   await page.locator('#card button').click();
   st = await settle();
+  check((await state()).chapter === 2 && !(await state()).finished, 'Kapitel 2 beginnt');
+
+  // Kapitel 2: Ottokar
+  await useSpot('regal');
+  check(await has('saatgutkatalog'), 'Saatgutkatalog aus dem Funkraum');
+  await drag('saatgutkatalog', { item: 'topf' });
+  check((await state()).flags.named, 'Der Sämling heißt Ottokar');
+  await useSpot('tuer');
+  check((await state()).flags.wall_burst && (await state()).flags.pfiff_da, 'Bovist hat die Mauer gesprengt, Frau Pfiff ist da');
+  await shot('hof-kapitel2');
+
+  // Seilbahn: Blüte gegen Kurbel
+  await useSpot('beet');
+  check(await has('bluete'), 'Blüte gepflückt');
+  st = await useSpot('erdloch');
+  check(st.choices, 'Frau Pfiff tauscht');
+  st = await choose('Diese Blüte');
+  check(await has('kurbel'), 'Kurbel von Frau Pfiff');
+
+  // Wasser: Pilzkeller durch das Loch, Dach über den Leiterling
+  await useSpot('ritze');
+  check((await state()).scene === 'haus3', 'Durch das Loch in den Pilzkeller');
+  await useSpot('regal'); await useSpot('flechte');
+  check(await has('handrad') && await has('flechten_sporen'), 'Handrad und Leuchtflechte-Sporen');
+  await drag('flechten_sporen', { spot: 'moosbank' });
+  await drag('thermoskanne', { spot: 'moosbank' });
+  await shot('haus3');
+  await useSpot('wand');
+  check((await state()).scene === 'hof', 'Zurück durch das Loch');
+  await useSpot('gitter');
+  check((await state()).scene === 'dach4', 'Über den Leiterling aufs Dach');
+  await drag('zange', { spot: 'schieber' });
+  check((await state()).flags.rinne_offen, 'Schieber offen');
+  await shot('dach');
+  await useSpot('gitter');
+  await useSpot('haus4');
+  check((await state()).scene === 'haus4', 'Im Wasserwerk');
+  await drag('handrad', { spot: 'pumpe' });
+  check((await state()).flags.wasser, 'Die Zisterne füllt sich');
+  await shot('haus4');
+  await useSpot('seilbahn');
+  await drag('kurbel', { spot: 'winde' });
+  check((await state()).flags.seilbahn, 'Seilbahn frei');
+  await useSpot('kabine'); await useSpot('kabine');
+  check(await has('echolilie_samen') && await has('batterie'), 'Echolilie-Samen und Batterie aus der Kabine');
+  await shot('seilbahn');
+  await useSpot('tuer'); await useSpot('hof'); await useSpot('haus1');
+  await drag('echolilie_samen', { spot: 'beet_a' });
+  await drag('thermoskanne', { spot: 'beet_a' });
+  await drag('batterie', { spot: 'zeitlampe' });
+  await drag('topf', { spot: 'zeitlampe' });
+  check((await state()).planters['haus1.beet_a']?.plant === 'echolilie' && (await state()).flags.lamp_used, 'Echolilie gepflanzt, Zeitlampe benutzt');
+  await useSpot('hof');
+  await useSpot('funktuer');
+  st = await useSpot('geraet');
+  st = await choose('Alles erledigt');
+  st = await choose('Ich gehe schlafen');
+  check(st.card, 'Nacht nach Kapitel 2');
+  await page.locator('#card button').click();
+  st = await settle();
+  check(st.card && (await page.locator('#card h2').textContent()) === 'Wurzeln', 'Titelkarte Kapitel 3');
+  await page.locator('#card button').click();
+  st = await settle();
   check(st.card && (await state()).finished, 'Ende der Probefassung erreicht');
   await page.waitForTimeout(500);
   await shot('ende');
 
   const auto = await page.evaluate(() => JSON.parse(localStorage.getItem('gw7.v1.slot.auto')));
-  check(auto && auto.v === 1 && auto.chapter === 2 && auto.book.length === 4, 'Automatischer Spielstand liegt vor');
+  check(auto && auto.v === 1 && auto.chapter === 3 && auto.book.length === 6, 'Automatischer Spielstand liegt vor');
   check(JSON.stringify(auto).length < 20480, 'Spielstand kleiner als 20 KB');
   const prog = await page.evaluate(() => localStorage.getItem('truegames.progress'));
   const pj = JSON.parse(prog ?? 'null');
-  check(pj?.v === 1 && pj.achievements.find(x => x.id === 'kapitel_1')?.unlockedAt, 'truegames.progress mit Erfolg kapitel_1');
+  check(pj?.v === 1 && pj.achievements.find(x => x.id === 'kapitel_2')?.unlockedAt, 'truegames.progress mit Erfolg kapitel_2');
   (await import('node:fs')).writeFileSync(`${outDir}progress${mobile ? '-mobil' : ''}.json`, prog);
   // Neu laden und Platz 1 laden
   await page.reload();

@@ -1,0 +1,65 @@
+# Dialoge von Kapitel 2
+
+dialog pfiff
+  if pfiff_done:
+    pfiff "Getauscht ist getauscht. Heute keine Rückgabe. Morgen auch nicht." #pf.done
+    end
+  pfiff "Ich bin Frau Pfiff. Ich tausche. Nach meinen Regeln. Die Regeln wechseln." #pf.1
+  choose:
+    - once "Was für Regeln?" #pf.c1
+      pfiff "Heute tausche ich nur Dinge, die glitzern oder nach Sommer riechen." #pf.c1a
+      again
+    - once "Haben Sie eine Kurbel?" #pf.c2
+      pfiff "Die Kurbel! Lag einfach so herum, an der Seilbahn. Jetzt gehört sie mir. Fundrecht." #pf.c2a
+      mika "Gernot hat bestimmt einen Paragrafen dagegen." #pf.c2b
+      pfiff "Gernot hat auch einen Paragrafen gegen Murmeltiere. Ich lese keine Paragrafen." #pf.c2c
+      again
+    - if has bluete: "Diese Blüte gegen die Kurbel?" #pf.c3
+      pfiff "Schnupper. Oh. Oh! Das ist Sommer zum Mitnehmen. Abgemacht!" #pf.c3a
+      drop bluete
+      take kurbel
+      set pfiff_done
+      mika "Die Kurbel ist meine. Frau Pfiff verschwindet mit der Blüte im Erdloch und summt." #pf.c3b
+    - if has glitzerfolie: "Dieses Bonbonpapier gegen die Kurbel?" #pf.c4
+      pfiff "Es glitzert. Es knistert. Es ist Himbeere! Abgemacht, abgemacht!" #pf.c4a
+      drop glitzerfolie
+      take kurbel
+      set pfiff_done
+      mika "Die Kurbel ist meine. Frau Pfiff verschwindet mit dem Papier im Erdloch. Es knistert noch lange." #pf.c4b
+    - "Ich komme wieder." #pf.c9
+      pfiff "Wenn du was Glitzerndes hast. Oder was Duftendes. Sonst nicht." #pf.c9a
+      end
+
+dialog sporn_k2
+  sporn "Kilo-Lima, guten Morgen. Wie läuft es mit dem Wasser?" #s2.1
+  choose:
+    - once "Was ist mit der Seilbahn?" #s2.c1
+      sporn "Die Kabine hängt seit Jahren fest. Mit der Seilbahn kommen Sie zu Haus 5 und zum Archiv." #s2.c1a
+      mika "Und warum soll ich ins Archiv?" #s2.c1b
+      sporn "Wegen der ... Bodenproben. Sehr alte Bodenproben. Sehr wichtig." #s2.c1c
+      again
+    - once if named: "Der Sämling heißt jetzt Ottokar." #s2.c2
+      sporn "Er hat sich selbst einen Namen gegeben? Und er spricht schon?" #s2.c2a
+      mika "Einzelne Wörter. Meistens „Wasser“." #s2.c2b
+      sporn "Das ist ... schneller als geplant. Viel schneller." #s2.c2c
+      again
+    - if wasser and seilbahn and named: "Alles erledigt. Wasser, Seilbahn, Ottokar." #s2.c3
+      goto sporn_k2_ende
+    - "Ich melde mich später." #s2.c9
+      sporn "Ich bin hier. Ich bin immer hier." #s2.c9a
+      end
+
+dialog sporn_k2_ende
+  sporn "Wunderbar. Die Station atmet wieder. Morgen fahren Sie mit der Seilbahn hinauf." #s2.c3a
+  if has echolilie_samen or has flechten_sporen:
+    sporn "Und vergessen Sie Ihr Pflanzgut nicht. Was heute wächst, hilft morgen." #s2.c3b
+  choose:
+    - "Ich gehe schlafen." #s2.c4
+      sporn "Gute Nacht, Kilo-Lima. Ende." #s2.c4a
+      night
+      chapter 3
+      ottokar "Morgen. Mika. Morgen!" #s2.c4b
+      finish
+    - "Ich habe noch etwas zu erledigen." #s2.c5
+      sporn "Gut. Ich bin hier." #s2.c5a
+      end

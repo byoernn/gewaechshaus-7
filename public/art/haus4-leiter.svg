@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720"><defs><filter id="tex" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .23 0 0 0 0 .18 0 0 0 0 .12 .55 0 0 0 -.18" result="n"/><feComposite in="n" in2="SourceAlpha" operator="in" result="nc"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="nc"/></feMerge></filter></defs>
+<g filter="url(#tex)"><path d="M796,560 L806,112 M846,560 L838,112" fill="none" stroke="#9aa7a2" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M809.3333333333334,140 H836.3636363636364" fill="none" stroke="#7d8b86" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M808.4888888888889,178 H837.0545454545454" fill="none" stroke="#7d8b86" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M807.6444444444444,216 H837.7454545454545" fill="none" stroke="#7d8b86" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M806.8,254 H838.4363636363636" fill="none" stroke="#7d8b86" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M805.9555555555555,292 H839.1272727272727" fill="none" stroke="#7d8b86" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M805.1111111111111,330 H839.8181818181819" fill="none" stroke="#7d8b86" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M804.2666666666667,368 H840.5090909090909" fill="none" stroke="#7d8b86" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M803.4222222222222,406 H841.2" fill="none" stroke="#7d8b86" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M802.5777777777778,444 H841.8909090909091" fill="none" stroke="#7d8b86" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M801.7333333333333,482 H842.5818181818182" fill="none" stroke="#7d8b86" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M800.8888888888889,520 H843.2727272727273" fill="none" stroke="#7d8b86" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M800.0444444444445,558 H843.9636363636364" fill="none" stroke="#7d8b86" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="808.8888888888889" cy="160" rx="6" ry="4" fill="#2b2a28"/>
+<ellipse cx="835.7272727272727" cy="160" rx="6" ry="4" fill="#2b2a28"/>
+<ellipse cx="807.2" cy="236" rx="6" ry="4" fill="#2b2a28"/>
+<ellipse cx="837.1090909090909" cy="236" rx="6" ry="4" fill="#2b2a28"/>
+<ellipse cx="805.5111111111111" cy="312" rx="6" ry="4" fill="#2b2a28"/>
+<ellipse cx="838.4909090909091" cy="312" rx="6" ry="4" fill="#2b2a28"/>
+<ellipse cx="803.8222222222222" cy="388" rx="6" ry="4" fill="#2b2a28"/>
+<ellipse cx="839.8727272727273" cy="388" rx="6" ry="4" fill="#2b2a28"/>
+<ellipse cx="802.1333333333333" cy="464" rx="6" ry="4" fill="#2b2a28"/>
+<ellipse cx="841.2545454545455" cy="464" rx="6" ry="4" fill="#2b2a28"/>
+<ellipse cx="800.4444444444445" cy="540" rx="6" ry="4" fill="#2b2a28"/>
+<ellipse cx="842.6363636363636" cy="540" rx="6" ry="4" fill="#2b2a28"/></g>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720"><defs><filter id="tex" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .23 0 0 0 0 .18 0 0 0 0 .12 .55 0 0 0 -.18" result="n"/><feComposite in="n" in2="SourceAlpha" operator="in" result="nc"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="nc"/></feMerge></filter></defs>
+<g filter="url(#tex)"><path d="M840,268 V300" fill="none" stroke="#2b2a28" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="840" cy="266" rx="14" ry="8" fill="#66736e"/>
+<g transform="translate(4 5)" opacity=".24"><polygon points="729.1,299.4 776.6,299.6 821.3,300 867.7,299.3 914.3,299.3 961.2,301.2 959.5,345.5 959.9,391.7 960.4,438.1 960.1,484.4 960.4,529.2 914.1,529.5 867.4,529.5 822.5,530.6 775.5,530.1 728.5,528.6 729.7,484.3 729.7,437.8 729.6,391.6 729.7,346.5" fill="#3a2e22"/></g>
+<polygon points="730.7,301.6 776.1,300 822.2,299.5 868.3,299.3 914.6,300.1 959.3,300.2 959.4,345.6 960.6,391.6 959.3,437.9 960.2,484 958.7,531.1 913.7,530 868.1,529.6 822.7,530.1 776.1,529.3 731.6,531.4 730.8,483.7 730.1,438.2 730.3,392.8 730.2,346" fill="#b8423b"/>
+<rect x="748" y="320" width="194" height="100" fill="#cfe0d6"/>
+<path d="M845,320 V420" fill="none" stroke="#b8423b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="760" y="470" width="170" height="16" fill="#8a5a3b"/>
+<rect x="730" y="520" width="230" height="10" fill="#2b2a28" opacity="0.3"/></g>
+</svg>

@@ -3,7 +3,7 @@ import { newState, begin, step, itemIcon, visibleOptions, findSpot } from './eng
 import { Stage, W, H } from './render/stage.mjs';
 import { attachPointer } from './input/pointer.mjs';
 import { makeT } from './i18n/i18n.mjs';
-import { SaveStore, MemoryStorage, toSave, fromSave, checksum, SLOTS } from './save/save.mjs';
+import { SaveStore, MemoryStorage, toSave, fromSave, checksum, SLOTS, resumable } from './save/save.mjs';
 import * as ui from './ui/dom.mjs';
 import { asset, loadText } from './assets.mjs';
 import { readMeta, updateMeta, writeMeta } from './save/meta.mjs';
@@ -366,7 +366,7 @@ function titleCard() {
     el('p', {}, t('ui.title.sub')),
     el('p', {}, el('small', {}, t('ui.title.hint'))),
     el('div', {},
-      auto && !auto.finished ? el('button', { type: 'button', class: 'btn', onclick: async () => { close(); try { await loadSave(auto); } catch { newGame(); } } }, t('ui.continue')) : null,
+      auto && (!auto.finished || resumable(auto, game)) ? el('button', { type: 'button', class: 'btn', onclick: async () => { close(); try { await loadSave(auto); } catch { newGame(); } } }, t('ui.continue')) : null,
       ' ',
       el('button', { type: 'button', class: 'btn', onclick: () => { close(); newGame(); } }, t('ui.new')),
       ' ',

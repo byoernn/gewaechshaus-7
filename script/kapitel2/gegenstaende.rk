@@ -1,0 +1,81 @@
+# Gegenstände und Pflanzen von Kapitel 2
+
+item rohre "Rohre"
+  look:
+    mika "Drei gerade Rohre, jedes so lang wie ich. Zusammen wären sie eine Leiter, wenn sie zusammenhalten würden." #k2.it.rohre
+
+item kabelbinder "Kabelbinder"
+  look:
+    mika "Ein Bündel Kabelbinder. Halten alles zusammen, außer Gesprächen mit Gernot." #k2.it.kabel
+
+item rohrleiter "Rohrleiter"
+  look:
+    mika "Eine Leiter aus Rohren und Kabelbindern. Gernot würde einen Paragrafen dagegen finden. Mindestens zwei." #k2.it.leiter
+
+item gummistiefel "Gummistiefel"
+  look:
+    mika "Grüne Gummistiefel aus dem Spind des Wasserwarts. Zwei Nummern zu groß, aber trocken." #k2.it.stiefel
+
+item handrad "Handrad"
+  look:
+    mika "Ein rotes Handrad. Auf dem Schild steht „Pumpe Haus 4“. Es will zurück nach Hause." #k2.it.handrad
+
+item glitzerfolie "Bonbonpapier"
+  look:
+    mika "Ein uraltes Bonbonpapier. Es glitzert und knistert. Für manche ist das ein Schatz." #k2.it.folie
+
+item bluete "Duftfahnen-Blüte"
+  look:
+    mika "Eine Blüte der Duftfahne. Sie riecht so stark nach Sommer, dass mir warm wird." #k2.it.bluete
+
+item kurbel "Kurbel"
+  look:
+    mika "Eine Kurbel mit Vierkant. Auf dem Griff steht „Seilbahn“. Frau Pfiff hat sie poliert." #k2.it.kurbel
+
+item saatgutkatalog "Saatgutkatalog"
+  look:
+    mika "„Saatgut von A bis Z.“ Jede Pflanze hat einen lateinischen Namen und einen für den Alltag." #k2.it.katalog
+
+item echolilie_samen "Echolilie-Samen"
+  look:
+    mika "„Echolilie. Spricht nach, was sie hört. Licht 1, Wasser 1, Wärme 1.“" #k2.it.echo
+
+item flechten_sporen "Leuchtflechte-Sporen"
+  look:
+    mika "„Leuchtflechte. Leuchtet im Dunkeln. Kein Licht, aber Wasser 1.“ Meine Finger leuchten noch." #k2.it.flechte
+
+plant echolilie "Echolilie"
+  seed echolilie_samen
+  needs light 1 water 1 heat 1
+  book "Ihre Blüte spricht das zuletzt gehörte Wort nach. Braucht Licht 1, Wasser 1 und Wärme 1." #book.echolilie
+  on plant:
+    mika "Samen in die Erde. „Hallo“, sage ich. Sie sagt noch nichts. Morgen vielleicht." #k2.pl.echo
+  on water:
+    mika "Wasser für die Echolilie. Sie gluckert. Fast wie ein Wort." #k2.pl.echow
+
+plant leuchtflechte "Leuchtflechte"
+  seed flechten_sporen
+  needs water 1
+  book "Wächst im Dunkeln und leuchtet grün. Braucht kein Licht, aber Wasser 1." #book.leuchtflechte
+  on plant:
+    mika "Die Sporen leuchten kurz auf, dann sind sie im Moos verschwunden." #k2.pl.flechte
+  on water:
+    mika "Ein paar Tropfen für die Leuchtflechte. Sie glimmt heller." #k2.pl.flechtew
+
+combine rohre kabelbinder:
+  drop rohre
+  drop kabelbinder
+  take rohrleiter
+  mika "Rohr an Rohr, Kabelbinder drum, Sprossen quer. Eine Leiter. Fast stabil." #k2.cb.leiter
+
+combine saatgutkatalog topf:
+  if named:
+    ottokar "Ottokar. Bleibt." #k2.cb.name2
+  else:
+    set named
+    mika "Hier, ein Katalog. Such dir einen Namen aus." #k2.cb.name1
+    ottokar "Blatt. Blatt. Blatt." #k2.cb.name3
+    mika "Er blättert. Mit einem Blatt. Bei O hält er an." #k2.cb.name4
+    ottokar "Ottokar!" #k2.cb.name5
+    mika "„Ottokar, Gartenkürbis, sehr lagerfähig.“ Na gut. Hallo, Ottokar." #k2.cb.name6
+    ottokar "Hallo. Mika. Wasser." #k2.cb.name7

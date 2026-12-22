@@ -73,8 +73,10 @@ dialog sporn_funkraum
       sporn "Gute Nacht, Kilo-Lima. Ende." #sf.c4a
       night
       chapter 2
-      mika "Ein neuer Tag. Und im Hof riecht es nach Abenteuer. Oder nach nassem Pilz." #sf.c4b
-      finish
+      mika "Ein neuer Tag. Und im Topf sagt jemand ganz leise etwas." #sf.c4b
+      ottokar "Licht." #sf.c4c
+      mika "Er spricht. Mein Sämling spricht. Er hat „Licht“ gesagt." #sf.c4d
+      ottokar "Licht. Mika. Licht!" #sf.c4e
     - "Ich habe noch etwas zu erledigen." #sf.c5
       sporn "Melden Sie sich, wenn Sie fertig sind. Ich bin hier. Ich bin immer hier." #sf.c5a
       end

@@ -96,17 +96,21 @@ export function hof() {
   a.rect(1004, 436, 12, 6, C.visor, { exact: true });
   a.rect(1028, 366, 70, 26, C.label, { sh: true });
   a.text(1063, 386, 'Funk', { size: 22 });
-  // Haus 4 rechts angeschnitten mit Rankgitter
-  a.rect(1150, 300, 130, 212, '#c7d6cf', { exact: true });
-  let d4 = 'M1150,300 H1280 M1150,400 H1280';
-  for (let x = 1150; x <= 1280; x += 26) d4 += ` M${x},300 V512`;
+  // Haus 4 rechts angeschnitten mit Tür und Rankgitter
+  a.rect(1140, 300, 140, 212, '#c7d6cf', { exact: true });
+  let d4 = 'M1140,300 H1280 M1140,400 H1280';
+  for (let x = 1140; x <= 1280; x += 28) d4 += ` M${x},300 V512`;
   a.line(d4, C.frame, 2.5);
-  let trellis = '';
-  for (let i = 0; i < 6; i++) trellis += ` M${1170 + i * 16},512 L${1250 - i * 16 + 60},340 M${1170 + i * 16},340 L${1170 + i * 16 + 70},512`;
-  a.line('M1168,512 V350 H1262 V512', C.wood, 5);
-  a.line('M1168,380 H1262 M1168,420 H1262 M1168,460 H1262 M1199,350 V512 M1231,350 V512', C.woodLight, 3);
-  a.rect(1176, 316, 40, 26, C.label, { sh: true });
-  a.text(1196, 337, '4', { size: 24 });
+  door(a, 1150, 410, 46, 102, C.metalDark);
+  a.rect(1150, 316, 40, 26, C.label, { sh: true });
+  a.text(1170, 337, '4', { size: 24 });
+  a.line('M1210,512 V350 H1272 V512', C.wood, 5);
+  a.line('M1210,380 H1272 M1210,420 H1272 M1210,460 H1272 M1241,350 V512', C.woodLight, 3);
+  // Kellertür in der Mauer zu Haus 3
+  a.rect(744, 442, 48, 70, C.rockDark, { sh: true });
+  a.rect(750, 448, 36, 64, C.wood, { exact: true });
+  a.line('M750,466 H786 M750,488 H786', C.woodLight, 2, { op: .7 });
+  a.ell(780, 482, 3, 3, C.metal);
   // Pförtnerhaus von hinten, Tür zum Gästezimmer (links vorn)
   // Boden
   a.poly([[0, 500], [W, 500], [W, H], [0, H]], '#d8cfb7', { j: 2 });
@@ -184,7 +188,7 @@ function mound(seed, x, y) {
   a.rect(x + 4, y - 50, 22, 16, C.label, { exact: true });
   return a;
 }
-export const hofMoundGitter = () => mound(114, 1214, 508);
+export const hofMoundGitter = () => mound(114, 1236, 508);
 export const hofMoundRitze = () => mound(115, 708, 514);
 export const hofMoundBeet = () => mound(116, 950, 624);
 

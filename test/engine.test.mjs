@@ -145,7 +145,7 @@ test('Ereignis goal meldet neu erledigte Ziele', () => {
 });
 
 test('Löser: Ausweichweg, Ziele, Hinweise, Abdeckung der Texte', async () => {
-  const { solveWithoutGrowth, coverage, unusedTexts } = await import('../tools/solve/solve.mjs');
+  const { solveWithoutGrowth, coverage, plantCoverage, unusedTexts } = await import('../tools/solve/solve.mjs');
   const { texts } = compile(readScripts());
   const r = solve(game);
   assert.ok(solveWithoutGrowth(game).solvable);
@@ -153,6 +153,6 @@ test('Löser: Ausweichweg, Ziele, Hinweise, Abdeckung der Texte', async () => {
   assert.deepEqual(r.neverOpen, []);
   assert.equal(r.noHint.length, 0);
   assert.deepEqual(r.undone, []);
-  const cov = coverage(game, { starts: r.all, walks: 1500, len: 80 }); r.shown.forEach(id => cov.add(id));
+  const cov = coverage(game, { starts: r.all, walks: 1500, len: 80 }); r.shown.forEach(id => cov.add(id)); plantCoverage(game, r.starts).forEach(id => cov.add(id));
   assert.deepEqual(unusedTexts(game, texts, cov), []);
 });

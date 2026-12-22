@@ -50,11 +50,11 @@ Nicht Teil des Systems: Server-Logik, Anmeldung, `truegames-core`, `truegames-id
 
 ## 5. Bausteinsicht
 
-| Baustein | Ordner | Aufgabe | Stand M3 |
+| Baustein | Ordner | Aufgabe | Stand M4 |
 | --- | --- | --- | --- |
-| Skript | `script/` | `.rk`-Dateien, eine pro Szene oder Dialog, nach Kapiteln geordnet | `script/prolog/`, `script/station/` (Hof), `script/kapitel1/` |
+| Skript | `script/` | `.rk`-Dateien, eine pro Szene oder Dialog, nach Kapiteln geordnet | `script/prolog/`, `script/station/` (Hof), `script/kapitel1/`, `script/kapitel2/` |
 | Übersetzer | `tools/rk/` | Parser, Prüfungen, Ausgabe `game.json` und `de.json`, Vergabe fehlender Text-IDs | Syntax in [rankenskript.md](rankenskript.md); erzeugt `src/gen/`; `ids.mjs` vergibt Text-IDs |
-| Löser | `tools/solve/` | Breitensuche über Zustände, Berichte zu Sackgassen, Ausweichwegen, Enden | Lösbarkeit, Sackgassen, Ausweichweg ohne Wachstum, Ziele, Hinweise, Texte ohne Auftritt; erkennt Textschalter; schneidet an Kapitelgrenzen (P24) |
+| Löser | `tools/solve/` | Breitensuche über Zustände, Berichte zu Sackgassen, Ausweichwegen, Enden | Lösbarkeit, Sackgassen, Ausweichweg ohne Wachstum, Ziele, Hinweise, Texte ohne Auftritt; erkennt Textschalter; schneidet an Kapitelgrenzen (P24); Szenengruppen, Dialogschritte und Nebensachen ohne Wirkung (P27) |
 | Graph | `tools/graph/` | Zeichnet den Rätselgraphen als Mermaid aus `game.json` | aus den Zuständen des Lösers, Ausgabe `docs/graph.md` |
 | Interpreter | `src/engine/` | `step(state, action)`, Bedingungen, Wachstum, Ziele, Hinweise | vorhanden, dazu Kapitel, Zeitlampe (`grow`), Ausgraben, Pflanzenbuch |
 | Darstellung | `src/render/` | Canvas 2D, Szenenebenen, Gliederpuppen, Wachstums-Morph, Partikel | Szenen, Ebenen (auch vor Mika), Gliederpuppe, Hotspot-Anzeige, Ansicht der Lauffläche; ohne Morph und Partikel |
@@ -144,6 +144,8 @@ Daten des Spielstands: siehe [spiel.md](spiel.md), Kapitel 10.
 | P23 | 22.12.2026 | `truegames.progress` erst schreiben, wenn das Format v1 im Katalog liegt. Erledigt: Format in `truegames-catalog` auf `main` (Commit a8fbcef); Schreiber `src/save/progress.mjs` | Die App liest den Schlüssel; ein geratenes Format kann sie stören | Vorläufiges eigenes Format |
 | P24 | 22.12.2026 | Der Löser sucht ab jedem Kapitelbeginn nur von einem Zustand aus weiter. Freiwilliges Pflanzgut und die Schaufel zählen nicht zum Zustand; Pflanzen an Szenen-Pflanzstellen prüfen Zufallsläufe. | Kapitel 1 hatte sonst über 60.000 Zustände und 45 s Laufzeit, jetzt rund 4.500 und gut 1 s. Ein Kapitel nimmt nach Regel 7 nur Gegenstände und Pflanzen mit. | Volle Suche über alle Kapitel |
 | P25 | 22.12.2026 | Silbenlaute und Klänge erzeugt der Browser (Web Audio), keine Audiodateien | Eigene Arbeit, keine Lizenzfragen, kein Download | CC0-Klänge aus Sammlungen |
+| P26 | 22.12.2026 | Pflanzen für das nächste Kapitel haben nur 1 Stufe (`stages 1`) und wachsen in einer Nacht aus | Zwischen 2 Kapiteln liegt nur 1 Nacht. Mit 3 Stufen wäre die Wirkung erst 2 Kapitel später da. | 3 Stufen mit mehreren Nächten; Wirkung schon ab Stufe 1 |
+| P27 | 22.12.2026 | Der Löser fasst zusammen: Szenen, zwischen denen Mika ohne Änderung hin und her gehen kann (Szenengruppe); jeden Dialog als einen Schritt; Dinge, die nur Texte und das Wachstum des Sämlings ändern (Batterie, Zeitlampe). Texte mit Pflanzgut und gewachsenen Pflanzen prüft eine zweite, begrenzte Suche je Kapitel. | Kapitel 2 hatte sonst über 140.000 Zustände und 45 s Laufzeit, jetzt rund 1.300 Zustände und 5 s. Die Prüfung der Texte hängt nicht mehr vom Zufall ab. | Ziele einzeln prüfen; mehr Zufallsläufe |
 
 ## 10. Qualitätsanforderungen
 
@@ -162,7 +164,7 @@ Alle Tests: [spiel.md](spiel.md), Kapitel 12.
 | --- | --- |
 | Grafikaufwand sprengt den Plan | M1 misst den Aufwand an 2 Szenen; schlichter Herbarium-Stil; Gliederpuppen statt Einzelbilder |
 | SVG-Grafik von Claude wirkt zu einfach oder uneinheitlich | Probe A als Vorlage; gemeinsame Bausteine (Paletten, Papiermuster, Figurenteile) in einer SVG-Bibliothek; Inhaber nimmt jede Szene ab |
-| Zustandsraum zu groß für den Löser | Löser schneidet an Kapitelgrenzen; Positionen, reine Texte, freiwilliges Pflanzgut und Kalles Auswahl zählen nicht zum Zustand (P24) |
+| Zustandsraum zu groß für den Löser | Löser schneidet an Kapitelgrenzen; Positionen, reine Texte, freiwilliges Pflanzgut und Kalles Auswahl zählen nicht zum Zustand (P24); Szenengruppen und Dialogschritte (P27). Kapitel 3 und 4 können trotzdem mehr Zeit brauchen. |
 | Humor wirkt in der Übersetzung nicht | Wortwitze je Sprache neu schreiben statt übersetzen; Spieltest auf Englisch |
 | Nähe zu bekannten Adventures in Figuren oder Witzen | Prüfung jeder Figur und jedes Ortes vor M3 gegen bekannte Werke; nur eigene Namen |
 | Name ist schon vergeben | Prüfung in DPMA, EUIPO und Play Store vor M0 |
@@ -211,6 +213,8 @@ Alle Tests: [spiel.md](spiel.md), Kapitel 12.
 | Entwickleransicht | Tafel mit `?dev` in der Adresse: Szene springen, Merker und Gegenstände setzen, Lauffläche zeigen |
 | Rätselgraph | Bild der Ziele und ihrer Reihenfolge, erzeugt in `docs/graph.md` |
 | Kapitelgrenze | Übergang zum nächsten Kapitel mit `chapter N`. Danach zählen nur Gegenstände und Pflanzen aus dem alten Kapitel. |
+| Szenengruppe | Szenen, zwischen denen Mika hin und her gehen kann, ohne dass sich etwas ändert. Der Löser rechnet sie als einen Zustand (P27). |
+| Dialogschritt | Der ganze Weg durch einen Dialog, vom Start bis zum Ende. Der Löser rechnet ihn als einen Schritt (P27). |
 | Pflanzenbuch | Ansicht im Menü mit allen Pflanzen, deren Pflanzgut Mika gefunden hat |
 | Silbenlaut | Kurzer Ton je Buchstabe im Textfeld, eigene Tonhöhe je Figur |
 | Probefassung | Spielbarer Stand nach M3: Prolog und Kapitel 1 |

@@ -1,0 +1,110 @@
+# Szene: Haus 4, Wasserwerk
+
+scene haus4 "Haus 4 – Wasserwerk"
+  art haus4
+  walk 40,540 1260,540 1270,712 10,712
+  depth 540 0.58 712 0.72
+  entry eingang 90,620
+  entry leiter 820,590
+  entry seilbahn 1190,610
+  layer haus4-rohre when not got_rohre
+  layer haus4-spind-offen when got_stiefel
+  layer haus4-handrad when handrad_drauf
+  layer haus4-leiter when leiter_steht
+  layer haus4-wasser when wasser
+
+  on enter:
+    if not haus4_seen:
+      set haus4_seen
+      mika "Das Wasserwerk. Pumpen, Rohre, ein riesiger Tank. Alles still. Sogar das Echo ist müde." #h4.intro
+
+  spot zisterne "Zisterne" at 120,250 size 340,300 stand 300,610
+    look:
+      if wasser:
+        mika "Die Zisterne füllt sich. Es gluckert, als würde die ganze Station endlich etwas trinken." #h4.zi.look2
+      else:
+        mika "Die Zisterne. Die Anzeige steht auf „leer“. Leerer als leer, wenn das geht." #h4.zi.look
+    use:
+      if wasser:
+        mika "Ich klopfe an den Tank. Er klingt jetzt satt." #h4.zi.voll
+      else:
+        mika "Ich klopfe an den Tank. Bong. So klingt Durst." #h4.zi.leer
+
+  spot pumpe "Pumpe" at 560,370 size 150,170 stand 640,600
+    look:
+      if handrad_drauf:
+        if wasser:
+          mika "Die Pumpe läuft. Sie brummt tiefer als der Brummbovist." #h4.pu.look3
+        else:
+          mika "Das Handrad sitzt. Aber es kommt kein Wasser an. Von oben, aus der Rinne, kommt nichts." #h4.pu.look2
+      else:
+        mika "Eine Pumpe mit einem Ventil. Das Handrad zum Aufdrehen fehlt. Jemand hat es abgeschraubt. Gründlich." #h4.pu.look
+    use:
+      if handrad_drauf:
+        if wasser:
+          mika "Läuft. Finger weg." #h4.pu.laeuft
+        else:
+          mika "Ich drehe das Ventil ganz auf. Es zischt Luft. Wasser muss erst oben in die Rinne." #h4.pu.luft
+      else:
+        mika "Ohne Handrad bekomme ich das Ventil nicht auf. Meine Finger sind keine Schraubenschlüssel." #h4.pu.ohne
+    use handrad:
+      drop handrad
+      set handrad_drauf
+      mika "Handrad drauf, festgeschraubt. Passt wie angegossen." #h4.pu.drauf
+      if rinne_offen:
+        set wasser
+        mika "Ich drehe auf. Es gurgelt, es rauscht. Wasser! Die Zisterne füllt sich." #h4.pu.wasser
+        gernot "Durchsage: Die Wasserversorgung ist wieder in Betrieb. Bitte nicht im Brunnen planschen. Paragraf 19 bleibt." #h4.pu.durchsage
+      else:
+        mika "Ich drehe auf. Es zischt nur Luft. Oben auf dem Dach muss noch etwas zu sein." #h4.pu.zu
+
+  spot rohrlager "Rohrlager" at 760,440 size 190,100 stand 860,600
+    look:
+      if got_rohre:
+        mika "Im Rohrlager liegen nur noch krumme Rohre. Die geraden habe ich." #h4.ro.look2
+      else:
+        mika "Gerade Rohre, sauber gestapelt. Genug für eine ganze Wasserleitung. Oder für etwas anderes." #h4.ro.look
+    use:
+      if got_rohre:
+        mika "Die krummen Rohre lasse ich liegen. Mit denen baut man nur Kurven." #h4.ro.leer
+      else:
+        set got_rohre
+        take rohre
+        mika "Ich nehme ein paar gerade Rohre mit. Lang, leicht und klappernd." #h4.ro.take
+
+  spot spind "Spind" at 990,240 size 110,260 stand 1040,600
+    look:
+      if got_stiefel:
+        mika "Ein leerer Spind. Nur ein Zettel: „Stiefel nach Gebrauch reinigen. Paragraf 88, Absatz 3.“" #h4.sp.look2
+      else:
+        mika "Ein Spind mit Namensschild: „Wasserwart“. Die Tür klemmt nur ein bisschen." #h4.sp.look
+    use:
+      if got_stiefel:
+        mika "Leer. Und er riecht nach Gummi." #h4.sp.leer
+      else:
+        set got_stiefel
+        take gummistiefel
+        mika "Gummistiefel! Grün, kniehoch, zwei Nummern zu groß. Perfekt für alles Nasse." #h4.sp.take
+
+  spot luke "Dachluke" at 740,40 size 160,100 stand 820,590
+    look:
+      if leiter_steht:
+        mika "Die Rohrleiter reicht bis zur Dachluke. Sie wackelt nur, wenn ich darüber nachdenke." #h4.lu.look2
+      else:
+        mika "Eine Luke im Dach. Vier Meter hoch. Ohne Leiter komme ich da nicht hin." #h4.lu.look
+    use:
+      if leiter_steht:
+        mika "Hoch mit mir. Nicht nach unten schauen. Ich schaue nach unten. Fehler." #h4.lu.hoch
+        go dach4.luke
+      else:
+        mika "Ich springe. Ich springe nicht hoch genug. Ich bin Kurierin, keine Heuschrecke." #h4.lu.spring
+    use rohrleiter:
+      drop rohrleiter
+      set leiter_steht
+      mika "Leiter aufgestellt, oben an die Luke gelehnt. Gernot würde das nie genehmigen." #h4.lu.leiter
+    use rohre:
+      mika "Lose Rohre sind keine Leiter. Ich muss sie irgendwie zusammenbinden." #h4.lu.rohre
+
+  exit hof "Zum Hof" at 0,280 size 60,440 stand 70,620 to hof.haus4
+
+  exit seilbahn "Zur Seilbahn" at 1180,290 size 90,240 stand 1190,610 to seilbahn.tuer

@@ -1,0 +1,38 @@
+# Ziele von Kapitel 2
+
+goal wasser "Wasser für die Station"
+  chapter 2
+  done when wasser
+  hints:
+    1 "Die Zisterne im Wasserwerk ist leer. Wo kommt das Wasser normalerweise her? Und wie kommt es in den Tank?" #h.wasser.1
+    2 "Zwei Sachen fehlen: Oben auf dem Dach ist die Rinne zu, unten an der Pumpe fehlt das Handrad." #h.wasser.2
+    3 "Das Handrad liegt im Pilzkeller. Aufs Dach kommst du über die Luke im Wasserwerk, mit einer Leiter." #h.wasser.3
+    4 "Leiter aus Rohren und Kabelbindern unter die Luke, oben den Schieber mit der Zange öffnen. Gummistiefel zu Gernot, Handrad an die Pumpe." #h.wasser.4
+
+goal seilbahn "Die Seilbahn frei machen"
+  chapter 2
+  done when seilbahn
+  hints:
+    1 "Die Seilbahn hat eine Winde. Was braucht eine Winde, damit sie sich dreht?" #h.seilbahn.1
+    2 "Die Kurbel ist weg. Irgendwer im Hof sammelt Sachen, die glänzen." #h.seilbahn.2
+    3 "Frau Pfiff wohnt im Erdloch am Sonnenbeet. Sie tauscht nur Glitzerndes oder Duftendes." #h.seilbahn.3
+    4 "Lass das Bonbonpapier aus dem Pilzkeller am Erdloch knistern, tausche es gegen die Kurbel und steck sie an die Winde." #h.seilbahn.4
+
+goal ottokar "Dem Sämling einen Namen geben"
+  chapter 2
+  done when named
+  hints:
+    1 "Dein Sämling spricht! Ein Wesen mit Wörtern braucht einen Namen, findest du nicht?" #h.ottokar.1
+    2 "Er will ihn sich bestimmt selbst aussuchen. Am besten aus einem Buch mit vielen Pflanzennamen." #h.ottokar.2
+    3 "Im Funkraum steht ein Saatgutkatalog im Regal." #h.ottokar.3
+    4 "Nimm den Saatgutkatalog aus dem Funkraum und zieh ihn auf den Topf." #h.ottokar.4
+
+goal bericht "Sporn berichten"
+  chapter 2
+  open when wasser and seilbahn and named
+  done when chapter >= 3
+  hints:
+    1 "Du hast alles geschafft! Sporn wartet bestimmt auf Neuigkeiten." #h.bericht.1
+    2 "Das große Funkgerät steht im Funkraum." #h.bericht.2
+    3 "Sprich am großen Funkgerät mit Sporn und erzähl ihr, dass alles erledigt ist." #h.bericht.3
+    4 "Benutze im Funkraum das große Funkgerät, wähle „Alles erledigt“ und dann „Ich gehe schlafen“." #h.bericht.4

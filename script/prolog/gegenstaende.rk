@@ -28,13 +28,19 @@ item samen "Samen"
 item topf "Anzuchttopf"
   planter light 1 heat 1
   look:
-    if planted topf:
-      if watered topf:
-        mika "Gesät und gegossen. Jetzt heißt es warten." #it.topf.look2b
-      else:
-        mika "Gesät. Die Erde ist staubtrocken." #it.topf.look2
+    if named:
+      ottokar "Ottokar. Wasser. Licht. Mika." #it.topf.otto2
     else:
-      mika "Ein kleiner Topf mit Erde. Beschriftet: „Für den Samen. Nicht für Kaffee.“" #it.topf.look1
+      if chapter >= 2:
+        ottokar "Licht? Blatt. Name?" #it.topf.otto1
+      else:
+        if planted topf:
+          if watered topf:
+            mika "Gesät und gegossen. Jetzt heißt es warten." #it.topf.look2b
+          else:
+            mika "Gesät. Die Erde ist staubtrocken." #it.topf.look2
+        else:
+          mika "Ein kleiner Topf mit Erde. Beschriftet: „Für den Samen. Nicht für Kaffee.“" #it.topf.look1
 
 item thermoskanne "Thermoskanne"
   waters

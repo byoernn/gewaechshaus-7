@@ -44,6 +44,7 @@ item schaufel "Pflanzschaufel"
 plant leiterling "Leiterling"
   seed leiterling_samen
   needs light 1 water 1
+  stages 1
   book "Rankt an Wänden und Gittern hoch und bildet Sprossen wie eine Leiter. Braucht Licht 1 und Wasser 1." #book.leiterling
   on plant:
     mika "Samen rein, Erde drauf, Schild dran. Wachse hoch, kleiner Leiterling." #k1.pl.leiter
@@ -53,6 +54,7 @@ plant leiterling "Leiterling"
 plant brummbovist "Brummbovist"
   seed sporen
   needs water 2
+  stages 1
   book "Pilz für dunkle, nasse Ritzen. Quillt auf, bis Mauern nachgeben. Braucht kein Licht, aber Wasser 2." #book.brummbovist
   on plant:
     mika "Sporen hinein. Ein leises Brummen antwortet. Ich nehme das als Danke." #k1.pl.bovist
@@ -62,6 +64,7 @@ plant brummbovist "Brummbovist"
 plant duftfahne "Duftfahne"
   seed knolle
   needs light 2 heat 1
+  stages 1
   book "Blüht in voller Sonne und Wärme. Ihr Duft lockt Tiere von weit her an. Braucht Licht 2 und Wärme 1." #book.duftfahne
   on plant:
     mika "Knolle ins Beet. Sie riecht schon jetzt ein bisschen nach Sommer." #k1.pl.duft

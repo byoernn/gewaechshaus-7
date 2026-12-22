@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720"><defs><filter id="tex" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .23 0 0 0 0 .18 0 0 0 0 .12 .55 0 0 0 -.18" result="n"/><feComposite in="n" in2="SourceAlpha" operator="in" result="nc"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="nc"/></feMerge></filter></defs>
+<g filter="url(#tex)"><polygon points="91.6,528.9 91.6,486.1 94.6,444.1 96,400.8 112.3,370.3 128.6,340.5 180.1,334.8 203,357.1 227.2,379.6 228.6,429.4 229.3,479.8 230.9,529.4 184.4,529.6 137.5,529.5" fill="#d8cfb7"/>
+<polygon points="108.7,530.3 110.2,492.8 111.8,456.5 113.2,419.9 131.6,399.7 150.5,378.5 195.2,398.5 201,443.5 204.5,486 209,529 159.4,529.6" fill="#e3e4da"/>
+<polygon points="90.9,530.1 91.3,486.1 94.3,443.1 97.5,398.7 113.5,370.1 129.4,339.1 180.6,334.4 203.7,356.9 227,381.4 227.3,429.8 229.5,480.5 232.6,530.6 184.7,529.7 137.5,530.1" fill="none"/>
+<g transform="translate(4 5)" opacity=".24"><ellipse cx="80" cy="560" rx="12" ry="7" fill="#3a2e22"/></g>
+<ellipse cx="80" cy="560" rx="12" ry="7" fill="#7b7468"/>
+<g transform="translate(4 5)" opacity=".24"><ellipse cx="240" cy="556" rx="12" ry="7" fill="#3a2e22"/></g>
+<ellipse cx="240" cy="556" rx="12" ry="7" fill="#7b7468"/>
+<g transform="translate(4 5)" opacity=".24"><ellipse cx="200" cy="574" rx="12" ry="7" fill="#3a2e22"/></g>
+<ellipse cx="200" cy="574" rx="12" ry="7" fill="#7b7468"/></g>
+</svg>

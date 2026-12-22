@@ -48,7 +48,12 @@ scene haus2 "Haus 2 – Tropen"
     look:
       mika "Eine Kletterwand für Pflanzen. Die Pflanzen sind weg. Die Griffe sind geblieben." #h2.kw.look
     use:
-      gernot "Klettern nur mit Sicherung. Paragraf 133." #h2.kw.use
+      if chapter >= 2 and not got_kabel:
+        set got_kabel
+        take kabelbinder
+        mika "An der Kletterwand hängt ein Bündel Kabelbinder. Für Pflanzen gedacht. Jetzt für mich." #h2.kw.kabel
+      else:
+        gernot "Klettern nur mit Sicherung. Paragraf 133." #h2.kw.use
 
   spot kasten "Sicherungskasten" at 820,256 size 110,156 stand 875,580
     look:
