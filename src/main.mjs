@@ -15,21 +15,42 @@ import * as music from './audio/music.mjs';
 const $ = id => document.getElementById(id);
 const el = ui.el;
 
-const [gameText, de, uiDe] = await Promise.all([
+// Sprache: Einstellung, sonst Sprache des Browsers (Deutsch oder Englisch)
+const SETTINGS_KEY = 'gw7.v1.settings';
+let early = {};
+try { early = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}'); } catch { /* gesperrt */ }
+const LANG = early.lang ?? ((navigator.language || 'de').toLowerCase().startsWith('de') ? 'de' : 'en');
+const [gameText, de, uiDe, en, uiEn] = await Promise.all([
   loadText('src/gen/game.json'),
   loadText('src/gen/de.json').then(JSON.parse),
   loadText('src/i18n/ui.de.json').then(JSON.parse),
+  LANG === 'en' ? loadText('src/i18n/en.json').then(JSON.parse) : {},
+  LANG === 'en' ? loadText('src/i18n/ui.en.json').then(JSON.parse) : {},
 ]);
 const game = JSON.parse(gameText);
 const SCRIPT = checksum(gameText);
-const t = makeT(de, uiDe);
+// Fehlt ein englischer Text, steht der deutsche da (der Test verhindert das)
+const t = makeT(de, uiDe, en, uiEn);
+// Tafel öffnen; der erste Knopf bekommt den Fokus (Tastatur und Screenreader)
+const openPanel = (build, o = {}) => {
+  ui.panel(build, { closeLabel: t('ui.close'), ...o });
+  requestAnimationFrame(() => $('panel').querySelector('.btn')?.focus({ preventScroll: true }));
+};
+document.documentElement.lang = LANG;
+document.title = t('ui.title');
+$('stage').setAttribute('aria-label', t('ui.title'));
+$('inv').setAttribute('aria-label', t('ui.inventory'));
+$('menuBtn').setAttribute('aria-label', t('ui.menu'));
+document.querySelector('#rotate p').textContent = t('ui.rotate');
 
 let storage;
 try { localStorage.setItem('gw7.v1.test', '1'); localStorage.removeItem('gw7.v1.test'); storage = localStorage; }
 catch { storage = new MemoryStorage(); }
 const store = new SaveStore(storage);
 
-const stage = new Stage($('cv'), game, t);
+// Schildtexte der Grafik: deutsches Wort → Wort der gewählten Sprache
+const signs = LANG === 'de' ? null : new Map(Object.keys(uiDe).filter(k => k.startsWith('sign.')).map(k => [uiDe[k], t(k)]));
+const stage = new Stage($('cv'), game, t, { signs });
 let state = null, playStart = performance.now(), playBase = 0;
 let busy = 0, walkOnly = false;   // busy: Nummer der laufenden Aktion
 
@@ -48,6 +69,18 @@ const minHit = () => 44 / k;   // 44 CSS-Pixel in Szenen-Pixeln
 // ---------- Inventar ----------
 const itemName = id => t(`item.${id}`);
 // Leiste einklappbar (Einstellung bleibt gespeichert)
+// Einstellungen für Barrierefreiheit (spiel.md, Kapitel 8)
+const SPEEDS = [30, 55, 110, 999];
+const opts = () => store.settings();
+const setOpt = (k, v) => { store.saveSettings({ ...store.settings(), [k]: v }); applyOpts(); };
+function applyOpts() {
+  const o = opts();
+  document.body.classList.remove('ts-0', 'ts-1', 'ts-2');
+  document.body.classList.add(`ts-${o.textSize ?? 1}`);
+}
+// Ansage für Screenreader (eine Zeile, nicht Buchstabe für Buchstabe)
+function announceSpot(id) { if (id && state) announce(t(`spot.${state.scene}.${id}`)); }
+function announce(text) { const l = $('live'); if (l) { l.textContent = ''; l.textContent = text; } }
 let invCollapsed = !!store.settings().invCollapsed;
 // Ton: Einstellung lesen, Freigabe beim ersten Tippen oder Tastendruck
 sound.setEnabled(store.settings().sound !== false);
@@ -151,7 +184,7 @@ function viewItem(id) {
   const lines = r.events.filter(e => e.t === 'say').map(e => t(e.id));
   state = r.state;
   const hasUse = !!game.items[id].use;
-  ui.panel(p => p.set(
+  openPanel(p => p.set(
     el('div', { class: 'item-view' },
       el('img', { src: asset(`art/items/${itemIcon(game, state, id)}.svg`), alt: '' }),
       el('div', {},
@@ -194,7 +227,8 @@ async function play(events, { run = false } = {}) {
         apply();
         const who = ev.choice ? t('name.mika') : t(`name.${ev.who}`);
         logLine(who, t(ev.id));
-        await ui.say(who, t(ev.id), { choice: ev.choice, onChar: ch => sound.blip(ev.choice ? 'mika' : ev.who, ch) });
+        announce(`${who}: ${t(ev.id)}`);
+        await ui.say(who, t(ev.id), { choice: ev.choice, cps: SPEEDS[opts().speed ?? 1], onChar: ch => sound.blip(ev.choice ? 'mika' : ev.who, ch) });
         break;
       }
       case 'chapter': apply(); ui.hideSay(); sound.sfx.chapter(); await chapterCard(ev.n); if (ev.n === 4) pendingK4 = true; break;
@@ -210,6 +244,7 @@ async function play(events, { run = false } = {}) {
         sound.sfx.scene();
         await stage.fadeTo(1);
         music.setScene(ev.scene);
+        announce(t(`scene.${ev.scene}`));
         await stage.setScene(ev.scene, game.scenes[ev.scene].entries[ev.entry], state);
         await stage.fadeTo(0);
         break;
@@ -326,14 +361,28 @@ function slotLabel(slot, save) {
   const name = slot === 'auto' ? t('ui.slot.auto') : t('ui.slot', { n: slot });
   if (!save) return [name, t('ui.slot.empty')];
   const d = new Date(save.savedAt);
-  return [name, `${t(`scene.${save.scene}`) ?? save.scene} · ${d.toLocaleDateString('de-DE')} ${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} · ${Math.round(save.playtime / 60)} min`];
+  return [name, `${t(`scene.${save.scene}`) ?? save.scene} · ${d.toLocaleDateString(LANG === 'en' ? 'en-GB' : 'de-DE')} ${d.toLocaleTimeString(LANG === 'en' ? 'en-GB' : 'de-DE', { hour: '2-digit', minute: '2-digit' })} · ${Math.round(save.playtime / 60)} min`];
 }
 
 function menu(start = 'main') {
-  ui.panel(p => {
+  openPanel(p => {
     const btn = (label, onclick, cls = '') => el('button', { type: 'button', class: `btn ${cls}`, onclick }, label);
     // Rückfrage in der Tafel (kein confirm(): wirkt nicht überall)
     const ask = (question, yes, back) => p.set(el('p', {}, question), el('div', { class: 'row' }, btn(t('ui.yes'), yes, 'main'), btn(t('ui.no'), back)));
+    const choice = (label, value, cur, on) => btn(label, () => { on(value); settingsView(); }, value === cur ? 'main' : '');
+    const settingsView = () => {
+      const o = opts();
+      const row = (label, ...buttons) => el('div', { class: 'setrow' }, el('span', {}, label), ...buttons);
+      p.set(el('h2', {}, t('ui.settings')),
+        row(t('ui.set.lang'),
+          btn('Deutsch', () => { if (LANG !== 'de') { autosave(); setOpt('lang', 'de'); location.reload(); } }, LANG === 'de' ? 'main' : ''),
+          btn('English', () => { if (LANG !== 'en') { autosave(); setOpt('lang', 'en'); location.reload(); } }, LANG === 'en' ? 'main' : '')),
+        row(t('ui.set.size'), ...[0, 1, 2].map(v => choice(t(`ui.set.size.${v}`), v, o.textSize ?? 1, x => setOpt('textSize', x)))),
+        row(t('ui.set.speed'), ...[0, 1, 2, 3].map(v => choice(t(`ui.set.speed.${v}`), v, o.speed ?? 1, x => setOpt('speed', x)))),
+        row(t('ui.set.confirm'), choice(t('ui.off'), false, !!o.confirm, x => setOpt('confirm', x)), choice(t('ui.on'), true, !!o.confirm, x => setOpt('confirm', x))),
+        el('small', {}, t('ui.set.confirm.hint')),
+        el('div', { class: 'row' }, btn(t('ui.back'), main)));
+    };
     const main = () => p.set(
       el('h2', {}, t('ui.menu')),
       el('div', { class: 'row' },
@@ -342,7 +391,7 @@ function menu(start = 'main') {
         btn(t('ui.load'), loadView),
         btn(t('ui.new'), () => ask(t('ui.new.confirm'), () => { p.close(); $('card').hidden = true; newGame(); }, main))),
       el('div', { class: 'row' }, btn(t('ui.book'), bookView), btn(t('ui.log'), logView)),
-      el('div', { class: 'row' }, btn(t('ui.data'), dataView), btn(t('ui.info'), infoView),
+      el('div', { class: 'row' }, btn(t('ui.settings'), settingsView), btn(t('ui.data'), dataView), btn(t('ui.info'), infoView),
         btn(sound.isEnabled() ? t('ui.sound.on') : t('ui.sound.off'), () => { sound.setEnabled(!sound.isEnabled()); store.saveSettings({ ...store.settings(), sound: sound.isEnabled() }); main(); })));
     // Pflanzenbuch: jede Pflanze, deren Pflanzgut Mika gefunden hat
     const bookView = () => p.set(el('h2', {}, t('ui.book')),
@@ -399,7 +448,7 @@ function menu(start = 'main') {
 function titleCard() {
   const auto = store.read('auto');
   const close = ui.card(
-    el('h2', {}, 'Gewächshaus 7'),
+    el('h2', {}, t('ui.title')),
     el('p', {}, t('ui.title.sub')),
     el('p', {}, el('small', {}, t('ui.title.hint'))),
     el('div', {},
@@ -424,11 +473,18 @@ attachPointer($('cv'), toLogical, {
   tap(x, y, dbl) {
     if (!state || state.dialog) return;
     const sp = stage.spotAt(x, y, minHit());
+    // „Aktion bestätigen“: erstes Tippen wählt, der Haken (oder zweites Tippen) führt aus
+    if (opts().confirm && !(sp && pending?.spot === sp.id)) { select(sp ? { spot: sp.id, dbl } : { x, y, dbl }); return; }
+    select(null);
     if (sp) act({ t: 'use', spot: sp.id }, { run: dbl || sp.kind === 'exit' && dbl });
     else act({ t: 'walk', x, y }, { run: dbl });
   },
-  longStart(x, y) { if (!state || busy) return; stage.showSpots = true; stage.hover = stage.spotAt(x, y, minHit())?.id ?? null; },
-  longMove(x, y) { if (stage.showSpots) stage.hover = stage.spotAt(x, y, minHit())?.id ?? null; },
+  longStart(x, y) { if (!state || busy) return; stage.showSpots = true; stage.hover = stage.spotAt(x, y, minHit())?.id ?? null; announceSpot(stage.hover); },
+  longMove(x, y) {
+    if (!stage.showSpots) return;
+    const id = stage.spotAt(x, y, minHit())?.id ?? null;
+    if (id !== stage.hover) { stage.hover = id; announceSpot(id); }
+  },
   longEnd(x, y, cancel) {
     if (!stage.showSpots) return;
     stage.showSpots = false; stage.hover = null;
@@ -447,6 +503,21 @@ $('cv').addEventListener('pointermove', e => {
   $('cv').style.cursor = stage.hover ? 'pointer' : 'default';
 });
 $('menuBtn').addEventListener('click', () => { if (!ui.sayActive()) menu(); });
+let pending = null;
+function select(p) {
+  pending = p;
+  stage.hover = p?.spot ?? null;
+  const b = $('confirmBtn');
+  b.hidden = !p;
+  if (p) { b.setAttribute('aria-label', t('ui.confirm.do')); announce(p.spot ? t(`spot.${state.scene}.${p.spot}`) : t('ui.confirm.walk')); }
+}
+$('confirmBtn').addEventListener('click', () => {
+  const p = pending; select(null);
+  if (!p || !state || state.dialog) return;
+  if (p.spot) act({ t: 'use', spot: p.spot }, { run: p.dbl });
+  else act({ t: 'walk', x: p.x, y: p.y }, { run: p.dbl });
+});
+applyOpts();
 
 // Entwickleransicht mit ?dev in der Adresse
 if (new URLSearchParams(location.search).has('dev')) {

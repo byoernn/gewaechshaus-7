@@ -81,3 +81,13 @@ button { font: inherit; color: inherit; }
 #loading { display: flex; }
 @media (orientation: portrait) and (max-width: 900px) { #rotate { display: flex; z-index: 20; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+/* Barrierefreiheit: Textgröße in 3 Stufen, Haken für „Aktion bestätigen“, Ansage für Screenreader */
+body.ts-0 #say .text { font-size: 22px; }
+body.ts-1 #say .text { font-size: 26px; }
+body.ts-2 #say .text { font-size: 32px; }
+body.ts-2 #choices button { font-size: 30px; }
+#confirmBtn { position: absolute; right: 16px; bottom: 132px; width: 96px; height: 96px; border: 0; border-radius: 50%; background: var(--frame); color: #fff; font-size: 52px; box-shadow: 4px 5px 0 var(--shadow); cursor: pointer; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+#panel .setrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+#panel .setrow > span { flex: 0 0 180px; }

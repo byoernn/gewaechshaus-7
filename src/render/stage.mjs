@@ -13,8 +13,22 @@ function loadImage(url) {
     const img = new Image();
     img.onload = () => ok(img);
     img.onerror = () => fail(new Error(`Bild fehlt: ${url}`));
-    img.src = asset(url);
+    img.src = url.startsWith('data:') ? url : asset(url);
   });
+}
+
+// Schilder in der Grafik: in anderer Sprache den Text der SVG-Datei austauschen
+const signed = new Map();
+async function loadArt(url, signs) {
+  if (!signs?.size) return loadImage(url);
+  if (!signed.has(url)) {
+    signed.set(url, loadText(url).then(svg => {
+      if (!svg.includes('<text')) return url;
+      const out = svg.replace(/>([^<]+)<\/text>/g, (m, s) => signs.has(s) ? `>${signs.get(s)}</text>` : m);
+      return out === svg ? url : `data:image/svg+xml;charset=utf-8,${encodeURIComponent(out)}`;
+    }).catch(() => url));
+  }
+  return loadImage(await signed.get(url));
 }
 
 function raster(img, w, h) {
@@ -25,7 +39,8 @@ function raster(img, w, h) {
 }
 
 export class Stage {
-  constructor(canvas, game, t, { base = '' } = {}) {
+  constructor(canvas, game, t, { base = '', signs = null } = {}) {
+    this.signs = signs;
     this.cv = canvas; this.ctx = canvas.getContext('2d'); this.game = game; this.t = t; this.base = base;
     this.scale = 0; this.cache = new Map(); this.sceneId = null; this.state = null;
     this.mika = { x: 0, y: 0, face: 1, walking: false, phase: 0, speed: 1 };
@@ -49,7 +64,7 @@ export class Stage {
 
   async art(name, w, h) {
     const k = `${name}@${this.scale}`;
-    if (!this.cache.has(k)) this.cache.set(k, loadImage(`${this.base}art/${name}.svg`).then(img => raster(img, w * this.scale, h * this.scale)));
+    if (!this.cache.has(k)) this.cache.set(k, loadArt(`${this.base}art/${name}.svg`, this.signs).then(img => raster(img, w * this.scale, h * this.scale)));
     return this.cache.get(k);
   }
 

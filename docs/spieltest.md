@@ -1,4 +1,4 @@
-# Spieltest (M3 bis M6)
+# Spieltest (M3 bis M7)
 
 Stand: 22.12.2026 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
 
@@ -24,6 +24,8 @@ Ziel: 3 bis 5 Testpersonen, davon mindestens 2 auf dem Handy und 1 Person ab 13 
 | Spielzeit Kapitel 4 | Plan: 45 min |
 | Ende | Welches Ende hat die Person gewählt, und warum? Hat sie „Anderes Ende ansehen“ benutzt? |
 | Musik | Stört die Musik nach 30 min? Passt die Stimmung zur Szene? |
+| Englisch | Wirken die Witze auf Englisch? Gibt es Stellen, die nach Übersetzung klingen? |
+| Einstellungen | Findet die Person Textgröße und Textgeschwindigkeit? Hilft „Aktion bestätigen“ auf dem Handy? |
 | Pflanzenweg oder Ausweichweg | Welche Pflanzen hat die Person in Kapitel 1 gepflanzt? Welchen Weg nimmt sie in Kapitel 2? |
 | Hinweise von Kalle | Anzahl je Ziel (im Spielstand: `hints`, `hintLog`) |
 | Hängen ohne Hinweis | Ort und Dauer |

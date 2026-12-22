@@ -65,13 +65,13 @@ export function choices(opts) {
 }
 
 // ---------- Tafel (Menü, Gegenstand ansehen) ----------
-export function panel(build, { onClose } = {}) {
+export function panel(build, { onClose, closeLabel = 'Schließen' } = {}) {
   const p = $('panel');
   const box = el('div', { class: 'box', role: 'dialog' });
   const close = () => { p.hidden = true; p.replaceChildren(); removeEventListener('keydown', esc); onClose?.(); };
   const esc = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
   addEventListener('keydown', esc);
-  box.append(el('button', { type: 'button', class: 'close', 'aria-label': 'Schließen', onclick: close }, '×'));
+  box.append(el('button', { type: 'button', class: 'close', 'aria-label': closeLabel, onclick: close }, '×'));
   p.replaceChildren(box);
   p.onclick = e => { if (e.target === p) close(); };
   p.hidden = false;

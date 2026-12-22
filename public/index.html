@@ -12,11 +12,13 @@
   <canvas id="cv" aria-hidden="true"></canvas>
   <div id="inv" role="toolbar" aria-label="Gepäck"></div>
   <button id="menuBtn" type="button" aria-label="Menü">☰</button>
-  <div id="say" hidden><div class="who"></div><div class="text" aria-live="polite"></div></div>
+  <div id="say" hidden><div class="who"></div><div class="text"></div></div>
+  <button id="confirmBtn" type="button" hidden>✓</button>
+  <div id="live" class="sr" aria-live="polite"></div>
   <div id="choices" hidden></div>
   <div id="panel" hidden></div>
   <div id="card" hidden></div>
-  <div id="toast" hidden></div>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
   <img id="ghost" alt="" hidden>
 </div>
 <div id="rotate"><p>Bitte dreh das Gerät ins Querformat.</p></div>

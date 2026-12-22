@@ -14,7 +14,7 @@ fs.mkdirSync(outDir, { recursive: true });
 
 const server = await start(8078);
 const browser = await chromium.launch();
-const ctx = await browser.newContext(mobile ? { ...devices['iPhone 13 landscape'] } : { viewport: { width: 1280, height: 720 } });
+const ctx = await browser.newContext(mobile ? { ...devices['iPhone 13 landscape'], locale: 'de-DE' } : { viewport: { width: 1280, height: 720 }, locale: 'de-DE' });
 const page = await ctx.newPage();
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));

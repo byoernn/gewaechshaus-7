@@ -1,4 +1,4 @@
-# Rankenskript: Referenz (Stand M6)
+# Rankenskript: Referenz (Stand M7)
 
 Stand: 22.12.2026 · Gilt für den Übersetzer in `tools/rk/compile.mjs`.
 

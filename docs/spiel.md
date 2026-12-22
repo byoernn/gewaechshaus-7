@@ -439,7 +439,8 @@ Hotspots haben auf dem Handy eine Trefferfläche von mindestens 44 × 44 CSS-Pix
 - Textgröße in 3 Stufen, Textgeschwindigkeit in 3 Stufen oder sofort.
 - Option „Aktion bestätigen“: Tippen wählt, ein Haken führt aus.
 - `prefers-reduced-motion` schaltet Kamerafahrten und Partikel ab.
-- Screenreader: Hotspot-Namen und Dialoge in einer Live-Region. Vollständige Bedienbarkeit per Screenreader ist kein Ziel von Version 1.
+- Screenreader: Hotspot-Namen, Szenennamen, Meldungen und Dialoge in einer Live-Region. Eine Dialogzeile kommt als Ganzes, nicht Buchstabe für Buchstabe. Vollständige Bedienbarkeit per Screenreader ist kein Ziel von Version 1.
+- Alle Einstellungen stehen im Menü unter „Einstellungen“: Sprache, Textgröße, Textgeschwindigkeit, Aktion bestätigen. Die Sprache folgt ohne Einstellung dem Browser.
 
 ## 9. Grafikstil und Produktionsaufwand
 
@@ -700,7 +701,7 @@ Das Spiel schreibt die Datei bei jedem automatischen Speichern neu. `raetsel_pro
 5. **M4** Kapitel 2. **Gebaut und abgenommen am 22.12.2026.** Fertig: 4 neue Szenen (Pilzkeller, Wasserwerk, Dach, Seilbahn), Frau Pfiff, 4 Ziele mit Pflanzenweg und Ausweichweg nach der Rätselliste in Kapitel 4, Pflanzgut für Kapitel 3, Durchlauf im Browser bis zum Ende von Kapitel 2.
 6. **M5** Kapitel 3. **Gebaut und abgenommen am 22.12.2026.** Fertig: 4 neue Szenen (Bergstation, Haus 5, Haus 6, Stollen), 4 Ziele nach der Rätselliste in Kapitel 4, Pflanzgut für Kapitel 4, Durchlauf im Browser bis zum Ende von Kapitel 3.
 7. **M6** Kapitel 4. **Gebaut und abgenommen am 22.12.2026.** Fertig: Haus 7, 5 Ziele, 4 Enden mit „Anderes Ende ansehen“, Musik im Browser, Durchlauf im Browser bis zum Ende „Abflug“. Die ganze Geschichte ist auf Deutsch spielbar. Offen: englische Texte, Spieltest.
-8. **M7** Englisch, Barrierefreiheit, Feinschliff, Spieltest der ganzen Geschichte.
+8. **M7** Englisch, Barrierefreiheit, Feinschliff, Spieltest der ganzen Geschichte. **In Arbeit.** Fertig: englische Texte (1.010 Skripttexte, Oberfläche, Schilder), Sprachwahl, Textgröße, Textgeschwindigkeit, „Aktion bestätigen“, Ansagen für Screenreader. Offen: Prüfung der Übersetzung, Spieltest.
 9. **M8** Katalogreif: PWA offline, Screenshots, Kuratierungs-Checkliste, Katalog-Eintrag.
 
 Ein Test-Deploy erfolgt nur nach Freigabe des Inhabers. Der Katalog-Eintrag erfolgt erst nach M8.

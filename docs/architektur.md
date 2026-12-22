@@ -50,7 +50,7 @@ Nicht Teil des Systems: Server-Logik, Anmeldung, `truegames-core`, `truegames-id
 
 ## 5. Bausteinsicht
 
-| Baustein | Ordner | Aufgabe | Stand M6 |
+| Baustein | Ordner | Aufgabe | Stand M7 |
 | --- | --- | --- | --- |
 | Skript | `script/` | `.rk`-Dateien, eine pro Szene oder Dialog, nach Kapiteln geordnet | `script/prolog/`, `script/station/` (Hof), `script/kapitel1/` bis `script/kapitel4/` |
 | Übersetzer | `tools/rk/` | Parser, Prüfungen, Ausgabe `game.json` und `de.json`, Vergabe fehlender Text-IDs | Syntax in [rankenskript.md](rankenskript.md); erzeugt `src/gen/`; `ids.mjs` vergibt Text-IDs |
@@ -60,10 +60,10 @@ Nicht Teil des Systems: Server-Logik, Anmeldung, `truegames-core`, `truegames-id
 | Darstellung | `src/render/` | Canvas 2D, Szenenebenen, Gliederpuppen, Wachstums-Morph, Partikel | Szenen, Ebenen (auch vor Mika), Gliederpuppe, Hotspot-Anzeige, Ansicht der Lauffläche; ohne Morph und Partikel |
 | Eingabe | `src/input/` | Pointer Events, Tippen, langes Drücken, Ziehen, Tastatur | Tippen, Doppeltippen, langes Drücken, Rechtsklick, Leertaste; Ziehen in `src/main.mjs` |
 | Wegfindung | `src/walk/` | Laufflächen als Polygone, kürzester Weg (A* auf Sichtgraph) | kürzester Weg (Dijkstra) auf dem Sichtgraphen der inneren Ecken |
-| Oberfläche | `src/ui/`, `src/main.mjs` | Textfeld, Auswahlknöpfe, Inventarleiste, Menü, Pflanzenbuch, Protokoll | einklappbare Leiste, Entwickleransicht (`?dev`, `src/ui/dev.mjs`), Pflanzenbuch, Protokoll, Titelkarte je Kapitel, Schalter für Ton; ohne weitere Einstellungen |
+| Oberfläche | `src/ui/`, `src/main.mjs` | Textfeld, Auswahlknöpfe, Inventarleiste, Menü, Pflanzenbuch, Protokoll | einklappbare Leiste, Entwickleransicht (`?dev`, `src/ui/dev.mjs`), Pflanzenbuch, Protokoll, Titelkarte je Kapitel, Schalter für Ton, Einstellungen (Sprache, Textgröße, Textgeschwindigkeit, Aktion bestätigen), Ansage für Screenreader (`#live`) |
 | Ton | `src/audio/` | Web Audio: Musikschleifen, Klänge, Silbenlaute | Silbenlaute, Klänge und Musik, im Browser erzeugt (P25, P29); `music.mjs` mit Stimmung je Szene |
 | Speicher | `src/save/` | Speicherplätze, Migration, Export und Import, `truegames.progress` | Migration (`migrate.mjs`), Meta (`meta.mjs`), `truegames.progress` v1 (`progress.mjs`) |
-| Texte | `src/i18n/` | `de.json` (erzeugt), `en.json` (übersetzt), `ui.de.json` (Oberfläche) | nur Deutsch |
+| Texte | `src/i18n/` | `de.json` (erzeugt), `en.json` (übersetzt), `ui.de.json` (Oberfläche) | Deutsch und Englisch; `ui.en.json`, Schildtexte `sign.*` (P31) |
 | Grafik | `tools/art/` | Bibliothek Herbarium und alle Zeichnungen als Code; erzeugt `public/art/` | vorhanden |
 | Stilproben | `tools/stilproben/` | Erzeugt die Probebilder in `docs/stil/` | vorhanden |
 | Assets | `public/` | SVG-Szenen, Figurenteile, Musik (Opus), Schriften (WOFF2), Icons, Service Worker | ohne Musik und Service Worker |
@@ -110,7 +110,7 @@ Daten des Spielstands: siehe [spiel.md](spiel.md), Kapitel 10.
 
 - **Datenschutz:** Keine Anfragen nach außen, keine Cookies, kein Tracking. Spielstand nur im `localStorage`.
 - **Ab 13:** Kein Chat, keine Eingabe von Namen, keine Inhalte über USK 6.
-- **Sprachen:** Deutsch ist die Quellsprache im Skript. Englisch kommt aus `en.json`. Fehlt ein englischer Text, schlägt der Bau fehl.
+- **Sprachen:** Deutsch ist die Quellsprache im Skript. Englisch kommt aus `en.json` und `ui.en.json`. Ohne Einstellung wählt das Spiel die Sprache des Browsers. Fehlt ein englischer Text, schlägt der Test `test/i18n.test.mjs` fehl. Schilder in der Grafik tauscht das Spiel beim Laden aus (P31).
 - **Fehler:** Ein Fehler im Interpreter zeigt eine Meldung mit der Bitte, den letzten Spielstand zu laden. Der automatische Spielstand vor dem Fehler bleibt erhalten.
 - **Barrierefreiheit und Touch:** [spiel.md](spiel.md), Kapitel 8.
 - **Sicherheit:** Content Security Policy nur mit `'self'`. Import eines Spielstands prüft das Format, bevor er gelesen wird.
@@ -148,6 +148,7 @@ Daten des Spielstands: siehe [spiel.md](spiel.md), Kapitel 10.
 | P27 | 22.12.2026 | Der Löser fasst zusammen: Szenen, zwischen denen Mika ohne Änderung hin und her gehen kann (Szenengruppe); jeden Dialog als einen Schritt; Dinge, die nur Texte und das Wachstum des Sämlings ändern (Batterie, Zeitlampe). Texte mit Pflanzgut und gewachsenen Pflanzen prüft eine zweite, begrenzte Suche je Kapitel. | Kapitel 2 hatte sonst über 140.000 Zustände und 45 s Laufzeit, jetzt rund 1.300 Zustände und 5 s. Die Prüfung der Texte hängt nicht mehr vom Zufall ab. | Ziele einzeln prüfen; mehr Zufallsläufe |
 | P28 | 22.12.2026 | Die zweite Suche für Texte (P27) startet je Kapitel zusätzlich mit allen Nebensachen und gesetzten Textschaltern. Prüft das Skript eine Pflanze an mehreren Stellen, gibt es je Stelle eine Variante. Jede Suche endet nach 300 Zuständen. | Texte „danach“ (schon genommen) hingen sonst vom Zufall ab. Mit 1.500 Zuständen dauerte die Prüfung über 50 s, mit 300 rund 8 s. | Mehr Zufallsläufe; längere Suche |
 | P29 | 22.12.2026 | Musik erzeugt der Browser (Web Audio): Flächen, Spieluhr, Ottokars Melodie, eine Stimmung je Szene | Gleiche Technik wie P25, keine Lizenzprüfung, kein Download, offline. Risiko: eintönig. Dann zurück zu CC0-Dateien. | Musik aus CC0-Sammlungen |
+| P31 | 22.12.2026 | Schilder in der Grafik bleiben deutsch in den SVG-Dateien. In einer anderen Sprache ersetzt das Spiel beim Laden den Text der Schilder mit den Einträgen `sign.*`. | Eine Grafik für alle Sprachen, kein zweiter Bau. Ein Test findet Schilder ohne Eintrag. | Eigene SVG-Dateien je Sprache |
 | P30 | 22.12.2026 | Enden als Merker `ende_*` im Skript. Die Endkarte liest sie. Ein Stand vom Beginn von Kapitel 4 liegt im Platz `kapitel4` für „Anderes Ende ansehen“. | Keine neue Anweisung im Rankenskript nötig. Ein Test prüft, dass alle 4 Enden erreichbar sind. | Eigene Anweisung `ending` |
 
 ## 10. Qualitätsanforderungen
@@ -184,6 +185,8 @@ Alle Tests: [spiel.md](spiel.md), Kapitel 12.
 | Schauplatz | Ein Ort der Geschichte; hat eine oder mehrere Szenen |
 | Hotspot | Stelle in einer Szene, mit der man etwas machen kann |
 | Hotspot-Anzeige | Alle Hotspots leuchten auf, solange man lange drückt |
+| Schildtext | Wort auf einem Schild in der Grafik, zum Beispiel „Funk“. Hat einen Eintrag `sign.*` in den Sprachkatalogen |
+| Aktion bestätigen | Einstellung: Tippen wählt eine Stelle, erst der Haken führt die Aktion aus |
 | Lauffläche | Polygon, auf dem die Spielfigur laufen kann |
 | Inventarleiste | Leiste mit den Gegenständen, die Mika trägt |
 | Gegenstand | Ding im Inventar oder in der Szene |
