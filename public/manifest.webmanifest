@@ -1,0 +1,26 @@
+{
+  "name": "Gewächshaus 7",
+  "short_name": "Gewächshaus 7",
+  "description": "Point-and-Click-Adventure mit Pflanzen. Offline, ohne Werbung, ohne Tracking.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#26302b",
+  "theme_color": "#3f5e4c",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

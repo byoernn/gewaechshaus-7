@@ -39,7 +39,7 @@
  "ui.drag.combine": "{item} with {target}",
  "ui.end.title": "End of the preview",
  "ui.end.text": "The preview ends here. Your save is kept.",
- "ui.info.text": "Greenhouse 7 · Version M7: the whole story. No ads, no purchases, no tracking. All data stays on this device.",
+ "ui.info.text": "Greenhouse 7 · Version {v}. No ads, no purchases, no tracking. Saves stay on this device.",
  "ui.info.age": "Age recommendation: 6 and up (own assessment based on USK criteria, not officially rated).",
  "ui.info.licenses": "Font Caveat: SIL Open Font License 1.1. Graphics and texts: own work.",
  "ui.saveBlocked": "You can save once the conversation is over.",
@@ -99,5 +99,12 @@
  "sign.zeitlampe": "Time lamp",
  "sign.zisterne": "Cistern",
  "sign.hang": "To the slope",
- "ui.set.confirm.hint": "Tap selects a spot, the check mark at the bottom right carries out the action."
+ "ui.set.confirm.hint": "Tap selects a spot, the check mark at the bottom right carries out the action.",
+ "ui.diag": "Diagnostics",
+ "ui.diag.band": "Diagnostics on · {run}",
+ "ui.diag.save": "Save file",
+ "ui.diag.stop": "Stop",
+ "ui.diag.toApp": "Entries handed over to the TrueGames app.",
+ "ui.diag.ask": "Turn on diagnostics for troubleshooting?",
+ "ui.diag.privacy": "Diagnostics (optional, off by default): When you turn them on, the game stores technical entries in this browser, such as error messages and load times. While they run, it sends these entries to the TrueGames diagnostics service at Cloudflare. Only a random run ID, the version, the browser type and the technical entries are stored. No IP address, no names, no input. Cloudflare deletes the entries after 7 days at most. “Stop” turns diagnostics off and deletes the entries in this browser."
 }

@@ -91,3 +91,6 @@ body.ts-2 #choices button { font-size: 30px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 #panel .setrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
 #panel .setrow > span { flex: 0 0 180px; }
+/* Diagnose: Band oben, solange sie läuft */
+#diagBand { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 6; display: flex; gap: 10px; align-items: center; padding: 6px 12px; background: var(--red); color: #fff; font-size: 18px; border-radius: 6px; }
+#diagBand button { border: 0; background: #fff; color: var(--red); font: inherit; padding: 6px 10px; border-radius: 4px; min-height: 40px; cursor: pointer; }

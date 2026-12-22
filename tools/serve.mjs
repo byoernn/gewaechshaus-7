@@ -11,8 +11,11 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.mjs':
 export function start(port = 8077) {
   const server = http.createServer((req, res) => {
     const url = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-    const base = url.startsWith('/src/') ? root : path.join(root, 'public');
-    let file = path.normalize(path.join(base, url === '/' ? 'index.html' : url));
+    // /src/ aus dem Repo, /vendor/truegames-core/ aus dem Kern (node_modules), alles andere aus public/
+    const vendor = '/vendor/truegames-core/';
+    const base = url.startsWith('/src/') ? root : url.startsWith(vendor) ? path.join(root, 'node_modules/truegames-core/src') : path.join(root, 'public');
+    const rel = url.startsWith(vendor) ? url.slice(vendor.length - 1) : url;
+    let file = path.normalize(path.join(base, rel === '/' ? 'index.html' : rel));
     if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
     fs.readFile(file, (err, data) => {
       if (err) { res.writeHead(404).end('Nicht gefunden'); return; }

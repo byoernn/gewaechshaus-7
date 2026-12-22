@@ -11,6 +11,8 @@ import { buildProgress, writeProgress } from './save/progress.mjs';
 import { openDev } from './ui/dev.mjs';
 import * as sound from './audio/sound.mjs';
 import * as music from './audio/music.mjs';
+import { VERSION } from './version.mjs';
+import { createDiag } from '../vendor/truegames-core/client/diag.js';
 
 const $ = id => document.getElementById(id);
 const el = ui.el;
@@ -439,7 +441,13 @@ function menu(start = 'main') {
         el('div', { class: 'row' }, btn(t('ui.back'), main)));
     };
     const infoView = () => p.set(el('h2', {}, t('ui.info')),
-      el('p', {}, t('ui.info.text')), el('p', {}, t('ui.info.age')), el('p', {}, el('small', {}, t('ui.info.licenses'))),
+      el('p', {}, t('ui.info.text', { v: VERSION })), el('p', {}, t('ui.info.age')),
+      // Diagnose (truegames-core/docs/diagnose.md): freiwillig, standardmäßig aus
+      el('div', { class: 'setrow' }, el('span', {}, t('ui.diag')),
+        btn(t('ui.off'), () => { diag.stop(); infoView(); }, diag.active ? '' : 'main'),
+        btn(t('ui.on'), () => { diag.start(); infoView(); }, diag.active ? 'main' : '')),
+      el('p', {}, el('small', {}, t('ui.diag.privacy'))),
+      el('p', {}, el('small', {}, t('ui.info.licenses'))),
       el('div', { class: 'row' }, btn(t('ui.back'), main)));
     ({ main, save: saveView, load: loadView })[start]();
   });
@@ -518,6 +526,35 @@ $('confirmBtn').addEventListener('click', () => {
   else act({ t: 'walk', x: p.x, y: p.y }, { run: p.dbl });
 });
 applyOpts();
+
+// ---------- Diagnose (truegames-core/docs/diagnose.md) ----------
+// In der Einzeldatei-Fassung (Ansicht) gibt es keinen Worker: dann nur Datei-Export
+const diag = createDiag({ service: 'gewaechshaus-7', version: VERSION, lang: LANG, endpoint: globalThis.GW7_ASSETS ? null : '/api/v1/diag' });
+function renderDiagBand() {
+  let band = $('diagBand');
+  if (!diag.active) { band?.remove(); return; }
+  if (!band) { band = el('div', { id: 'diagBand', role: 'status' }); $('stage').append(band); }
+  band.replaceChildren(
+    el('span', {}, t('ui.diag.band', { run: diag.run })),
+    el('button', { type: 'button', onclick: () => { if (diag.exportFile() === 'app') ui.toast(t('ui.diag.toApp')); } }, t('ui.diag.save')),
+    el('button', { type: 'button', onclick: () => diag.stop() }, t('ui.diag.stop')));
+}
+diag.on(renderDiagBand);
+renderDiagBand();
+// ?diag=1: einmal nachfragen (kein confirm(), das wirkt nicht überall)
+if (new URLSearchParams(location.search).get('diag') === '1' && !diag.active) {
+  openPanel(p => p.set(el('h2', {}, t('ui.diag')), el('p', {}, t('ui.diag.ask')), el('p', {}, el('small', {}, t('ui.diag.privacy'))),
+    el('div', { class: 'row' },
+      el('button', { type: 'button', class: 'btn main', onclick: () => { diag.start(); p.close(); } }, t('ui.yes')),
+      el('button', { type: 'button', class: 'btn', onclick: p.close }, t('ui.no')))));
+}
+
+// ---------- Offline (docs/betrieb.md) ----------
+if ('serviceWorker' in navigator && !new URLSearchParams(location.search).has('nosw') && location.protocol !== 'file:' && !globalThis.GW7_ASSETS) {
+  // main.mjs wartet oben auf Daten (top-level await): load kann schon vorbei sein
+  const reg = () => navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (document.readyState === 'complete') reg(); else addEventListener('load', reg);
+}
 
 // Entwickleransicht mit ?dev in der Adresse
 if (new URLSearchParams(location.search).has('dev')) {

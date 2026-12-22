@@ -1,0 +1,19 @@
+# Cloudflare-Konfiguration (Free-Plan). Deploy nur nach Freigabe des Inhabers (docs/betrieb.md).
+name = "gewaechshaus-7"
+main = "src/worker-entry.mjs"
+compatibility_date = "2025-12-01"
+workers_dev = true
+
+[build]
+command = "node tools/assemble.mjs"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+# Diagnose: weiter an truegames-diag (truegames-core/docs/diagnose.md). Secret TG_SALT liegt nur in Cloudflare.
+[[services]]
+binding = "DIAG"
+service = "truegames-diag"
+entrypoint = "DiagService"

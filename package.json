@@ -1,6 +1,6 @@
 {
   "name": "gewaechshaus-7",
-  "version": "0.1.0",
+  "version": "0.8.0",
   "private": true,
   "description": "Gewächshaus 7: Point-and-Click-Adventure mit Pflanzen",
   "type": "module",
@@ -16,6 +16,13 @@
     "e2e": "node test/e2e/prolog.e2e.mjs",
     "graph": "node tools/graph/graph.mjs",
     "solve": "node tools/solve/solve.mjs",
-    "e2e:en": "node test/e2e/prolog.e2e.mjs --en"
+    "e2e:en": "node test/e2e/prolog.e2e.mjs --en",
+    "release:check": "node tools/check-version.mjs && npm test",
+    "assemble": "node tools/assemble.mjs",
+    "e2e:pwa": "node tools/assemble.mjs && node test/e2e/pwa.e2e.mjs",
+    "catalog-assets": "node tools/catalog-assets.mjs"
+  },
+  "dependencies": {
+    "truegames-core": "github:byoernn/truegames-core#v0.6.1"
   }
 }

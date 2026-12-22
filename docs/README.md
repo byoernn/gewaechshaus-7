@@ -55,6 +55,10 @@ Quellen (abgerufen 22.12.2026): [itch.io wurzelwerkteam](https://wurzelwerkteam.
 - [ ] Musik: Quelle entscheiden (Inhaber). Möglich: CC0-Schleifen aus Sammlungen wie entschieden, oder eigene Musik, die das Spiel im Browser erzeugt wie die Klänge (P25).
 - [ ] Ersten Spieltest durchführen ([spieltest.md](spieltest.md)).
 - [x] Englische Texte (`en.json`, `ui.en.json`, Schilder), zweite Prüfung durch einen eigenen Agenten. Offen: Lesen durch einen Menschen mit gutem Englisch.
-- [ ] Diagnosemodus: kommt gemeinsam für alle Spiele aus truegames-core (`docs/diagnose.md`, Entwurf läuft). Nichts Eigenes bauen. Nach der Abnahme dort einbinden: standardmäßig aus, Versand nur an die eigene Origin.
+- [x] Diagnosemodus über `truegames-core` v0.6.1 eingebunden ([betrieb.md](betrieb.md), Kapitel 6).
+- [x] Kern: `truegames-diag` nimmt Einträge von `gewaechshaus-7` an (22.12.2026).
+- [x] Kern: Diag-Route `handleDiag()` aus `truegames-core/server` (v0.6.1) eingebunden (P33).
+- [ ] Erster Deploy nach `gewaechshaus-7.byoernn.workers.dev` (Freigabe des Inhabers, Secret `TG_SALT`).
+- [ ] Nach dem Deploy: Test in der TrueGames-App auf Android, Durchspielen für `iapCheckedAt`, dann Eintrag im Katalog aus [katalog/gewaechshaus-7.json](katalog/gewaechshaus-7.json).
 - [ ] Laufzeit des Lösers beobachten: rund 9 s je Suche, die Tests brauchen rund 80 s.
 

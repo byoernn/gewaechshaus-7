@@ -16,7 +16,7 @@ for (const [dePath, enPath] of pairs) {
   test(`${enPath}: Platzhalter gleich, Text nicht leer, höchstens 140 Zeichen`, () => {
     for (const [k, s] of Object.entries(en)) {
       assert.ok(s.trim(), `${k} ist leer`);
-      assert.ok(s.length <= 140 || k.startsWith('ui.end.'), `${k} hat ${s.length} Zeichen`);
+      assert.ok(s.length <= 140 || k.startsWith('ui.end.') || k === 'ui.diag.privacy', `${k} hat ${s.length} Zeichen`);
       assert.equal(vars(s), vars(de[k]), `${k}: Platzhalter`);
     }
   });

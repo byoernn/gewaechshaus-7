@@ -50,7 +50,7 @@ Nicht Teil des Systems: Server-Logik, Anmeldung, `truegames-core`, `truegames-id
 
 ## 5. Bausteinsicht
 
-| Baustein | Ordner | Aufgabe | Stand M7 |
+| Baustein | Ordner | Aufgabe | Stand M8 |
 | --- | --- | --- | --- |
 | Skript | `script/` | `.rk`-Dateien, eine pro Szene oder Dialog, nach Kapiteln geordnet | `script/prolog/`, `script/station/` (Hof), `script/kapitel1/` bis `script/kapitel4/` |
 | Übersetzer | `tools/rk/` | Parser, Prüfungen, Ausgabe `game.json` und `de.json`, Vergabe fehlender Text-IDs | Syntax in [rankenskript.md](rankenskript.md); erzeugt `src/gen/`; `ids.mjs` vergibt Text-IDs |
@@ -66,7 +66,8 @@ Nicht Teil des Systems: Server-Logik, Anmeldung, `truegames-core`, `truegames-id
 | Texte | `src/i18n/` | `de.json` (erzeugt), `en.json` (übersetzt), `ui.de.json` (Oberfläche) | Deutsch und Englisch; `ui.en.json`, Schildtexte `sign.*` (P31) |
 | Grafik | `tools/art/` | Bibliothek Herbarium und alle Zeichnungen als Code; erzeugt `public/art/` | vorhanden |
 | Stilproben | `tools/stilproben/` | Erzeugt die Probebilder in `docs/stil/` | vorhanden |
-| Assets | `public/` | SVG-Szenen, Figurenteile, Musik (Opus), Schriften (WOFF2), Icons, Service Worker | ohne Musik und Service Worker |
+| Assets | `public/` | SVG-Szenen, Figurenteile, Musik (Opus), Schriften (WOFF2), Icons, Service Worker | Service Worker, Manifest, Icon, `_headers`; Musik im Browser (P29) |
+| Worker | `src/worker.mjs`, `src/worker-entry.mjs` | Assets ausliefern, Diagnose an `handleDiag()` des Kerns weiterleiten | vorhanden (P33) |
 | Entwicklungsserver | `tools/serve.mjs` | Liefert `public/` und `src/` lokal aus | vorhanden |
 | Worker | `src/worker.js` | Liefert Assets aus, setzt Sicherheits-Header | fehlt (M8) |
 
@@ -100,11 +101,11 @@ Daten des Spielstands: siehe [spiel.md](spiel.md), Kapitel 10.
 
 ## 7. Verteilungssicht
 
-- Worker `gewaechshaus-7` unter `gewaechshaus-7.byoernn.workers.dev` mit statischen Assets, wie `wichtel-app`.
-- Keine Bindings, keine Durable Objects, keine Datenbank.
-- Der Service Worker legt beim ersten Besuch alle Dateien in den Cache. Zielgröße: höchstens 30 MB.
-- Bau mit `npm run build`: Übersetzer, Löser, Tests, dann Bündeln.
-- Deploy über Cloudflare Workers Builds. Achtung: nur auf ausdrückliche Anweisung des Inhabers.
+- Worker `gewaechshaus-7` unter `gewaechshaus-7.byoernn.workers.dev` mit statischen Assets, wie `wichtel-app` und Käsekästchen.
+- Ein Binding: `DIAG` zu `truegames-diag` für die freiwillige Diagnose. Keine Durable Objects, keine Datenbank.
+- Der Service Worker legt beim ersten Besuch alle Dateien in den Cache (rund 170 Dateien, unter 2 MB).
+- Zusammenbau mit `tools/assemble.mjs` nach `dist/`, ohne Bündeln (P32).
+- Einzelheiten: [betrieb.md](betrieb.md). Deploy nur auf ausdrückliche Anweisung des Inhabers.
 
 ## 8. Querschnittliche Konzepte
 
@@ -148,6 +149,8 @@ Daten des Spielstands: siehe [spiel.md](spiel.md), Kapitel 10.
 | P27 | 22.12.2026 | Der Löser fasst zusammen: Szenen, zwischen denen Mika ohne Änderung hin und her gehen kann (Szenengruppe); jeden Dialog als einen Schritt; Dinge, die nur Texte und das Wachstum des Sämlings ändern (Batterie, Zeitlampe). Texte mit Pflanzgut und gewachsenen Pflanzen prüft eine zweite, begrenzte Suche je Kapitel. | Kapitel 2 hatte sonst über 140.000 Zustände und 45 s Laufzeit, jetzt rund 1.300 Zustände und 5 s. Die Prüfung der Texte hängt nicht mehr vom Zufall ab. | Ziele einzeln prüfen; mehr Zufallsläufe |
 | P28 | 22.12.2026 | Die zweite Suche für Texte (P27) startet je Kapitel zusätzlich mit allen Nebensachen und gesetzten Textschaltern. Prüft das Skript eine Pflanze an mehreren Stellen, gibt es je Stelle eine Variante. Jede Suche endet nach 300 Zuständen. | Texte „danach“ (schon genommen) hingen sonst vom Zufall ab. Mit 1.500 Zuständen dauerte die Prüfung über 50 s, mit 300 rund 8 s. | Mehr Zufallsläufe; längere Suche |
 | P29 | 22.12.2026 | Musik erzeugt der Browser (Web Audio): Flächen, Spieluhr, Ottokars Melodie, eine Stimmung je Szene | Gleiche Technik wie P25, keine Lizenzprüfung, kein Download, offline. Risiko: eintönig. Dann zurück zu CC0-Dateien. | Musik aus CC0-Sammlungen |
+| P33 | 22.12.2026 | Eigener kleiner Worker statt `createGameWorker()` aus dem Kern. Die Route `/api/v1/diag` kommt als `handleDiag()` aus `truegames-core/server` (ab v0.6.1). | `createGameWorker()` braucht Durable Objects (Gate), die das Spiel nicht hat. `src/worker.mjs` bekommt `handleDiag()` übergeben; so laufen die Tests ohne `node_modules`. | `createGameWorker()` mit leeren Durable Objects |
+| P32 | 22.12.2026 | `tools/assemble.mjs` kopiert nach `dist/` und schreibt die Dateiliste in den Service Worker. Kein Bündeln. | Gleiche Pfade wie im Entwicklungsserver, wie bei Käsekästchen. Der Service Worker kennt jede Datei. | Bündeln mit esbuild |
 | P31 | 22.12.2026 | Schilder in der Grafik bleiben deutsch in den SVG-Dateien. In einer anderen Sprache ersetzt das Spiel beim Laden den Text der Schilder mit den Einträgen `sign.*`. | Eine Grafik für alle Sprachen, kein zweiter Bau. Ein Test findet Schilder ohne Eintrag. | Eigene SVG-Dateien je Sprache |
 | P30 | 22.12.2026 | Enden als Merker `ende_*` im Skript. Die Endkarte liest sie. Ein Stand vom Beginn von Kapitel 4 liegt im Platz `kapitel4` für „Anderes Ende ansehen“. | Keine neue Anweisung im Rankenskript nötig. Ein Test prüft, dass alle 4 Enden erreichbar sind. | Eigene Anweisung `ending` |
 
@@ -185,6 +188,9 @@ Alle Tests: [spiel.md](spiel.md), Kapitel 12.
 | Schauplatz | Ein Ort der Geschichte; hat eine oder mehrere Szenen |
 | Hotspot | Stelle in einer Szene, mit der man etwas machen kann |
 | Hotspot-Anzeige | Alle Hotspots leuchten auf, solange man lange drückt |
+| Diagnose | Freiwilliges Erfassen technischer Einträge zur Fehlersuche, aus dem Kern (`truegames-core/docs/diagnose.md`) |
+| Lauf-ID | Zufällige Kennung eines Diagnoselaufs, 10 Zeichen; steht im Band oben |
+| Offline-Speicher | Cache des Service Workers mit allen Dateien aus `dist/` |
 | Schildtext | Wort auf einem Schild in der Grafik, zum Beispiel „Funk“. Hat einen Eintrag `sign.*` in den Sprachkatalogen |
 | Aktion bestätigen | Einstellung: Tippen wählt eine Stelle, erst der Haken führt die Aktion aus |
 | Lauffläche | Polygon, auf dem die Spielfigur laufen kann |

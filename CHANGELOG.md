@@ -1,0 +1,12 @@
+# Änderungen
+
+## 0.8.0 – 22.12.2026
+
+Erste Version mit Versionsnummer (Meilenstein M8, in Arbeit). Enthält alles aus M0 bis M7:
+
+- Die ganze Geschichte: Prolog und 4 Kapitel, 4 Enden mit „Anderes Ende ansehen“.
+- Pflanzen als Rätselwerkzeug, jedes Ziel mit Pflanzenweg und Ausweichweg, Hinweise von Kalle.
+- Deutsch und Englisch, Schilder in der Grafik übersetzt.
+- Einstellungen: Sprache, Textgröße, Textgeschwindigkeit, Aktion bestätigen; Ansagen für Screenreader.
+- Musik und Klänge im Browser erzeugt.
+- Neu in M8: Offline-Betrieb als PWA (Service Worker), Worker für Cloudflare, freiwillige Diagnose über truegames-core 0.6.1.
