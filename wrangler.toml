@@ -3,6 +3,7 @@ name = "gewaechshaus-7"
 main = "src/worker-entry.mjs"
 compatibility_date = "2025-12-01"
 workers_dev = true
+preview_urls = false
 
 [build]
 command = "node tools/assemble.mjs"
