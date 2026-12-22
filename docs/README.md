@@ -54,7 +54,7 @@ Quellen (abgerufen 22.12.2026): [itch.io wurzelwerkteam](https://wurzelwerkteam.
 - [ ] Name: DPMA, EUIPO und Play Store auf „Gewächshaus 7“ und „Greenhouse 7“ prüfen (Inhaber).
 - [ ] Musik: Quelle entscheiden (Inhaber). Möglich: CC0-Schleifen aus Sammlungen wie entschieden, oder eigene Musik, die das Spiel im Browser erzeugt wie die Klänge (P25).
 - [ ] Ersten Spieltest durchführen ([spieltest.md](spieltest.md)).
-- [x] Englische Texte (`en.json`, `ui.en.json`, Schilder). Offen: Prüfung durch einen Menschen mit gutem Englisch.
+- [x] Englische Texte (`en.json`, `ui.en.json`, Schilder), zweite Prüfung durch einen eigenen Agenten. Offen: Lesen durch einen Menschen mit gutem Englisch.
 - [ ] Diagnosemodus: kommt gemeinsam für alle Spiele aus truegames-core (`docs/diagnose.md`, Entwurf läuft). Nichts Eigenes bauen. Nach der Abnahme dort einbinden: standardmäßig aus, Versand nur an die eigene Origin.
 - [ ] Laufzeit des Lösers beobachten: rund 9 s je Suche, die Tests brauchen rund 80 s.
 

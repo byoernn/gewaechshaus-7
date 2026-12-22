@@ -1,5 +1,5 @@
 // Ende-zu-Ende-Test: spielt den Prolog im Browser mit echten Gesten durch.
-// Aufruf: node test/e2e/prolog.e2e.mjs [--mobile] [--shots]
+// Aufruf: node test/e2e/prolog.e2e.mjs [--mobile] [--shots] [--en]
 // Braucht Playwright mit Chromium (in der Cloud-Umgebung vorinstalliert).
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -9,12 +9,29 @@ const require = createRequire(import.meta.url);
 const { chromium, devices } = require('playwright');
 const mobile = process.argv.includes('--mobile');
 const shots = process.argv.includes('--shots');
+const en = process.argv.includes('--en');
+// Knopftexte: im Test deutsch geschrieben, mit --en über die Sprachkataloge übersetzt
+const cat = p => JSON.parse(fs.readFileSync(new URL(`../../src/${p}`, import.meta.url), 'utf8'));
+const DE = { ...cat('gen/de.json'), ...cat('i18n/ui.de.json') };
+const EN = en ? { ...cat('i18n/en.json'), ...cat('i18n/ui.en.json') } : {};
+const UI = { 'Neues Spiel': 'ui.new', Benutzen: 'ui.use', Speichern: 'ui.save', Laden: 'ui.load', 'Anderes Ende': 'ui.end.again' };
+// Genauer Text (z. B. Kapiteltitel) in der Testsprache
+const L = s => en ? EN[Object.keys(DE).find(k => DE[k] === s)] : s;
+function tx(s) {
+  if (!en) return s;
+  if (s === 'Platz 1') return EN['ui.slot'].replace('{n}', '1');
+  // Gleicher deutscher Text kann an mehreren Stellen stehen: alle englischen Fassungen erlauben
+  const keys = UI[s] ? [UI[s]] : Object.keys(DE).filter(k => !k.startsWith('ui.') && DE[k].includes(s));
+  if (!keys.length) throw new Error(`Kein Text für ${s}`);
+  const part = k => EN[k].split(/[“”]/).sort((a, b) => b.length - a.length)[0].slice(0, 40);
+  return new RegExp([...new Set(keys.map(part))].map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'));
+}
 const outDir = new URL('./out/', import.meta.url).pathname;
 fs.mkdirSync(outDir, { recursive: true });
 
 const server = await start(8078);
 const browser = await chromium.launch();
-const ctx = await browser.newContext(mobile ? { ...devices['iPhone 13 landscape'], locale: 'de-DE' } : { viewport: { width: 1280, height: 720 }, locale: 'de-DE' });
+const ctx = await browser.newContext(mobile ? { ...devices['iPhone 13 landscape'], locale: en ? 'en-US' : 'de-DE' } : { viewport: { width: 1280, height: 720 }, locale: en ? 'en-US' : 'de-DE' });
 const page = await ctx.newPage();
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
@@ -59,7 +76,7 @@ async function settle(maxLines = 80) {
 }
 async function useSpot(id) { const [x, y] = await spotCenter(id); await tap(x, y); return settle(); }
 async function choose(textPart) {
-  await page.locator('#choices button', { hasText: textPart }).click();
+  await page.locator('#choices button', { hasText: tx(textPart) }).click();
   return settle();
 }
 // Gegenstand aus der Leiste ziehen
@@ -94,7 +111,7 @@ try {
   await page.reload();
   await page.waitForSelector('#card:not([hidden]) button');
   await shot('titel');
-  await page.locator('#card button', { hasText: 'Neues Spiel' }).click();
+  await page.locator('#card button', { hasText: tx('Neues Spiel') }).click();
   await page.waitForSelector('#say:not([hidden])');
   await page.waitForTimeout(1200);
   await shot('intro');
@@ -122,22 +139,22 @@ try {
   await showItem('funkgeraet'); await page.locator('#inv .item[data-item="funkgeraet"]').click();
   await page.waitForSelector('#panel:not([hidden])');
   await shot('gegenstand');
-  await page.locator('#panel button', { hasText: 'Benutzen' }).click();
+  await page.locator('#panel button', { hasText: tx('Benutzen') }).click();
   let st = await settle();
   check(st.choices, 'Funkdialog zeigt Auswahl');
   await shot('auswahl');
   st = await choose('Wer sind Sie');
   check(st.choices, 'Auswahl kommt wieder (again)');
-  check(!(await page.locator('#choices button', { hasText: 'Wer sind Sie' }).count()), 'once-Auswahl verschwindet');
+  check(!(await page.locator('#choices button', { hasText: tx('Wer sind Sie') }).count()), 'once-Auswahl verschwindet');
   await choose('Kilo-Lima, Ende');
   check((await state()).flags.knows_kalle, 'Sporn nennt Kalles Rätseltelefon');
 
   // Hinweis von Kalle: Funkgerät benutzen, Kalle wählen, Ziel wählen
   await showItem('funkgeraet'); await page.locator('#inv .item[data-item="funkgeraet"]').click();
-  await page.locator('#panel button', { hasText: 'Benutzen' }).click();
+  await page.locator('#panel button', { hasText: tx('Benutzen') }).click();
   st = await settle();
   await choose('Kalles Rätseltelefon');
-  check(!!(await page.locator('#choices button', { hasText: 'Die Kiste öffnen' }).count()), 'Kalle fragt, worum es geht');
+  check(!!(await page.locator('#choices button', { hasText: tx('Die Kiste öffnen') }).count()), 'Kalle fragt, worum es geht');
   await shot('kalle');
   await choose('Die Kiste öffnen');
   check((await state()).hints.kiste === 1, 'Hinweis Stufe 1 zur Kiste');
@@ -152,8 +169,8 @@ try {
 
   // Speichern über das Menü
   await page.click('#menuBtn');
-  await page.locator('#panel button', { hasText: 'Speichern' }).click();
-  await page.locator('#panel .slot button', { hasText: 'Platz 1' }).click();
+  await page.locator('#panel button', { hasText: tx('Speichern') }).click();
+  await page.locator('#panel .slot button', { hasText: tx('Platz 1') }).click();
   await shot('speichern');
   await page.keyboard.press('Escape');
   check(await page.evaluate(() => !!localStorage.getItem('gw7.v1.slot.1')), 'Platz 1 gespeichert');
@@ -188,7 +205,7 @@ try {
   check((await state()).planters.topf.stage === 1, 'Sämling ist über Nacht gewachsen');
   await page.locator('#card button').click();
   st = await settle();
-  check(st.card && (await page.locator('#card h2').textContent()) === 'Anzucht', 'Titelkarte Kapitel 1');
+  check(st.card && (await page.locator('#card h2').textContent()) === L('Anzucht'), 'Titelkarte Kapitel 1');
   await page.locator('#card button').click();
   st = await settle();
   check((await state()).chapter === 1, 'Kapitel 1 beginnt');
@@ -250,7 +267,7 @@ try {
   check(grown['hof.gitter'].stage === 1 && grown['hof.ritze'].stage === 1 && grown['hof.beet'].stage === 1, 'Alle drei Pflanzen gewachsen');
   await page.locator('#card button').click();
   st = await settle();
-  check(st.card && (await page.locator('#card h2').textContent()) === 'Wasser', 'Titelkarte Kapitel 2');
+  check(st.card && (await page.locator('#card h2').textContent()) === L('Wasser'), 'Titelkarte Kapitel 2');
   await page.locator('#card button').click();
   st = await settle();
   check((await state()).chapter === 2 && !(await state()).finished, 'Kapitel 2 beginnt');
@@ -313,7 +330,7 @@ try {
   check(st.card, 'Nacht nach Kapitel 2');
   await page.locator('#card button').click();
   st = await settle();
-  check(st.card && (await page.locator('#card h2').textContent()) === 'Wurzeln', 'Titelkarte Kapitel 3');
+  check(st.card && (await page.locator('#card h2').textContent()) === L('Wurzeln'), 'Titelkarte Kapitel 3');
   await page.locator('#card button').click();
   st = await settle();
   check((await state()).chapter === 3 && !(await state()).finished, 'Kapitel 3 beginnt');
@@ -364,7 +381,7 @@ try {
   check(grown3['haus5.wuestenbeet']?.stage === 1 && grown3['bergstation.felsbeet']?.stage === 1, 'Funkenkraut und Seilgras gewachsen');
   await page.locator('#card button').click();
   st = await settle();
-  check(st.card && (await page.locator('#card h2').textContent()) === 'Haus 7', 'Titelkarte Kapitel 4');
+  check(st.card && (await page.locator('#card h2').textContent()) === L('Haus 7'), 'Titelkarte Kapitel 4');
   await page.locator('#card button').click();
   st = await settle();
   check((await state()).chapter === 4 && !(await state()).finished, 'Kapitel 4 beginnt');
@@ -418,13 +435,13 @@ try {
   check(st.choices, 'Entscheidung');
   st = await choose('bleib bei deiner Mutter');
   check(st.card && (await state()).finished && (await state()).flags.ende_abflug, 'Ende: Abflug');
-  check((await page.locator('#card h2').textContent()) === 'Abflug', 'Endkarte Abflug');
+  check((await page.locator('#card h2').textContent()) === L('Abflug'), 'Endkarte Abflug');
   await page.waitForTimeout(400);
   await shot('ende');
   const meta = await page.evaluate(() => JSON.parse(localStorage.getItem('gw7.v1.meta')));
   check(meta.endings.includes('abflug') && meta.achievements.ende_abflug && meta.achievements.paragraf_412, 'Ende und Paragraf 412 im Fortschritt');
   // Anderes Ende ansehen: zurück an den Beginn von Kapitel 4
-  await page.locator('#card button', { hasText: 'Anderes Ende' }).click();
+  await page.locator('#card button', { hasText: tx('Anderes Ende') }).click();
   await page.waitForTimeout(600);
   const again = await state();
   check(again.chapter === 4 && !again.finished && !again.flags.siegel_weg, 'Anderes Ende: Beginn von Kapitel 4');
@@ -442,8 +459,8 @@ try {
   // Neu laden und Platz 1 laden
   await page.reload();
   await page.waitForSelector('#card:not([hidden]) button');
-  await page.locator('#card button', { hasText: 'Laden' }).click();
-  await page.locator('#panel .slot button', { hasText: 'Platz 1' }).click();
+  await page.locator('#card button', { hasText: tx('Laden') }).click();
+  await page.locator('#panel .slot button', { hasText: tx('Platz 1') }).click();
   await page.waitForTimeout(300);
   const loaded = await state();
   check(loaded.scene === 'tor' && loaded.inv.includes('samen') && !loaded.flags.gate_open, 'Platz 1 lädt den Stand vor Gernot');

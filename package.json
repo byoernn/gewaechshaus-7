@@ -15,6 +15,7 @@
     "test": "node --test \"test/*.test.mjs\"",
     "e2e": "node test/e2e/prolog.e2e.mjs",
     "graph": "node tools/graph/graph.mjs",
-    "solve": "node tools/solve/solve.mjs"
+    "solve": "node tools/solve/solve.mjs",
+    "e2e:en": "node test/e2e/prolog.e2e.mjs --en"
   }
 }
