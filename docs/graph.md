@@ -14,6 +14,10 @@ flowchart TD
   seilbahn["Die Seilbahn frei machen"]
   ottokar["Dem Sämling einen Namen geben"]
   bericht["Sporn berichten"]
+  archiv["Sporns Laborbuch finden"]
+  stollentuer["Die Stollentür öffnen"]
+  wurzeln["Zu den Wurzeln"]
+  rede["Sporn zur Rede stellen"]
   kiste["Die Kiste öffnen"]
   saat["Den Samen einpflanzen"]
   giessen["Den Samen gießen"]
@@ -31,6 +35,11 @@ flowchart TD
   wasser --> bericht
   seilbahn --> bericht
   ottokar --> bericht
+  bericht --> archiv
+  bericht --> stollentuer
+  stollentuer --> wurzeln
+  archiv --> rede
+  wurzeln --> rede
   kiste --> saat
   saat --> giessen
   weg --> pfoertner

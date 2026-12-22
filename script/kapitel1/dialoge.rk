@@ -30,6 +30,10 @@ dialog gernot_hof
       mika "Wegen Gießen?" #gh.c6b
       gernot "Regeln sind Regeln. Sonst wären es Vorschläge." #gh.c6c
       again
+    - once if chapter >= 3: "Wie heißt das Kennwort für die Stollentür?" #gh.c7
+      gernot "Kennwörter sind geheim. Paragraf 300. Ich sage es nicht. Ich schreibe es höchstens auf." #gh.c7a
+      mika "Aufschreiben. Gut zu wissen." #gh.c7b
+      again
     - "Ich muss weiter." #gh.c9
       gernot "Bitte die Tür leise schließen. Auch wenn keine da ist." #gh.c9a
       end

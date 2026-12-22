@@ -1,0 +1,60 @@
+# Szene: Stollen unter der Station
+
+scene stollen "Stollen"
+  art stollen
+  walk 40,540 1240,540 1260,712 20,712
+  depth 540 0.56 712 0.72
+  entry eingang 110,620
+  layer stollen-licht when has leuchtglas or has taschenlampe
+  layer stollen-batterie when not got_batterie3 and has leuchtglas
+  layer stollen-batterie when not got_batterie3 and has taschenlampe and not has leuchtglas
+
+  on enter:
+    if has leuchtglas or has taschenlampe:
+      if not stollen_seen:
+        set stollen_seen
+        mika "Der Stollen. Das Licht zittert über nasse Wände. Und von der Decke hängen ... Wurzeln?" #so.intro
+    else:
+      mika "Stockdunkel. Ich sehe meine eigene Hand nicht. Ohne Licht gehe ich keinen Schritt weiter." #so.dunkel
+
+  spot wurzeln "Wurzeln" at 600,80 size 520,440 stand 820,600
+    look:
+      if has leuchtglas or has taschenlampe:
+        mika "Wurzeln, dick wie Baumstämme. Sie kommen von oben, aus Richtung Haus 7. Sie pulsieren leise." #so.wu.look
+      else:
+        mika "Da hinten ist etwas Großes. Ich höre es atmen. Ich sehe es nicht." #so.wu.dunkel
+    use:
+      if has leuchtglas or has taschenlampe:
+        if roots_seen:
+          ottokar "Mama schläft. Wir kommen morgen. Versprochen." #so.wu.again
+        else:
+          set roots_seen
+          mika "Ich lege die Hand auf eine Wurzel. Sie ist warm. Ottokar raschelt aufgeregt." #so.wu.1
+          ottokar "Mama. Das ist Mama. Sie schläft. Aber sie träumt von mir." #so.wu.2
+          mika "Die Mutterpflanze aus dem Laborbuch. Ihre Wurzeln reichen unter die ganze Station." #so.wu.3
+          ottokar "Sie will mich sehen. In Haus 7. Bringst du mich hin, Mika?" #so.wu.4
+          mika "Erst rede ich mit Sporn. Dann sehen wir weiter." #so.wu.5
+      else:
+        mika "Im Dunkeln fasse ich nichts an, was atmet." #so.wu.nein
+
+  spot nische "Nische" at 230,320 size 120,120 stand 300,600
+    look:
+      if has leuchtglas or has taschenlampe:
+        if got_batterie3:
+          mika "Eine leere Nische im Fels." #so.ni.look2
+        else:
+          mika "In einer Nische liegt eine Batterie. Jemand hat hier unten gearbeitet. Gernot, wette ich." #so.ni.look
+      else:
+        mika "Fels. Glaube ich. Es ist zu dunkel." #so.ni.dunkel
+    use:
+      if has leuchtglas or has taschenlampe:
+        if got_batterie3:
+          mika "Leer." #so.ni.leer
+        else:
+          set got_batterie3
+          take batterie
+          mika "Eine Batterie. Die Zeitlampe wird sich freuen. Ottokar auch." #so.ni.take
+      else:
+        mika "Ich taste ins Dunkle. Nein. Lieber nicht." #so.ni.nein
+
+  exit eingang "Zur Bergstation" at 0,260 size 80,460 stand 90,620 to bergstation.stollen

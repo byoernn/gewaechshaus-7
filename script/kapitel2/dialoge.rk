@@ -58,8 +58,8 @@ dialog sporn_k2_ende
       sporn "Gute Nacht, Kilo-Lima. Ende." #s2.c4a
       night
       chapter 3
-      ottokar "Morgen. Mika. Morgen!" #s2.c4b
-      finish
+      ottokar "Guten Morgen, Mika. Heute fahren wir hoch. Ich war noch nie hoch. Ich war noch nie irgendwo." #s2.c4b
+      mika "Er spricht in ganzen Sätzen. Über Nacht. Pflanzen haben es gut." #s2.c4c
     - "Ich habe noch etwas zu erledigen." #s2.c5
       sporn "Gut. Ich bin hier." #s2.c5a
       end

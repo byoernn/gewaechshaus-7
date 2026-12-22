@@ -1,0 +1,67 @@
+# Gegenstände und Pflanzen von Kapitel 3
+
+item archivschluessel "Archivschlüssel"
+  look:
+    mika "Ein großer Schlüssel mit Anhänger: „Archiv“. Er war im Kaktus. Natürlich war er im Kaktus." #k3.it.schluessel
+
+item laborbuch "Laborbuch"
+  look:
+    mika "Sporns Laborbuch. „Projekt Mutterpflanze.“ Die letzte Seite: „Es tut mir leid, Gernot.“" #k3.it.labor
+
+item formular_k1 "Formular K-1"
+  look:
+    mika "„Antrag auf Änderung des Kennworts.“ Feld 1: altes Kennwort. Gernot liebt Formulare. Das könnte klappen." #k3.it.k1
+
+item lampengehaeuse "Kurbellampe"
+  look:
+    mika "Eine Kurbellampe ohne Glühbirne. Sie surrt, wenn ich kurble, und bleibt dunkel." #k3.it.gehaeuse
+
+item gluehbirne "Glühbirne"
+  look:
+    mika "Eine kleine Glühbirne aus der Wüste. Heil, nur etwas sandig." #k3.it.birne
+
+item taschenlampe "Taschenlampe"
+  look:
+    mika "Kurbellampe mit Glühbirne. Ich kurble, sie leuchtet. Technik kann so einfach sein." #k3.it.lampe
+
+item leuchtglas "Glas mit Leuchtflechte"
+  look:
+    mika "Ein Glas voller Leuchtflechte. Es leuchtet grün und ein bisschen gemütlich." #k3.it.glas
+
+item echobluete "Echolilien-Blüte"
+  look:
+    mika "Eine Blüte der Echolilie. Wenn ich sie ans Ohr halte, flüstert sie mit Gernots Stimme: „Kehrblech.“" #k3.it.echo
+
+item funkenkraut_samen "Funkenkraut-Samen"
+  look:
+    mika "„Funkenkraut. Wärmt seine Umgebung und taut Eis. Licht 2, Wärme 2.“ Die Samen knistern." #k3.it.funken
+
+item seilgras_ableger "Seilgras-Ableger"
+  look:
+    mika "„Seilgras. Zähe Halme wie ein Seil. Licht 1, Wasser 1.“" #k3.it.seilgras
+
+plant funkenkraut "Funkenkraut"
+  seed funkenkraut_samen
+  needs light 2 heat 2
+  stages 1
+  book "Wärmt seine Umgebung so stark, dass Eis schmilzt. Braucht Licht 2 und Wärme 2." #book.funkenkraut
+  on plant:
+    mika "Die Samen glühen kurz auf, als sie in den Sand fallen." #k3.pl.funken
+  on water:
+    mika "Das Wasser zischt auf den Samen. Funkenkraut trinkt heiß." #k3.pl.funkenw
+
+plant seilgras "Seilgras"
+  seed seilgras_ableger
+  needs light 1 water 1
+  stages 1
+  book "Bildet Halme, zäh wie ein Seil. Braucht Licht 1 und Wasser 1." #book.seilgras
+  on plant:
+    mika "Der Ableger krallt sich sofort zwischen die Steine. Zäh, wie versprochen." #k3.pl.seil
+  on water:
+    mika "Wasser für das Seilgras. Es wird nicht weich davon, nur stärker." #k3.pl.seilw
+
+combine lampengehaeuse gluehbirne:
+  drop lampengehaeuse
+  drop gluehbirne
+  take taschenlampe
+  mika "Birne rein, kurbeln. Es leuchtet! Ich habe eine Taschenlampe gebaut. Gernot würde ein Formular dafür verlangen." #k3.cb.lampe

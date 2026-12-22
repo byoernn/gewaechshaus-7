@@ -306,16 +306,67 @@ try {
   check(st.card && (await page.locator('#card h2').textContent()) === 'Wurzeln', 'Titelkarte Kapitel 3');
   await page.locator('#card button').click();
   st = await settle();
+  check((await state()).chapter === 3 && !(await state()).finished, 'Kapitel 3 beginnt');
+
+  // Kapitel 3: Blüte der Echolilie und Glas mit Leuchtflechte
+  await useSpot('tuer'); await useSpot('haus1');
+  await useSpot('beet_a');
+  check(await has('echobluete'), 'Blüte der Echolilie mit Gernots Stimme');
+  await useSpot('hof'); await useSpot('ritze');
+  await useSpot('moosbank');
+  check(await has('leuchtglas'), 'Glas mit Leuchtflechte');
+  await useSpot('wand'); await useSpot('haus4'); await useSpot('seilbahn');
+  await useSpot('kabine');
+  check((await state()).scene === 'bergstation', 'Mit der Seilbahn zur Bergstation');
+  await shot('bergstation');
+  // Archiv: Schlüssel im Kaktus
+  await useSpot('haus5');
+  await drag('zange', { spot: 'kaktus' });
+  await useSpot('kapsel');
+  check(await has('archivschluessel') && await has('funkenkraut_samen'), 'Archivschlüssel und Funkenkraut-Samen');
+  await drag('funkenkraut_samen', { spot: 'wuestenbeet' });
+  await shot('haus5');
+  await useSpot('bergstation');
+  await drag('archivschluessel', { spot: 'haus6' });
+  await useSpot('haus6');
+  check((await state()).scene === 'haus6', 'Im Archiv');
+  await useSpot('schreibtisch'); await useSpot('saatgutbank');
+  check((await state()).flags.read_labor && await has('seilgras_ableger'), 'Laborbuch gelesen, Seilgras-Ableger');
+  await shot('haus6');
+  await useSpot('bergstation');
+  await drag('seilgras_ableger', { spot: 'felsbeet' });
+  await drag('thermoskanne', { spot: 'felsbeet' });
+  // Stollen: Echolilie öffnet das Sprachschloss
+  await drag('echobluete', { spot: 'schloss' });
+  check((await state()).flags.stollen_offen, 'Sprachschloss erkennt Gernots Stimme');
+  await useSpot('stollentuer');
+  check((await state()).scene === 'stollen', 'Im Stollen');
+  await useSpot('wurzeln'); await useSpot('nische');
+  check((await state()).flags.roots_seen && await has('batterie'), 'Wurzeln gesehen, dritte Batterie');
+  await shot('stollen');
+  await useSpot('eingang'); await useSpot('kabine');
+  await useSpot('tuer'); await useSpot('hof'); await useSpot('funktuer');
+  st = await useSpot('geraet');
+  st = await choose('Was passiert morgen');
+  st = await choose('Ich gehe schlafen');
+  check(st.card, 'Nacht nach Kapitel 3');
+  const grown3 = (await state()).planters;
+  check(grown3['haus5.wuestenbeet']?.stage === 1 && grown3['bergstation.felsbeet']?.stage === 1, 'Funkenkraut und Seilgras gewachsen');
+  await page.locator('#card button').click();
+  st = await settle();
+  check(st.card && (await page.locator('#card h2').textContent()) === 'Haus 7', 'Titelkarte Kapitel 4');
+  await page.locator('#card button').click();
+  st = await settle();
   check(st.card && (await state()).finished, 'Ende der Probefassung erreicht');
   await page.waitForTimeout(500);
   await shot('ende');
 
   const auto = await page.evaluate(() => JSON.parse(localStorage.getItem('gw7.v1.slot.auto')));
-  check(auto && auto.v === 1 && auto.chapter === 3 && auto.book.length === 6, 'Automatischer Spielstand liegt vor');
+  check(auto && auto.v === 1 && auto.chapter === 4 && auto.book.length === 8, 'Automatischer Spielstand liegt vor');
   check(JSON.stringify(auto).length < 20480, 'Spielstand kleiner als 20 KB');
   const prog = await page.evaluate(() => localStorage.getItem('truegames.progress'));
   const pj = JSON.parse(prog ?? 'null');
-  check(pj?.v === 1 && pj.achievements.find(x => x.id === 'kapitel_2')?.unlockedAt, 'truegames.progress mit Erfolg kapitel_2');
+  check(pj?.v === 1 && pj.achievements.find(x => x.id === 'kapitel_3')?.unlockedAt, 'truegames.progress mit Erfolg kapitel_3');
   (await import('node:fs')).writeFileSync(`${outDir}progress${mobile ? '-mobil' : ''}.json`, prog);
   // Neu laden und Platz 1 laden
   await page.reload();

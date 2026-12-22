@@ -1,0 +1,99 @@
+# Szene: Bergstation der Seilbahn
+
+scene bergstation "Bergstation"
+  art bergstation
+  walk 20,560 1260,560 1270,712 10,712
+  depth 560 0.56 712 0.7
+  entry kabine 200,620
+  entry haus5 475,580
+  entry haus6 805,580
+  entry stollen 1110,590
+  layer bergstation-archiv-offen when archiv_offen
+  layer bergstation-stollen-offen when stollen_offen
+  layer bergstation-mound when planted bergstation.felsbeet
+
+  on enter:
+    if not berg_seen:
+      set berg_seen
+      mika "Die Bergstation. Über mir nur noch Gletscher und Himmel. Unter mir die ganze Station, klein wie ein Spielzeug." #bs.intro1
+      ottokar "Hoch. Sehr hoch. Mir wird grün. Grüner als sonst." #bs.intro2
+
+  exit kabine "Kabine" at 60,300 size 220,240 stand 200,620 to seilbahn.kabine
+
+  exit haus5 "Haus 5" at 430,400 size 90,124 stand 475,580 to haus5.eingang
+
+  spot haus6 "Haus 6 – Archiv" at 760,400 size 90,124 stand 805,580
+    look:
+      if archiv_offen:
+        mika "Die Tür zum Archiv steht offen. Drinnen riecht es nach Papier und Staub." #bs.h6.look2
+      else:
+        mika "Haus 6, das Archiv. Ein Steinhaus mit einem dicken Schloss. Hier wird nichts weggeweht." #bs.h6.look
+    use:
+      if archiv_offen:
+        go haus6.eingang
+      else:
+        mika "Abgeschlossen. Das Schlüsselloch ist groß. Der Schlüssel dazu muss riesig sein." #bs.h6.zu
+    use archivschluessel:
+      if archiv_offen:
+        go haus6.eingang
+      else:
+        drop archivschluessel
+        set archiv_offen
+        mika "Der Schlüssel passt. Knarr. Die Tür öffnet sich wie ein altes Buch." #bs.h6.auf
+
+  spot stollentuer "Stollentür" at 1040,330 size 140,200 stand 1110,590
+    look:
+      if stollen_offen:
+        mika "Die Stollentür steht offen. Dahinter ist es kalt und dunkel." #bs.st.look2
+      else:
+        mika "Eine schwere Tür im Fels. „Stollen. Zutritt nur für den Hauswart.“ Daneben ein Sprachschloss." #bs.st.look
+    use:
+      if stollen_offen:
+        go stollen.eingang
+      else:
+        mika "Kein Griff, kein Schlüsselloch. Nur das Sprachschloss daneben." #bs.st.zu
+
+  spot schloss "Sprachschloss" at 1186,380 size 70,90 stand 1190,600
+    look:
+      mika "Ein Gitter mit Mikrofon. Darunter: „Kennwort bitte. Nur Stimme des Hauswarts.“" #bs.sl.look
+    use:
+      if stollen_offen:
+        mika "Das Schloss hat schon zugehört. Es ist offen." #bs.sl.offen
+      else:
+        if kennwort_bekannt:
+          mika "„Kehrblech!“" #bs.sl.mika1
+          mika "Das Schloss piept beleidigt: „Stimme nicht erkannt.“ Ich klinge wohl nicht genug nach Blech." #bs.sl.mika2
+        else:
+          mika "„Sesam, öffne dich?“ Das Schloss piept: „Falsch.“ Einen Versuch war es wert." #bs.sl.falsch
+    use echobluete:
+      if stollen_offen:
+        mika "Die Tür ist schon offen. Die Blüte flüstert trotzdem weiter." #bs.sl.eb2
+      else:
+        set stollen_offen
+        mika "Ich halte die Blüte ans Mikrofon. Sie räuspert sich." #bs.sl.eb1
+        gernot "„Kehrblech.“" #bs.sl.eb3
+        mika "Piep. „Stimme erkannt. Guten Tag, Hauswart.“ Die Stollentür gleitet auf." #bs.sl.eb4
+    use funkgeraet:
+      if stollen_offen:
+        mika "Die Tür ist schon offen. Kalle kann Pause machen." #bs.sl.fu3
+      else:
+        if kennwort_bekannt:
+          set stollen_offen
+          mika "Kalle? Kannst du Gernot nachmachen? Mit Blechstimme?" #bs.sl.fu1
+          kalle "Kann ich das? Ich übe seit Jahren! Achtung ..." #bs.sl.fu2
+          kalle "„KEHRBLECH. PARAGRAF EINS.“" #bs.sl.fu4
+          mika "Piep. „Stimme erkannt. Guten Tag, Hauswart.“ Die Stollentür gleitet auf." #bs.sl.fu5
+        else:
+          kalle "Gernot nachmachen? Klar. Aber welches Wort denn? Ohne Kennwort hilft die schönste Stimme nichts." #bs.sl.fu0
+
+  spot felsbeet "Felsbeet" at 600,540 size 200,50 stand 700,620
+    planter light 1 heat 0
+    look:
+      if planted bergstation.felsbeet:
+        mika "Im Felsbeet wächst jetzt etwas. Der Wind zerrt daran, aber es hält sich fest." #bs.fb.look2
+      else:
+        mika "Ein Beet zwischen den Felsen. Etwas Licht, viel Wind. Für zähe Gräser gemacht." #bs.fb.look
+
+  spot aussicht "Aussicht" at 1060,60 size 220,200 stand 1100,600
+    look:
+      mika "Ganz unten sehe ich den Hof, das Wasserwerk und Haus 7. Die Ranke auf Haus 7 bewegt sich. Ohne Wind." #bs.au.look

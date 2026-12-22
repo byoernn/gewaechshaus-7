@@ -201,7 +201,33 @@ Kapitel 2 beginnt am Morgen nach dem Gespräch im Funkraum. Die Zisterne ist lee
 
 **Frau Pfiff** wohnt im Erdloch im Hof. Der Murmeltierbau (S9) bekommt in Kapitel 2 noch keine eigene Szene. Frau Pfiff kommt zum Tauschen heraus.
 
-**Ende der Probefassung.** Nach dem Bericht an Sporn zeigt das Spiel die Titelkarte von Kapitel 3 und den Hinweis „Fortsetzung folgt“, bis M5 fertig ist.
+**Übergang zu Kapitel 3.** Nach dem Bericht an Sporn kommt die Nacht. Am Morgen spricht Ottokar in ganzen Sätzen, und Kapitel 3 beginnt im Funkraum.
+
+### Rätselliste Kapitel 3 (Entwurf M5, 22.12.2026)
+
+Kapitel 3 beginnt am Morgen im Funkraum. Mit der Seilbahn fährt Mika zur Bergstation. Dort liegen Haus 5 (Wüste), Haus 6 (Archiv) und die Stollentür. Ottokar spricht jetzt in ganzen Sätzen.
+
+| Ziel | Lösung mit Pflanze | Ausweichweg | Orte |
+| --- | --- | --- | --- |
+| Sporns Laborbuch finden | Kein Pflanzenweg. Im Kaktus in Haus 5 steckt der Archivschlüssel (Zange). Im Archiv liegt Sporns Laborbuch auf dem Schreibtisch. | entfällt | Bergstation, Haus 5, Haus 6 |
+| Die Stollentür öffnen | Das Sprachschloss braucht das Kennwort mit Gernots Stimme. Die Echolilie im Beet von Haus 1 hat Gernot beim Fegen gehört. Mika pflückt ihre Blüte und hält sie ans Schloss. | Formular K-1 („Antrag auf Änderung des Kennworts“) aus dem Archiv. Gernot füllt es aus und schreibt das alte Kennwort hinein. Kalle macht über Funk Gernots Stimme nach. | Haus 1, Hof, Haus 6, Bergstation |
+| Zu den Wurzeln | Im Stollen ist es dunkel. Die Leuchtflechte aus der Moosbank leuchtet in einem Glas. | Taschenlampe aus Lampengehäuse (Archiv) und Glühbirne (Haus 5) | Haus 3, Stollen |
+| Sporn zur Rede stellen | Wenn Laborbuch und Wurzeln bekannt sind, spricht Mika am großen Funkgerät mit Sporn. Danach kommt die Nacht. | entfällt | Funkraum |
+
+**Was Mika erfährt.** Sporn hat in Haus 7 eine Mutterpflanze gezogen, die die ganze Station versorgen sollte. Sie wuchs zu schnell, und Gernot sperrte Haus 7 (Paragraf 399). Die Mutterpflanze schläft seitdem. Ottokar ist ihr einziger Samen. Sporn hat ihn im Tal gezogen und schickt ihn jetzt mit Mika zurück. Im Stollen sagt Ottokar, was die Mutterpflanze will: ihn sehen.
+
+**Pflanzen für Kapitel 4 (freiwillig).**
+
+| Pflanzgut | Fundort | Richtige Pflanzstelle | Wirkung in Kapitel 4 (Entwurf) |
+| --- | --- | --- | --- |
+| Funkenkraut-Samen | Samenkapsel in Haus 5 | Wüstenbeet in Haus 5 (Licht 2, Wärme 2) | taut das vereiste Siegel von Haus 7 |
+| Seilgras-Ableger | Saatgutbank im Archiv | Felsbeet an der Bergstation (Licht 1), gießen | Seil für den Segler |
+
+**Nebenrätsel: dritte Batterie.** In einer Nische im Stollen liegt eine Batterie. Man sieht sie erst mit Licht.
+
+**Neue Paragrafen von Gernot.** Paragraf 66 (Pflanzen grüßen nicht), Paragraf 300 (Kennwörter sind geheim), Paragraf 301 (ein Antrag wirkt erst nach Prüfung).
+
+**Übergang zu Kapitel 4.** Nach dem Gespräch mit Sporn kommt die Nacht. Am Morgen zeigt das Spiel die Titelkarte „Haus 7“ und den Hinweis „Fortsetzung folgt“, bis M6 fertig ist.
 
 ### Regeln für Rätsel
 
@@ -634,7 +660,7 @@ Das Spiel schreibt die Datei bei jedem automatischen Speichern neu. `raetsel_pro
 3. **M2** Werkzeuge: Rankenskript-Übersetzer, Löser, Graph-Zeichner, Hinweissystem, Spielstand, Entwickleransicht (Merker setzen, Szene springen). **Gebaut und abgenommen am 22.12.2026.** Dazu Wegfindung, Ebenen vor Mika und einklappbare Inventarleiste. Der Schreiber für `truegames.progress` folgte in M3.
 4. **M3** Prolog und Kapitel 1 vollständig, mit Grafik, Musik und Tests. Erster Spieltest. **Gebaut und abgenommen am 22.12.2026.** Fertig: 4 neue Szenen (Hof, Haus 1, Haus 2, Funkraum), Rätsel nach der Rätselliste in Kapitel 4, Pflanzenbuch, Protokoll, Silbenlaute und Klänge, Tests bis zum Ende von Kapitel 1. Offen: Musik (Entscheidung des Inhabers) und der Spieltest selbst ([spieltest.md](spieltest.md)).
 5. **M4** Kapitel 2. **Gebaut und abgenommen am 22.12.2026.** Fertig: 4 neue Szenen (Pilzkeller, Wasserwerk, Dach, Seilbahn), Frau Pfiff, 4 Ziele mit Pflanzenweg und Ausweichweg nach der Rätselliste in Kapitel 4, Pflanzgut für Kapitel 3, Durchlauf im Browser bis zum Ende von Kapitel 2.
-6. **M5** Kapitel 3.
+6. **M5** Kapitel 3. **Gebaut und abgenommen am 22.12.2026.** Fertig: 4 neue Szenen (Bergstation, Haus 5, Haus 6, Stollen), 4 Ziele nach der Rätselliste in Kapitel 4, Pflanzgut für Kapitel 4, Durchlauf im Browser bis zum Ende von Kapitel 3.
 7. **M6** Kapitel 4 und alle Enden. Ganze Geschichte auf Deutsch spielbar.
 8. **M7** Englisch, Barrierefreiheit, Feinschliff, Spieltest der ganzen Geschichte.
 9. **M8** Katalogreif: PWA offline, Screenshots, Kuratierungs-Checkliste, Katalog-Eintrag.

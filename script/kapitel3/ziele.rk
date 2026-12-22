@@ -1,0 +1,38 @@
+# Ziele von Kapitel 3
+
+goal archiv "Sporns Laborbuch finden"
+  chapter 3
+  done when read_labor
+  hints:
+    1 "Mit der Seilbahn kommst du jetzt nach oben. Sporn hatte da oben ein Büro, sagt man." #h.archiv.1
+    2 "Das Archiv in Haus 6 ist abgeschlossen. Gernot versteckt Schlüssel gern an Orten, die wehtun." #h.archiv.2
+    3 "Der Archivschlüssel steckt im großen Kaktus in Haus 5. Mit bloßen Händen geht das nicht." #h.archiv.3
+    4 "Zieh die Zange auf den Kaktus in Haus 5, schließ das Archiv auf und lies das Buch auf dem Schreibtisch." #h.archiv.4
+
+goal stollentuer "Die Stollentür öffnen"
+  chapter 3
+  done when stollen_offen
+  hints:
+    1 "Das Sprachschloss will ein Kennwort hören. Und zwar mit Gernots Stimme." #h.stollentuer.1
+    2 "Gernot verrät sein Kennwort nie. Aber er füllt jedes Formular aus. Und vielleicht hat eine Pflanze ihn belauscht." #h.stollentuer.2
+    3 "Im Archiv liegt ein Formular zum Ändern des Kennworts. Und Kalle kann am Funk Stimmen nachmachen." #h.stollentuer.3
+    4 "Gib Gernot das Formular K-1 aus dem Archiv. Dann zieh das Funkgerät auf das Sprachschloss, Kalle macht den Rest." #h.stollentuer.4
+
+goal wurzeln "Zu den Wurzeln"
+  chapter 3
+  done when roots_seen
+  hints:
+    1 "Im Stollen ist es stockdunkel. Was leuchtet, ohne Strom?" #h.wurzeln.1
+    2 "Eine Lampe zum Kurbeln wäre gut. Oder eine Pflanze, die im Dunkeln leuchtet." #h.wurzeln.2
+    3 "Im Archiv liegt eine Kurbellampe ohne Birne. Eine Glühbirne steckt in der Wandlampe in Haus 5." #h.wurzeln.3
+    4 "Kombiniere die Kurbellampe mit der Glühbirne, geh in den Stollen und berühre die Wurzeln." #h.wurzeln.4
+
+goal rede "Sporn zur Rede stellen"
+  chapter 3
+  open when read_labor and roots_seen and stollen_offen
+  done when chapter >= 4
+  hints:
+    1 "Jetzt weißt du einiges, was Sporn dir verschwiegen hat. Zeit für ein Gespräch." #h.rede.1
+    2 "Das große Funkgerät steht im Funkraum, unten im Hof." #h.rede.2
+    3 "Fahr mit der Seilbahn hinunter und sprich im Funkraum mit Sporn." #h.rede.3
+    4 "Benutze das große Funkgerät, frag nach morgen und sag dann, dass du schlafen gehst." #h.rede.4

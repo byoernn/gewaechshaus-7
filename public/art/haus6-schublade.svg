@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720"><defs><filter id="tex" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .23 0 0 0 0 .18 0 0 0 0 .12 .55 0 0 0 -.18" result="n"/><feComposite in="n" in2="SourceAlpha" operator="in" result="nc"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="nc"/></feMerge></filter></defs>
+<g filter="url(#tex)"><rect x="1128" y="382" width="32" height="24" fill="#2e2b25"/>
+<g transform="translate(4 5)" opacity=".24"><polygon points="1123.3,407.5 1163.6,405.4 1164,420 1125.1,420.1" fill="#3a2e22"/></g>
+<polygon points="1124.6,406.5 1165.3,404.7 1164.4,420.5 1124.8,420.6" fill="#7d8b86"/></g>
+</svg>

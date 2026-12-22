@@ -1,0 +1,46 @@
+# Dialoge von Kapitel 3
+
+dialog gernot_k1
+  gernot "Formular K-1. Antrag auf Änderung des Kennworts. Sehr vernünftig. Kennwörter muss man pflegen." #gk.1
+  mika "Füllen Sie es aus? Ich kann Ihre Handschrift so schlecht nachmachen." #gk.2
+  gernot "Feld 1, altes Kennwort: K, E, H, R, B, L, E, C, H. Feld 2, neues Kennwort: ..." #gk.3
+  gernot "Moment. Das Formular wird erst nach Prüfung wirksam. Bis dahin gilt das alte. Paragraf 301." #gk.4
+  mika "Kehrblech. Natürlich. Danke, Gernot." #gk.5
+  drop formular_k1
+  set kennwort_bekannt
+  gernot "Bitte. Ich habe nichts gesagt. Ich habe geschrieben. Das ist etwas anderes." #gk.6
+  end
+
+dialog sporn_k3
+  sporn "Kilo-Lima. Sie waren an der Bergstation." #s3.1
+  choose:
+    - once if read_labor: "Ich habe Ihr Laborbuch gelesen." #s3.c1
+      sporn "Dann wissen Sie es. Die Mutterpflanze. Mein schönstes Projekt und mein größter Fehler." #s3.c1a
+      mika "Und Ottokar ist ihr Samen. Sie haben mich ein Kind zu seiner Mutter fliegen lassen." #s3.c1b
+      sporn "Ich wusste nicht, wem ich es sonst anvertrauen kann. Gernot hätte mich nicht hereingelassen." #s3.c1c
+      again
+    - once if roots_seen: "Die Wurzeln unter der Station leben." #s3.c2
+      sporn "Sie spüren Ottokar. Die Mutterpflanze wacht auf, wenn er zu ihr kommt." #s3.c2a
+      mika "Und dann? Wächst sie wieder über alles?" #s3.c2b
+      sporn "Vielleicht. Vielleicht beruhigt er sie. Ich weiß es nicht. Darum brauche ich Sie." #s3.c2c
+      again
+    - if read_labor and roots_seen and stollen_offen: "Was passiert morgen?" #s3.c3
+      goto sporn_k3_ende
+    - "Ich melde mich später." #s3.c9
+      sporn "Ich bin hier. Ich bin immer hier." #s3.c9a
+      end
+
+dialog sporn_k3_ende
+  sporn "Morgen öffnen Sie Haus 7. Ottokar trifft seine Mutter. Was dann geschieht, entscheiden Sie." #s3.e1
+  if has funkenkraut_samen or has seilgras_ableger:
+    sporn "Und pflanzen Sie, was Sie gefunden haben. Haus 7 wird nicht freundlich sein." #s3.e2
+  choose:
+    - "Ich gehe schlafen." #s3.e3
+      sporn "Gute Nacht, Kilo-Lima. Und danke. Ende." #s3.e4
+      night
+      chapter 4
+      ottokar "Mika? Heute ist der Tag. Ich bin so aufgeregt, dass meine Blätter zittern." #s3.e5
+      finish
+    - "Ich habe noch etwas zu erledigen." #s3.e6
+      sporn "Gut. Ich bin hier." #s3.e7
+      end

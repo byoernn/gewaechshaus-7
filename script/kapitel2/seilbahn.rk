@@ -5,6 +5,7 @@ scene seilbahn "Seilbahn"
   walk 20,560 1040,560 1040,712 20,712
   depth 560 0.6 712 0.72
   entry tuer 110,630
+  entry kabine 880,610
   layer seilbahn-weit when not seilbahn
   layer seilbahn-kabine when seilbahn
   layer seilbahn-kurbel when seilbahn
@@ -41,17 +42,21 @@ scene seilbahn "Seilbahn"
       if not seilbahn:
         mika "Nein. Einfach nein." #sb.ka.nein
       else:
-        if not got_echo:
-          set got_echo
-          take echolilie_samen
-          mika "Auf der Bank liegt eine Samentüte: „Echolilie. Spricht nach, was sie hört.“ Pflanzen, die zuhören. Natürlich." #sb.ka.echo
+        if chapter >= 3:
+          mika "Einsteigen, Tür zu, und hinauf. Die Kabine schaukelt. Ottokar hält sich an meinem Ärmel fest." #sb.ka.fahrt
+          go bergstation.kabine
         else:
-          if not got_batterie2:
-            set got_batterie2
-            take batterie
-            mika "Unter der Bank: eine Batterie für das Notlicht. Die Zeitlampe wird sich freuen." #sb.ka.batt
+          if not got_echo:
+            set got_echo
+            take echolilie_samen
+            mika "Auf der Bank liegt eine Samentüte: „Echolilie. Spricht nach, was sie hört.“ Pflanzen, die zuhören. Natürlich." #sb.ka.echo
           else:
-            mika "Die Kabine ist leer. Bis auf ein Kaugummi unter der Bank. Das bleibt hier." #sb.ka.leer
+            if not got_batterie2:
+              set got_batterie2
+              take batterie
+              mika "Unter der Bank: eine Batterie für das Notlicht. Die Zeitlampe wird sich freuen." #sb.ka.batt
+            else:
+              mika "Die Kabine ist leer. Bis auf ein Kaugummi unter der Bank. Das bleibt hier." #sb.ka.leer
 
   spot tal "Tal" at 1060,200 size 210,300 stand 1000,620
     look:

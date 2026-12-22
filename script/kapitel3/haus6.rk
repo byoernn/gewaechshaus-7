@@ -1,0 +1,79 @@
+# Szene: Haus 6, Archiv
+
+scene haus6 "Haus 6 – Archiv"
+  art haus6
+  walk 40,530 1260,530 1270,712 10,712
+  depth 530 0.56 712 0.72
+  entry eingang 100,620
+  layer haus6-buch when not read_labor
+  layer haus6-formular when not got_k1
+  layer haus6-gehaeuse when not got_gehaeuse
+  layer haus6-schublade when got_seilgras
+
+  on enter:
+    if not haus6_seen:
+      set haus6_seen
+      mika "Das Archiv. Regale bis zur Decke, Kisten, Ordner. Und ein Schreibtisch, als wäre jemand gerade erst aufgestanden." #h6.intro
+
+  spot schreibtisch "Schreibtisch" at 470,370 size 300,150 stand 620,590
+    look:
+      if read_labor:
+        mika "Sporns Schreibtisch. Eine Tasse mit eingetrocknetem Tee. Sie ist wohl sehr schnell gegangen." #h6.sd.look2
+      else:
+        mika "Ein Schreibtisch mit einem Namensschild: „Dr. A. Sporn“. Darauf ein dickes Laborbuch." #h6.sd.look
+    use:
+      if read_labor:
+        mika "Das Laborbuch habe ich gelesen. Ein zweites Mal macht es nicht weniger seltsam." #h6.sd.leer
+      else:
+        set read_labor
+        take laborbuch
+        mika "„Projekt Mutterpflanze. Eine Pflanze, die die ganze Station versorgt: Wasser, Wärme, Licht.“" #h6.sd.l1
+        mika "„Tag 40: Sie wächst schneller als geplant. Tag 52: Sie wächst in Haus 6. Tag 53: Gernot sperrt Haus 7.“" #h6.sd.l2
+        mika "„Tag 54: Sie schläft. Ihr einziger Samen muss weg, damit sie ruhig bleibt. Ich schicke ihn ins Tal.“" #h6.sd.l3
+        mika "Ihr einziger Samen. Ins Tal geschickt. Und jetzt wieder hier." #h6.sd.l4
+        ottokar "Ich. Das bin ich. Oder?" #h6.sd.l5
+        mika "Ja, Ottokar. Ich glaube, das bist du." #h6.sd.l6
+
+  spot formularschrank "Formularschrank" at 110,210 size 160,300 stand 190,600
+    look:
+      if got_k1:
+        mika "Ein Schrank voller Formulare. A bis Z, und dann noch mal von vorn." #h6.fs.look2
+      else:
+        mika "Ein Schrank voller Formulare. Ganz oben liegt eins: „K-1. Antrag auf Änderung des Kennworts“." #h6.fs.look
+    use:
+      if got_k1:
+        mika "Noch ein Formular? Nein danke. Eins reicht für heute." #h6.fs.leer
+      else:
+        set got_k1
+        take formular_k1
+        mika "Formular K-1. Feld 1: „Altes Kennwort“. Feld 2: „Neues Kennwort“. Hm. Feld 1 ist interessant." #h6.fs.take
+
+  spot regal "Regal" at 830,190 size 220,280 stand 940,590
+    look:
+      if got_gehaeuse:
+        mika "Regale voller Ordner. „Bodenwerte“ steht auf allen. Sporn hat nicht gelogen. Nur nicht alles gesagt." #h6.re.look2
+      else:
+        mika "Zwischen den Ordnern liegt eine Kurbellampe. Die Glühbirne fehlt." #h6.re.look
+    use:
+      if got_gehaeuse:
+        mika "Nur Ordner. Bodenwerte, Bodenwerte, Bodenwerte." #h6.re.leer
+      else:
+        set got_gehaeuse
+        take lampengehaeuse
+        mika "Eine Kurbellampe ohne Birne. Kurbeln geht, leuchten nicht." #h6.re.take
+
+  spot saatgutbank "Saatgutbank" at 1080,250 size 170,260 stand 1150,600
+    look:
+      if got_seilgras:
+        mika "Die Saatgutbank. Hunderte Schubladen, fast alle leer." #h6.sb.look2
+      else:
+        mika "Die Saatgutbank mit hunderten Schubladen. Eine ist beschriftet: „Seilgras. Zäh wie Tau.“" #h6.sb.look
+    use:
+      if got_seilgras:
+        mika "Die anderen Schubladen sind leer. Ich habe nachgesehen. Alle." #h6.sb.leer
+      else:
+        set got_seilgras
+        take seilgras_ableger
+        mika "Ein Ableger Seilgras. Die Halme sind so fest, dass ich sie nicht zerreißen kann." #h6.sb.take
+
+  exit bergstation "Zur Bergstation" at 0,280 size 60,440 stand 70,620 to bergstation.haus6

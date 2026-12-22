@@ -98,8 +98,9 @@ test('truegames.progress v1: alle Erfolge, gültige Texte und Zahlen', async () 
   assert.equal(un.kapitel_1, '2026-12-22T10:00:00Z');
   assert.equal(un.ohne_kalle, '2026-12-22T10:00:00Z');
   assert.equal(un.kapitel_2, null);
-  const fin = updateMeta(emptyMeta(), { ...s, chapter: 3, hintLog: { ...s.hintLog, 2: 1 }, finished: true }, { game });
-  assert.equal(fin.achievements.kapitel_3, undefined, 'Kapitel 3 ohne Ziele zählt beim Ende nicht');
+  const fin = updateMeta(emptyMeta(), { ...s, chapter: 4, hintLog: { ...s.hintLog, 2: 1, 3: 1 }, finished: true }, { game });
+  assert.equal(fin.achievements.kapitel_4, undefined, 'Kapitel 4 ohne Ziele zählt beim Ende nicht');
+  assert.ok(fin.achievements.kapitel_3, 'Kapitel 3 ist abgeschlossen');
   assert.ok(fin.achievements.kapitel_2, 'Kapitel 2 ist abgeschlossen');
   assert.ok(Object.keys(p.stats).length <= 10);
   for (const [k, v] of Object.entries(p.stats)) { assert.match(k, /^[A-Za-z0-9_]{1,40}$/); assert.ok(Number.isInteger(v.value)); }

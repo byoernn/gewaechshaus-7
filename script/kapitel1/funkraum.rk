@@ -16,10 +16,13 @@ scene funkraum "Funkraum"
     look:
       mika "Ein Funkgerät so groß wie ein Kühlschrank. Mit Knöpfen, die nach Wichtigkeit aussehen." #fr.ge.look
     use:
-      if chapter >= 2:
-        dialog sporn_k2
+      if chapter >= 3:
+        dialog sporn_k3
       else:
-        dialog sporn_funkraum
+        if chapter >= 2:
+          dialog sporn_k2
+        else:
+          dialog sporn_funkraum
 
   spot regal "Regal" at 380,150 size 120,190 stand 440,580
     look:

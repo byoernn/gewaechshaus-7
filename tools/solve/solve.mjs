@@ -298,26 +298,11 @@ export function coverage(game, { walks = 400, len = 120, seed = 7, starts = null
   const rnd = () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; };
   const shown = new Set();
   // Der Löser fasst Zustände mit und ohne freiwilliges Pflanzgut zusammen. Ab Kapitel 1
-  // starten die Läufe darum auch mit allem Pflanzgut im Gepäck.
-  // Ab Kapitel 2 starten Läufe auch mit gewachsenen Pflanzen an den Pflanzstellen der Szenen,
-  // jede Pflanze an einer anderen Stelle (verteilt über die Startzustände).
+  // starten die Läufe darum auch mit allem Pflanzgut im Gepäck. Gewachsene Pflanzen und
+  // gesetzte Textschalter prüft plantCoverage.
   if (starts?.length) {
     const seeds = [...optionalSeeds(game)];
-    const plants = Object.entries(game.plants).filter(([, p]) => !p.fixed);
-    const spots = Object.entries(game.scenes).flatMap(([sc, x]) => x.spots.filter(sp => sp.planter).map(sp => `${sc}.${sp.id}`));
-    starts = starts.flatMap((s, i) => {
-      if ((s.chapter ?? 0) < 1 || s.dialog) return [s];
-      const out = [s, { ...structuredClone(s), inv: [...new Set([...s.inv, ...seeds])] }];
-      if (s.chapter >= 2) plants.forEach(([pid, p], j) => {
-        for (const sp of [spots[(i + j) % spots.length], spots[(i * 7 + j * 3) % spots.length]]) {
-          if (s.planters[sp]) continue;
-          const c = structuredClone(s);
-          c.planters[sp] = { plant: pid, stage: p.stages, water: 0 };
-          out.push(c);
-        }
-      });
-      return out;
-    });
+    starts = starts.flatMap(s => (s.chapter ?? 0) >= 1 && !s.dialog ? [s, { ...structuredClone(s), inv: [...new Set([...s.inv, ...seeds])] }] : [s]);
   }
   for (let w = 0; w < walks; w++) {
     let s;
@@ -343,19 +328,27 @@ export function plantCoverage(game, starts) {
   const seeds = [...optionalSeeds(game)];
   const spots = Object.entries(game.scenes).flatMap(([sc, x]) => x.spots.filter(sp => sp.planter).map(sp => ({ id: `${sc}.${sp.id}`, ...sp.planter })));
   // Wo wirkt eine Pflanze? Dort, wo das Skript „holds STELLE PFLANZE“ prüft.
+  // Prüft das Skript eine Pflanze an mehreren Stellen, gibt es je Stelle eine Variante.
   const where = {};
-  const walk = x => { if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === 'object') { if (x.t === 'holds') where[x.plant] ??= x.p; Object.values(x).forEach(walk); } };
+  const walk = x => { if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === 'object') { if (x.t === 'holds') { where[x.plant] ??= []; if (!where[x.plant].includes(x.p)) where[x.plant].push(x.p); } Object.values(x).forEach(walk); } };
   walk(game.scenes);
-  for (const st of starts) {
+  const rounds = Math.max(1, ...Object.values(where).map(l => l.length));
+  // Nebensachen und Textschalter zählen nicht zum Zustand. Eine Variante hat sie alle,
+  // damit auch die Texte „danach“ (schon genommen, schon gesehen) vorkommen.
+  const cos = cosmetic(game);
+  for (const st of starts) for (let r = 0; r < rounds; r++) for (const full of [false, true]) {
+    if (full && (r > 0 || (st.chapter ?? 0) < 1)) continue;
     const v = structuredClone(st);
-    v.inv = [...new Set([...v.inv, ...seeds])];
+    v.inv = [...new Set([...v.inv, ...seeds, ...(full ? cos.items : [])])];
+    if (full) for (const f of cos.flags) v.flags[f] = true;
     if (v.chapter >= 2) for (const [pid, p] of Object.entries(game.plants)) {
       if (p.fixed) continue;
-      const sp = where[pid] && !v.planters[where[pid]] ? { id: where[pid] } : spots.find(x => !v.planters[x.id] && x.light === p.needs.light && x.heat === p.needs.heat);
+      const at = where[pid]?.[r % where[pid].length];
+      const sp = at && !v.planters[at] ? { id: at } : spots.find(x => !v.planters[x.id] && x.light === p.needs.light && x.heat === p.needs.heat);
       if (sp) v.planters[sp.id] = { plant: pid, stage: p.stages, water: 0 };
     }
     // Die Texte liegen nahe am Kapitelbeginn; eine begrenzte Breitensuche reicht
-    solve(game, { from: v, limit: 1500, partial: true }).shown.forEach(id => shown.add(id));
+    solve(game, { from: v, limit: 300, partial: true }).shown.forEach(id => shown.add(id));
   }
   return shown;
 }

@@ -61,6 +61,16 @@ scene haus3 "Haus 3 – Pilzkeller"
 
   spot moosbank "Moosbank" at 760,520 size 230,60 stand 870,650
     planter light 0 heat 0
+    use:
+      if holds haus3.moosbank leuchtflechte and stage haus3.moosbank >= 1:
+        if got_leuchtglas:
+          mika "Ein Glas reicht. Der Rest soll hier unten weiterleuchten." #h3.mo.genug
+        else:
+          set got_leuchtglas
+          take leuchtglas
+          mika "Ich fülle ein Glas mit Leuchtflechte. Es leuchtet wie eine Laterne. Eine grüne." #h3.mo.glas
+      else:
+        mika "Weiches Moos. Ich drücke hinein, es drückt zurück." #h3.mo.use
     look:
       if planted haus3.moosbank:
         mika "In der Moosbank wächst jetzt etwas. Im Dunkeln, wie es sich gehört." #h3.mo.look2

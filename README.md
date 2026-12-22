@@ -4,7 +4,7 @@ Ein Point-and-Click-Adventure mit Geschichte, Dialogen und Humor, in dem Pflanze
 
 Web-Spiel im Querformat, voll offline, ohne Werbung, ohne Käufe, ohne Tracking, ohne Server. Deutsch und Englisch.
 
-Status: Design abgenommen (M0). Prototyp abgenommen (M1). Werkzeuge abgenommen (M2). Probefassung mit Prolog und Kapitel 1 abgenommen (M3). Kapitel 2 abgenommen (M4). Nächster Meilenstein: M5 Kapitel 3.
+Status: Design abgenommen (M0). Prototyp abgenommen (M1). Werkzeuge abgenommen (M2). Probefassung mit Prolog und Kapitel 1 abgenommen (M3). Kapitel 2 abgenommen (M4). Kapitel 3 abgenommen (M5). Nächster Meilenstein: M6 Kapitel 4.
 
 ## Prototyp starten
 

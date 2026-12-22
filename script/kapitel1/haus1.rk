@@ -77,6 +77,17 @@ scene haus1 "Haus 1 – Anzucht"
 
   spot beet_a "Beet A" at 306,540 size 250,66 stand 430,650
     planter light 1 heat 1
+    use:
+      if holds haus1.beet_a echolilie and stage haus1.beet_a >= 1:
+        if got_echobluete:
+          mika "Die Echolilie flüstert: „Kehrblech.“ Immer wieder. Eine Blüte habe ich schon." #h1.ba.eb2
+        else:
+          set got_echobluete
+          take echobluete
+          mika "Die Echolilie blüht. Sie flüstert mit Gernots Stimme: „Kehrblech.“ Er fegt hier jeden Abend und murmelt dabei." #h1.ba.eb1
+          mika "Ich pflücke die Blüte. Sie flüstert weiter. Ein Kennwort zum Mitnehmen." #h1.ba.eb3
+      else:
+        mika "Gute Erde. Mehr kann ich hier mit bloßen Händen nicht tun." #h1.ba.use
     look:
       if planted haus1.beet_a:
         mika "In Beet A steckt mein Pflanzschild. Hier drin wächst es sicher, aber nützt es hier auch?" #h1.ba.look2
@@ -85,6 +96,17 @@ scene haus1 "Haus 1 – Anzucht"
 
   spot beet_b "Beet B" at 746,560 size 250,66 stand 870,670
     planter light 1 heat 1
+    use:
+      if holds haus1.beet_b echolilie and stage haus1.beet_b >= 1:
+        if got_echobluete:
+          mika "Die Echolilie flüstert: „Kehrblech.“ Immer wieder. Eine Blüte habe ich schon." #h1.bb.eb2
+        else:
+          set got_echobluete
+          take echobluete
+          mika "Die Echolilie blüht. Sie flüstert mit Gernots Stimme: „Kehrblech.“ Er fegt hier jeden Abend und murmelt dabei." #h1.bb.eb1
+          mika "Ich pflücke die Blüte. Sie flüstert weiter. Ein Kennwort zum Mitnehmen." #h1.bb.eb3
+      else:
+        mika "Gute Erde. Mehr kann ich hier mit bloßen Händen nicht tun." #h1.bb.use
     look:
       if planted haus1.beet_b:
         mika "In Beet B wächst jetzt was. Ordentlich beschriftet. Gernot wäre stolz." #h1.bb.look2

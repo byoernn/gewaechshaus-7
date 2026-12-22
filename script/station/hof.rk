@@ -31,6 +31,10 @@ scene hof "Hof"
       gernot "Willkommen auf der Station Moosgrat. Bitte Schuhe abtreten. Paragraf 5." #hof.intro1
       mika "Hier ist seit Jahren keiner. Für wen soll ich die Schuhe abtreten?" #hof.intro2
       gernot "Für die Hausordnung. Ihr Bett steht im Gästezimmer. Paragraf 7." #hof.intro3
+    if chapter >= 3 and not hof3_seen:
+      set hof3_seen
+      ottokar "Guten Morgen, Hof! Guten Morgen, Gernot! Guten Morgen, Brunnen!" #hof.k3.intro
+      gernot "Pflanzen grüßen nicht. Paragraf 66. Guten Morgen." #hof.k3.intro2
     if chapter >= 2 and not hof2_seen:
       set hof2_seen
       mika "Der Hof am zweiten Morgen. Der Brunnen plätschert, die Zisterne schweigt." #hof.k2.intro
@@ -77,6 +81,8 @@ scene hof "Hof"
         gernot "Gummistiefel. Kniehoch, rutschfest, grün. Paragraf 88 ist erfüllt." #hof.ge.stiefel1
         set keller_offen
         gernot "Ich schließe den Keller auf. Bitte keine Pilze streicheln." #hof.ge.stiefel3
+    use formular_k1:
+      dialog gernot_k1
     use topf:
       gernot "Ein Keimling. Gut sichtbar beschriftet? Nein? Ich sehe darüber hinweg. Einmal." #hof.ge.topf
     use dienstausweis:
