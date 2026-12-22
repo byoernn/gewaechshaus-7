@@ -35,9 +35,11 @@ npm run e2e:pwa             # dist/ hinter dem echten Worker testen: CSP, offlin
 | Secret | `TG_SALT` (Salz für den Hash der IP-Adresse). Steht nie im Repo |
 | Header | `public/_headers`: Content-Security-Policy nur mit `'self'`, dazu `data:` und `blob:` für Bilder (übersetzte Schilder) |
 
-Deploy (nur nach Freigabe): `npx wrangler deploy`. Der Build-Befehl in `wrangler.toml` ruft `tools/assemble.mjs` auf.
+Deploy über Cloudflare Workers Builds, wie bei Käsekästchen: Jeder Push auf `main` baut und deployt mit `npx wrangler deploy`. Der Build-Befehl in `wrangler.toml` ruft `tools/assemble.mjs` auf. Erster Deploy: 22.12.2026, Version 0.8.0.
 
-`truegames-diag` kennt die Spiel-ID `gewaechshaus-7` seit dem 22.12.2026. Vor dem ersten Deploy muss das Secret `TG_SALT` gesetzt sein: `npx wrangler secret put TG_SALT`.
+Ein direkter `wrangler deploy` aus einer Cloud-Session scheitert beim Hochladen der Dateien (401), weil der Proxy den Upload-Schlüssel ersetzt. Deshalb läuft der Deploy nur über Workers Builds.
+
+`truegames-diag` kennt die Spiel-ID `gewaechshaus-7` seit dem 22.12.2026. Das Secret `TG_SALT` ist gesetzt (Zufallswert, nur in Cloudflare).
 
 ## 4. API
 
