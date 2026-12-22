@@ -2,6 +2,7 @@
 // Mika ist eine Gliederpuppe aus 5 Teilen. Logische Größe: 1280 × 720.
 import { test } from '../engine/engine.mjs';
 import { asset, loadText } from '../assets.mjs';
+import { findPath } from '../walk/walk.mjs';
 
 export const W = 1280, H = 720;
 const MIKA_H = 390;      // Höhe der Puppe bei Maßstab 1
@@ -28,7 +29,7 @@ export class Stage {
     this.cv = canvas; this.ctx = canvas.getContext('2d'); this.game = game; this.t = t; this.base = base;
     this.scale = 0; this.cache = new Map(); this.sceneId = null; this.state = null;
     this.mika = { x: 0, y: 0, face: 1, walking: false, phase: 0, speed: 1 };
-    this.walkJob = null; this.showSpots = false; this.hover = null; this.dragLabel = null;
+    this.walkJob = null; this.walkGen = 0; this.showSpots = false; this.hover = null; this.dragLabel = null;
     this.fade = 0; this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.last = performance.now();
     const loop = now => { this.tick(Math.min(.05, (now - this.last) / 1000)); this.last = now; this.draw(); this.onFrame?.(); requestAnimationFrame(loop); };
@@ -80,6 +81,17 @@ export class Stage {
     const [y1, s1, y2, s2] = this.game.scenes[this.sceneId].depth;
     const t = Math.max(0, Math.min(1, (y - y1) / (y2 - y1)));
     return s1 + (s2 - s1) * t;
+  }
+
+  // Laufen über die Wegfindung; ein neuer Weg bricht den alten ab
+  async walkPath(target, opts = {}) {
+    const gen = ++this.walkGen;
+    const path = findPath(this.game.scenes[this.sceneId].walk, [this.mika.x, this.mika.y], target);
+    for (const p of path) {
+      if (gen !== this.walkGen) return false;
+      await this.walkTo(p, opts);
+    }
+    return gen === this.walkGen;
   }
 
   walkTo([x, y], { run = false } = {}) {
@@ -163,8 +175,13 @@ export class Stage {
     if (!this.prepared) { ctx.fillStyle = '#efe6d2'; ctx.fillRect(0, 0, W, H); return; }
     ctx.drawImage(this.prepared.bg, 0, 0, W, H);
     const sc = this.game.scenes[this.sceneId];
-    sc.layers.forEach((l, i) => { if (this.state && test(this.game, this.state, l.when)) ctx.drawImage(this.prepared.layers[i], 0, 0, W, H); });
+    // Ebenen mit „front Y“ liegen vor Mika, wenn sie weiter hinten steht (kleineres y)
+    const vis = sc.layers.map((l, i) => [l, i]).filter(([l]) => this.state && test(this.game, this.state, l.when));
+    const inFront = ([l]) => l.front != null && this.mika.y < l.front;
+    for (const e of vis) if (!inFront(e)) ctx.drawImage(this.prepared.layers[e[1]], 0, 0, W, H);
     this.drawMika();
+    for (const e of vis) if (inFront(e)) ctx.drawImage(this.prepared.layers[e[1]], 0, 0, W, H);
+    if (this.debug) this.drawDebug(sc);
     if (this.showSpots) {
       ctx.fillStyle = 'rgba(43,42,40,.18)'; ctx.fillRect(0, 0, W, H);
       for (const sp of sc.spots) {
@@ -179,6 +196,23 @@ export class Stage {
       if (sp) this.label(this.dragLabel ?? this.t(`spot.${this.sceneId}.${sp.id}`), sp.rect[0] + sp.rect[2] / 2, sp.rect[1] - 26, { strong: true });
     }
     if (this.fade > 0) { ctx.fillStyle = `rgba(239,230,210,${this.fade})`; ctx.fillRect(0, 0, W, H); }
+  }
+
+  // Entwickleransicht: Lauffläche, Trefferflächen, Standpunkte
+  drawDebug(sc) {
+    const { ctx } = this;
+    ctx.save();
+    ctx.lineWidth = 2; ctx.strokeStyle = '#d0306a'; ctx.fillStyle = 'rgba(208,48,106,.12)';
+    ctx.beginPath(); sc.walk.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#1f6fd0'; ctx.fillStyle = '#1f6fd0'; ctx.font = '16px system-ui';
+    for (const sp of sc.spots) {
+      ctx.strokeRect(...sp.rect);
+      ctx.beginPath(); ctx.arc(sp.stand[0], sp.stand[1], 5, 0, 7); ctx.fill();
+      ctx.fillText(sp.id, sp.rect[0] + 3, sp.rect[1] + 16);
+    }
+    ctx.fillStyle = '#0a8f4f';
+    for (const [n, [x, y]] of Object.entries(sc.entries)) { ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.fill(); ctx.fillText(n, x + 8, y - 8); }
+    ctx.restore();
   }
 
   fadeTo(target, ms = 260) {

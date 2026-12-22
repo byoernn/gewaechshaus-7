@@ -4,13 +4,17 @@
   "private": true,
   "description": "Gewächshaus 7: Point-and-Click-Adventure mit Pflanzen",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "build": "node tools/art/build.mjs && node tools/rk/build.mjs",
+    "build": "node tools/art/build.mjs && node tools/rk/build.mjs && node tools/solve/solve.mjs > /dev/null && node tools/graph/graph.mjs",
     "art": "node tools/art/build.mjs",
     "script": "node tools/rk/build.mjs",
     "dev": "npm run build && node tools/serve.mjs",
     "test": "node --test \"test/*.test.mjs\"",
-    "e2e": "node test/e2e/prolog.e2e.mjs"
+    "e2e": "node test/e2e/prolog.e2e.mjs",
+    "graph": "node tools/graph/graph.mjs",
+    "solve": "node tools/solve/solve.mjs"
   }
 }

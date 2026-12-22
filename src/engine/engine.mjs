@@ -7,6 +7,7 @@ export function newState(game) {
   const s = {
     v: SAVE_VERSION, scene: game.start.scene, pos: [...game.scenes[game.start.scene].entries[game.start.entry]],
     flags: {}, inv: [], planters: {}, used: {}, dialog: null, nights: 0, finished: false, n: 0, entered: false,
+    hints: {}, hintCount: 0,
   };
   return s;
 }
@@ -38,8 +39,17 @@ export function itemIcon(game, s, id) {
   return p ? `${it.icon}-s${p.stage}` : it.icon;
 }
 
+// Ziele, die noch nicht erledigt und schon erreichbar sind (Reihenfolge wie im Skript)
+export function openGoals(game, s) {
+  return Object.entries(game.goals ?? {}).filter(([, g]) => !test(game, s, g.done) && test(game, s, g.open)).map(([id]) => id);
+}
+export function doneGoals(game, s) {
+  return Object.entries(game.goals ?? {}).filter(([, g]) => test(game, s, g.done)).map(([id]) => id);
+}
+
 export function visibleOptions(game, s) {
   if (!s.dialog) return [];
+  if (s.dialog.hint) return s.dialog.hint.map(g => ({ id: `goal.${g}`, used: false }));
   const ch = game.dialogs[s.dialog.id][s.dialog.at];
   return ch.opts.filter(o => test(game, s, o.cond) && !(o.once && s.used[o.id])).map(o => ({ id: o.id, used: !!s.used[o.id] }));
 }
@@ -110,6 +120,7 @@ function op(game, s, ev, st) {
     case 'end': return 'end';
     case 'again': return 'again';
     case 'choose': return { choose: st };
+    case 'hint': return { hint: true };
   }
   throw new Error(`Unbekannte Anweisung ${st.op}`);
 }
@@ -165,6 +176,7 @@ function handle(game, s, ev, sig) {
     if (sig === 'stop' || sig === 'end' || sig === 'again') return; // again außerhalb einer Auswahl: ohne Wirkung
     if (sig.go) { sig = enterScene(game, s, ev, sig.go.scene, sig.go.entry); continue; }
     if (sig.dialog) { sig = startDialog(game, s, ev, sig.dialog); continue; }
+    if (sig.hint) { sig = giveHint(game, s, ev); continue; }
     if (sig.choose) throw new Error('choose außerhalb eines Dialogs');
   }
 }
@@ -201,12 +213,37 @@ function offer(game, s, ev, id, at) {
   return null;
 }
 
+// Hinweis von Kalle: nächste Stufe zum offenen Ziel; bei mehreren Zielen fragt Kalle
+function giveHint(game, s, ev) {
+  const open = openGoals(game, s);
+  if (!open.length) { pick(game, s, ev, 'nohint'); return null; }
+  if (open.length === 1) { hintFor(game, s, ev, open[0]); return null; }
+  s.dialog = { hint: open.slice(0, 4) };
+  ev.push({ t: 'choices', opts: visibleOptions(game, s) });
+  return null;
+}
+function hintFor(game, s, ev, goal) {
+  const level = Math.min(4, (s.hints[goal] ?? 0) + 1);
+  s.hints[goal] = level;
+  s.hintCount++;
+  ev.push({ t: 'hint', goal, level });
+  ev.push({ t: 'say', who: 'kalle', id: game.goals[goal].hints[level - 1] });
+}
+
 function closeDialog(s, ev) {
   if (s.dialog !== null || ev.at(-1)?.t !== 'dialogEnd') ev.push({ t: 'dialogEnd' });
   s.dialog = null;
 }
 
 function choose(game, s, ev, optId) {
+  if (s.dialog.hint) {
+    const goal = optId.replace(/^goal\./, '');
+    if (!s.dialog.hint.includes(goal)) { ev.push({ t: 'error', msg: 'Auswahl nicht möglich' }); return; }
+    ev.push({ t: 'say', who: 'mika', id: optId, choice: true });
+    closeDialog(s, ev);
+    hintFor(game, s, ev, goal);
+    return;
+  }
   const { id, at } = s.dialog;
   const opt = game.dialogs[id][at].opts.find(o => o.id === optId);
   if (!opt || !visibleOptions(game, s).some(o => o.id === optId)) { ev.push({ t: 'error', msg: 'Auswahl nicht möglich' }); return; }
@@ -297,5 +334,8 @@ export function step(game, state, action) {
       ev.push({ t: 'error', msg: `Unbekannte Aktion ${action.t}` });
   }
   if (ev.some(e => e.t === 'error') && ev.length === 1) return { state, events: ev };
+  // Neu erledigte Ziele melden (für automatisches Speichern und Fortschritt)
+  const before = new Set(doneGoals(game, state));
+  for (const g of doneGoals(game, s)) if (!before.has(g)) ev.push({ t: 'goal', id: g });
   return { state: s, events: ev };
 }

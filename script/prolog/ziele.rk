@@ -1,0 +1,55 @@
+# Ziele des Prologs mit den Hinweisen von Kalle (4 Stufen: Stups, Richtung, Deutlich, Lösung)
+
+goal kiste "Die Kiste öffnen"
+  open when sporn_called
+  done when crate_open
+  hints:
+    1 "Sporn will, dass die Kiste aufgeht. Was hält sie denn zu?" #h.kiste.1
+    2 "Draht kriegt man nicht mit Fingernägeln auf. Was hat dein Segler an Werkzeug dabei?" #h.kiste.2
+    3 "In deiner Werkzeugkiste liegt eine Zange. Zangen mögen Draht." #h.kiste.3
+    4 "Nimm die Zange aus der Werkzeugkiste und zieh sie auf die Frachtkiste." #h.kiste.4
+
+goal saat "Den Samen einpflanzen"
+  open when crate_open
+  done when planted topf
+  hints:
+    1 "Ein Samen in der Tasche wächst schlecht. Wohin gehört er?" #h.saat.1
+    2 "In der Kiste war nicht nur der Samen. Da war doch noch was mit Erde." #h.saat.2
+    3 "Der Anzuchttopf ist für genau diesen Samen gedacht." #h.saat.3
+    4 "Zieh den Samen im Gepäck auf den Anzuchttopf." #h.saat.4
+
+goal giessen "Den Samen gießen"
+  open when planted topf
+  done when saemling_watered
+  hints:
+    1 "Gesät ist gut. Was braucht so ein Samen sonst noch?" #h.giessen.1
+    2 "Wasser! Hast du irgendwas Flüssiges dabei? Und sag nicht Schnee." #h.giessen.2
+    3 "Deine Thermoskanne. Lauwarmer Tee tut es auch." #h.giessen.3
+    4 "Zieh die Thermoskanne auf den Anzuchttopf." #h.giessen.4
+
+goal pfoertner "Am Pförtner vorbeikommen"
+  open when tor_seen
+  done when gate_open
+  hints:
+    1 "Der Roboter am Tor will einen Ausweis sehen. Hast du einen?" #h.pf.1
+    2 "Laut Gernot braucht ein Ausweis Name, Zweck und muss wetterfest sein. Bastel dir einen." #h.pf.2
+    3 "Name und Zweck stehen auf dem Frachtbrief. Wetterfest macht ihn die Rettungsdecke." #h.pf.3
+    4 "Zieh den Frachtbrief auf die Rettungsdecke und zeig Gernot das Ergebnis am Fenster." #h.pf.4
+
+goal station "In die Station gehen"
+  open when gate_open
+  done when entered_station
+  hints:
+    1 "Das Tor ist offen. Worauf wartest du noch?" #h.st.1
+    2 "Sporn klang, als ginge es dem Samen ohne dich schlecht. Hat er alles?" #h.st.2
+    3 "Erst einpflanzen und gießen, dann durchs Tor." #h.st.3
+    4 "Samen in den Topf, Tee drauf, dann aufs Tor tippen." #h.st.4
+
+goal weg "Den Weg zur Station finden"
+  open when sporn_called
+  done when tor_seen
+  hints:
+    1 "Die Station ist ganz in der Nähe. Weißt du, in welche Richtung?" #h.weg.1
+    2 "Schau dich am Hang nach einem Schild um." #h.weg.2
+    3 "Rechts steht ein Wegweiser „Station Moosgrat“. Dort geht der Weg weiter." #h.weg.3
+    4 "Tipp ganz rechts neben den Wegweiser, auf „Weg zur Station“." #h.weg.4

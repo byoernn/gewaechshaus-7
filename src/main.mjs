@@ -6,6 +6,8 @@ import { makeT } from './i18n/i18n.mjs';
 import { SaveStore, MemoryStorage, toSave, fromSave, checksum, SLOTS } from './save/save.mjs';
 import * as ui from './ui/dom.mjs';
 import { asset, loadText } from './assets.mjs';
+import { readMeta, updateMeta, writeMeta } from './save/meta.mjs';
+import { openDev } from './ui/dev.mjs';
 
 const $ = id => document.getElementById(id);
 const el = ui.el;
@@ -42,10 +44,16 @@ const minHit = () => 44 / k;   // 44 CSS-Pixel in Szenen-Pixeln
 
 // ---------- Inventar ----------
 const itemName = id => t(`item.${id}`);
+// Leiste einklappbar (Einstellung bleibt gespeichert)
+let invCollapsed = !!store.settings().invCollapsed;
 function renderInv(highlight) {
   const bar = $('inv');
-  bar.dataset.empty = t('ui.inventory');
-  bar.replaceChildren(...state.inv.map(id => {
+  if (highlight) invCollapsed = false;
+  bar.classList.toggle('collapsed', invCollapsed);
+  const toggle = el('button', { type: 'button', class: 'toggle', 'aria-expanded': String(!invCollapsed), 'aria-label': t('ui.inventory'),
+    onclick: () => { invCollapsed = !invCollapsed; store.saveSettings({ ...store.settings(), invCollapsed }); renderInv(); } },
+    invCollapsed || !state.inv.length ? `${t('ui.inventory')}${state.inv.length ? ` (${state.inv.length})` : ''}` : '‹');
+  bar.replaceChildren(toggle, ...(invCollapsed ? [] : state.inv).map(id => {
     const b = el('button', { type: 'button', class: 'item' + (id === highlight ? ' new' : ''), 'data-item': id, 'aria-label': itemName(id), title: itemName(id) },
       el('img', { src: asset(`art/items/${itemIcon(game, state, id)}.svg`), alt: '', draggable: 'false' }));
     attachItem(b, id);
@@ -138,18 +146,19 @@ async function act(action, { run = false } = {}) {
   state = r.state;
   try { await play(r.events, { run }); }
   finally {
-    if (busy === id) { busy = 0; walkOnly = false; autosave(); }
+    if (busy === id) { busy = 0; walkOnly = false; if (needsSave) autosave(); }
   }
 }
 
 async function play(events, { run = false } = {}) {
   let applied = false;
   const apply = () => { if (!applied) { applied = true; stage.setState(state); renderInv(); } };
+  if (events.some(e => e.t === 'scene' || e.t === 'goal' || e.t === 'finish')) needsSave = true;
   for (let i = 0; i < events.length; i++) {
     const ev = events[i];
     switch (ev.t) {
       case 'walk': {
-        await stage.walkTo(ev.to, { run });
+        await stage.walkPath(ev.to, { run });
         // Am Ziel zum Hotspot drehen
         const sp = ev.spot && findSpot(game, state.scene, ev.spot);
         if (sp) { const cx = sp.rect[0] + sp.rect[2] / 2; if (Math.abs(cx - stage.mika.x) > 20) stage.mika.face = cx < stage.mika.x ? -1 : 1; }
@@ -213,13 +222,20 @@ function endCard() {
 // ---------- Spielstände ----------
 const playtime = () => playBase + (performance.now() - playStart) / 1000;
 function makeSave() { return toSave(state, { script: SCRIPT, playtime: playtime(), facing: stage.mika.face < 0 ? 'left' : 'right' }); }
+// Automatisch speichern nach Szenenwechsel, erledigtem Ziel und Ende (spiel.md, Kapitel 10)
+let needsSave = false;
 function autosave() {
   if (!state || state.dialog) return;
-  try { store.write('auto', makeSave()); } catch (e) { console.warn(e); }
+  try {
+    store.write('auto', makeSave());
+    writeMeta(storage, updateMeta(readMeta(storage), state, { playtime: playtime() }));
+    needsSave = false;
+  } catch (e) { console.warn(e); }
 }
+addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && !busy) autosave(); });
 
 async function loadSave(save) {
-  const r = fromSave(save, game);
+  const r = fromSave(save, game, { script: SCRIPT });
   state = r.state; playBase = r.playtime; playStart = performance.now();
   await stage.setScene(state.scene, state.pos, state);
   stage.mika.face = r.facing === 'left' ? -1 : 1;
@@ -351,6 +367,25 @@ $('cv').addEventListener('pointermove', e => {
   $('cv').style.cursor = stage.hover ? 'pointer' : 'default';
 });
 $('menuBtn').addEventListener('click', () => { if (!ui.sayActive()) menu(); });
+
+// Entwickleransicht mit ?dev in der Adresse
+if (new URLSearchParams(location.search).has('dev')) {
+  const b = el('button', { type: 'button', id: 'devBtn', 'aria-label': 'Entwickler' }, 'DEV');
+  $('stage').append(b);
+  b.addEventListener('click', () => {
+    if (!state || busy || state.dialog) return;
+    openDev({
+      game, t, stage, getState: () => state,
+      setState: s => { state = s; stage.setState(s); renderInv(); },
+      jump: async (scene, entry) => {
+        state = { ...structuredClone(state), scene, pos: [...game.scenes[scene].entries[entry]] };
+        $('card').hidden = true;
+        await stage.setScene(scene, state.pos, state);
+        renderInv();
+      },
+    });
+  });
+}
 
 // Leiste durchscheinend, wenn Mika dahinter steht
 stage.onFrame = () => {

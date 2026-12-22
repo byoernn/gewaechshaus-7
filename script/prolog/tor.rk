@@ -61,6 +61,7 @@ scene tor "Pförtnerhaus"
             mika "Die Erde im Topf ist trocken. Erst gießen, dann rein." #tor.to.giess
           else:
             mika "Na dann. Auf in die Station." #tor.to.los
+            set entered_station
             night
             sporn "Kilo-Lima? Sind Sie drin? Gut. Schlafen Sie. Morgen beginnt die Arbeit." #tor.nacht1
             mika "Und der Samen?" #tor.nacht2

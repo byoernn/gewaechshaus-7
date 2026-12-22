@@ -61,3 +61,14 @@ test('Auswahl mit once und Bedingung wird richtig gelesen', () => {
   assert.deepEqual(o.cond, { t: 'flag', f: 'has_x' });
   assert.equal(r.texts.o1, 'Frage');
 });
+
+test('Werkzeug vergibt fehlende Text-IDs, vorhandene bleiben', async () => {
+  const { addIds } = await import('../tools/rk/ids.mjs');
+  const src = 'dialog d\n  mika "Hallo"\n  choose:\n    - once "Frage" #d.1\n    - "Weiter"\n      end\ngoal g "G"\n  hints:\n    1 "Stups"';
+  const { text, added } = addIds(src, 'd', new Set(['d.1']));
+  assert.equal(added, 3);
+  assert.match(text, /mika "Hallo" #d\.2/);
+  assert.match(text, /- once "Frage" #d\.1\n/);
+  assert.match(text, /- "Weiter" #d\.3/);
+  assert.match(text, /1 "Stups" #d\.4/);
+});

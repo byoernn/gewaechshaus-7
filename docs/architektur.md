@@ -50,19 +50,19 @@ Nicht Teil des Systems: Server-Logik, Anmeldung, `truegames-core`, `truegames-id
 
 ## 5. Bausteinsicht
 
-| Baustein | Ordner | Aufgabe | Stand M1 |
+| Baustein | Ordner | Aufgabe | Stand M2 |
 | --- | --- | --- | --- |
 | Skript | `script/` | `.rk`-Dateien, eine pro Szene oder Dialog, nach Kapiteln geordnet | Prolog: `script/prolog/` |
-| Übersetzer | `tools/rk/` | Parser, Prüfungen, Ausgabe `game.json` und `de.json`, Vergabe fehlender Text-IDs | Teilmenge, Syntax in [rankenskript.md](rankenskript.md); erzeugt `src/gen/` |
-| Löser | `tools/solve/` | Breitensuche über Zustände, Berichte zu Sackgassen, Ausweichwegen, Enden | Lösbarkeit, Sackgassen, kürzester Weg; erkennt Textschalter |
-| Graph | `tools/graph/` | Zeichnet den Rätselgraphen als Mermaid aus `game.json` | fehlt (M2) |
-| Interpreter | `src/engine/` | `step(state, action)`, Bedingungen, Wachstum, Ziele, Hinweise | ohne Ziele und Hinweise |
-| Darstellung | `src/render/` | Canvas 2D, Szenenebenen, Gliederpuppen, Wachstums-Morph, Partikel | Szenen, Ebenen, Gliederpuppe, Hotspot-Anzeige; ohne Morph und Partikel |
+| Übersetzer | `tools/rk/` | Parser, Prüfungen, Ausgabe `game.json` und `de.json`, Vergabe fehlender Text-IDs | Syntax in [rankenskript.md](rankenskript.md); erzeugt `src/gen/`; `ids.mjs` vergibt Text-IDs |
+| Löser | `tools/solve/` | Breitensuche über Zustände, Berichte zu Sackgassen, Ausweichwegen, Enden | Lösbarkeit, Sackgassen, Ausweichweg ohne Wachstum, Ziele, Hinweise, Texte ohne Auftritt; erkennt Textschalter |
+| Graph | `tools/graph/` | Zeichnet den Rätselgraphen als Mermaid aus `game.json` | aus den Zuständen des Lösers, Ausgabe `docs/graph.md` |
+| Interpreter | `src/engine/` | `step(state, action)`, Bedingungen, Wachstum, Ziele, Hinweise | vorhanden |
+| Darstellung | `src/render/` | Canvas 2D, Szenenebenen, Gliederpuppen, Wachstums-Morph, Partikel | Szenen, Ebenen (auch vor Mika), Gliederpuppe, Hotspot-Anzeige, Ansicht der Lauffläche; ohne Morph und Partikel |
 | Eingabe | `src/input/` | Pointer Events, Tippen, langes Drücken, Ziehen, Tastatur | Tippen, Doppeltippen, langes Drücken, Rechtsklick, Leertaste; Ziehen in `src/main.mjs` |
-| Wegfindung | `src/walk/` | Laufflächen als Polygone, kürzester Weg (A* auf Sichtgraph) | fehlt: gerade Linie, Ziel wird auf die Lauffläche geklemmt (`src/engine/`) |
-| Oberfläche | `src/ui/`, `src/main.mjs` | Textfeld, Auswahlknöpfe, Inventarleiste, Menü, Pflanzenbuch, Protokoll | ohne Pflanzenbuch, Protokoll, Einstellungen |
+| Wegfindung | `src/walk/` | Laufflächen als Polygone, kürzester Weg (A* auf Sichtgraph) | kürzester Weg (Dijkstra) auf dem Sichtgraphen der inneren Ecken |
+| Oberfläche | `src/ui/`, `src/main.mjs` | Textfeld, Auswahlknöpfe, Inventarleiste, Menü, Pflanzenbuch, Protokoll | einklappbare Leiste, Entwickleransicht (`?dev`, `src/ui/dev.mjs`); ohne Pflanzenbuch, Protokoll, Einstellungen |
 | Ton | `src/audio/` | Web Audio: Musikschleifen, Klänge, Silbenlaute | fehlt |
-| Speicher | `src/save/` | Speicherplätze, Migration, Export und Import, `truegames.progress` | ohne Migration und `truegames.progress` |
+| Speicher | `src/save/` | Speicherplätze, Migration, Export und Import, `truegames.progress` | Migration (`migrate.mjs`), Meta (`meta.mjs`); ohne `truegames.progress` |
 | Texte | `src/i18n/` | `de.json` (erzeugt), `en.json` (übersetzt), `ui.de.json` (Oberfläche) | nur Deutsch |
 | Grafik | `tools/art/` | Bibliothek Herbarium und alle Zeichnungen als Code; erzeugt `public/art/` | vorhanden |
 | Stilproben | `tools/stilproben/` | Erzeugt die Probebilder in `docs/stil/` | vorhanden |
@@ -81,7 +81,7 @@ Daten des Spielstands: siehe [spiel.md](spiel.md), Kapitel 10.
 3. Der Interpreter liefert den neuen Zustand und Ereignisse. Das erste Ereignis ist `walk` zum Standpunkt, danach folgen zum Beispiel `say` und `take`.
 4. Die Oberfläche spielt die Ereignisse nacheinander ab: Mika läuft, dreht sich zum Hotspot, dann erscheinen Text und Gegenstand.
 5. Während Mika nur läuft, darf ein neues Tippen den Weg ändern. Bei Text und Dialog nimmt die Oberfläche erst danach neue Eingaben an.
-6. Nach jeder Aktion außerhalb eines Dialogs speichert das Spiel automatisch (M1). Ab M2 nur nach Szenenwechsel und gelöstem Rätsel, wie in `spiel.md`, Kapitel 10.
+6. Nach einem Szenenwechsel, einem erledigten Ziel und am Ende speichert das Spiel automatisch, außerdem beim Verlassen der Seite.
 
 ### Nacht zwischen 2 Kapiteln
 
@@ -139,6 +139,9 @@ Daten des Spielstands: siehe [spiel.md](spiel.md), Kapitel 10.
 | P18 | 22.12.2026 | ES-Module ohne Bündler und ohne Abhängigkeiten; Node 22 für Werkzeuge und Tests (`node --test`) | Einfach zu prüfen, nichts zu aktualisieren; Bündeln erst in M8, falls nötig | Vite, esbuild |
 | P19 | 22.12.2026 | Der Löser lässt Textschalter im Zustand weg | Ohne das hatte der Prolog über 200.000 Zustände, mit dem Weglassen 367 | Merker von Hand markieren |
 | P20 | 22.12.2026 | Schrift Caveat (OFL) lokal; in SVG-Grafiken eingebettet | SVG als Bild darf keine fremden Dateien laden | Text als Pfade (später möglich, siehe Kapitel 11) |
+| P21 | 22.12.2026 | Der Rätselgraph entsteht aus den Zuständen des Lösers, nicht aus Angaben im Skript | Graph und Spiel können nicht auseinanderlaufen | Abhängigkeiten von Hand (`after`) |
+| P22 | 22.12.2026 | Hinweistexte gelten als erreichbar, wenn ihr Ziel irgendwann offen ist; andere Texte prüfen feste Zufallsläufe | Die Breitensuche fasst zweite Besuche zusammen und sieht spätere Stufen nicht | Volle Suche mit allen Textschaltern: zu viele Zustände |
+| P23 | 22.12.2026 | `truegames.progress` erst schreiben, wenn das Format v1 im Katalog liegt | Die App liest den Schlüssel; ein geratenes Format kann sie stören | Vorläufiges eigenes Format |
 
 ## 10. Qualitätsanforderungen
 
@@ -164,9 +167,7 @@ Alle Tests: [spiel.md](spiel.md), Kapitel 12.
 | CC0-Musik passt nicht zum Ton des Spiels | Früh in M1 eine Schleife pro Haus auswählen; Lizenzliste ab dem ersten Klang |
 | Geschichte ist lang, Motivation sinkt | Kapitel einzeln fertigstellen und spieltesten |
 | Die Schrift steckt in jeder SVG mit Text (je rund 68 KB) | M2: Text beim Bau in Pfade umwandeln oder Beschriftungen auf Canvas zeichnen |
-| Mika läuft in gerader Linie und kann Hindernisse schneiden | M2: Wegfindung mit A* auf Sichtgraph (`src/walk/`) |
-| Ebenen liegen immer hinter Mika | M2: Ebenen mit Tiefe (`layer … front y`), damit Mika hinter Dingen stehen kann |
-| Inventarleiste verdeckt den unteren Rand der Szene | Leiste wird durchscheinend, wenn Mika dahinter steht; einklappbare Leiste in M2 |
+| Inventarleiste verdeckt den unteren Rand der Szene | Leiste wird durchscheinend, wenn Mika dahinter steht, und lässt sich einklappen |
 
 ## 12. Glossar
 
@@ -205,3 +206,5 @@ Alle Tests: [spiel.md](spiel.md), Kapitel 12.
 | Eingang | Benannter Punkt einer Szene, an dem Mika nach einem Szenenwechsel steht |
 | Textschalter | Merker, der nur ändert, welcher Text kommt, aber nicht, was man tun kann; der Löser lässt ihn weg |
 | Ersatzzeile | Allgemeine Antwort, wenn eine Aktion nichts bewirkt, zum Beispiel „Das klappt so nicht.“ |
+| Entwickleransicht | Tafel mit `?dev` in der Adresse: Szene springen, Merker und Gegenstände setzen, Lauffläche zeigen |
+| Rätselgraph | Bild der Ziele und ihrer Reihenfolge, erzeugt in `docs/graph.md` |

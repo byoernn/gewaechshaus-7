@@ -4,7 +4,10 @@ item funkgeraet "Funkgerät"
   look:
     mika "Das Funkgerät vom Segler. Die Antenne ist krumm, aber es rauscht." #it.funk.look
   use:
-    dialog funk
+    if knows_kalle:
+      dialog funk_menu
+    else:
+      dialog funk
 
 item frachtbrief "Frachtbrief"
   look:
@@ -26,13 +29,10 @@ item topf "Anzuchttopf"
   planter light 1 heat 1
   look:
     if planted topf:
-      if stage topf >= 1:
-        mika "Ein Keimling! Er dreht sich zu mir. Das bilde ich mir ein. Bestimmt." #it.topf.look3
+      if watered topf:
+        mika "Gesät und gegossen. Jetzt heißt es warten." #it.topf.look2b
       else:
-        if watered topf:
-          mika "Gesät und gegossen. Jetzt heißt es warten." #it.topf.look2b
-        else:
-          mika "Gesät. Die Erde ist staubtrocken." #it.topf.look2
+        mika "Gesät. Die Erde ist staubtrocken." #it.topf.look2
     else:
       mika "Ein kleiner Topf mit Erde. Beschriftet: „Für den Samen. Nicht für Kaffee.“" #it.topf.look1
 
@@ -52,6 +52,7 @@ plant saemling "Sämling"
   on plant:
     mika "Rein mit dir. Wachse ordentlich, ich hab keine Ahnung von Pflanzen." #pl.saem.plant
   on water:
+    set saemling_watered
     mika "Ein Schluck Tee. Wohl bekomm's." #pl.saem.water
 
 combine frachtbrief rettungsdecke:

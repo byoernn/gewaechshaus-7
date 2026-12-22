@@ -1,6 +1,7 @@
 // Spielstände im localStorage (Format: docs/spiel.md, Kapitel 10).
 // storage ist austauschbar, damit Tests ohne Browser laufen.
 import { SAVE_VERSION } from '../engine/engine.mjs';
+import { migrate } from './migrate.mjs';
 
 export const PREFIX = 'gw7.v1.';
 export const SLOTS = ['auto', '1', '2', '3'];
@@ -18,15 +19,17 @@ export function toSave(state, { script, playtime = 0, facing = 'right', now = ne
   return {
     v: SAVE_VERSION, script, savedAt: now.toISOString().replace(/\.\d+Z$/, 'Z'), chapter: 0,
     scene: state.scene, pos: state.pos, facing,
-    inventory: state.inv, flags: Object.keys(state.flags), counters: { n: state.n, nights: state.nights },
-    plants: state.planters, seen: Object.keys(state.used), hints: {}, playtime: Math.round(playtime),
+    inventory: state.inv, flags: Object.keys(state.flags), counters: { n: state.n, nights: state.nights, hintCount: state.hintCount ?? 0 },
+    plants: state.planters, seen: Object.keys(state.used), hints: state.hints ?? {}, playtime: Math.round(playtime),
     finished: state.finished,
   };
 }
 
 // game dient der Prüfung: unbekannte Merker, Gegenstände und Szenen fallen weg
-export function fromSave(save, game) {
+export function fromSave(save, game, { script } = {}) {
   if (!save || save.v !== SAVE_VERSION) throw new Error('Unbekanntes Spielstand-Format');
+  // Anderes Skript: Umbenennungen anwenden (src/save/migrate.mjs)
+  if (script && save.script !== script) save = migrate(save);
   if (!game.scenes[save.scene]) throw new Error(`Unbekannte Szene: ${save.scene}`);
   const state = {
     v: SAVE_VERSION, scene: save.scene, pos: save.pos,
@@ -35,6 +38,7 @@ export function fromSave(save, game) {
     planters: Object.fromEntries(Object.entries(save.plants ?? {}).filter(([, p]) => game.plants[p.plant])),
     used: Object.fromEntries((save.seen ?? []).map(id => [id, true])),
     dialog: null, nights: save.counters?.nights ?? 0, finished: !!save.finished, n: save.counters?.n ?? 0, entered: true,
+    hints: Object.fromEntries(Object.entries(save.hints ?? {}).filter(([g]) => game.goals?.[g])), hintCount: save.counters?.hintCount ?? 0,
   };
   return { state, facing: save.facing ?? 'right', playtime: save.playtime ?? 0 };
 }

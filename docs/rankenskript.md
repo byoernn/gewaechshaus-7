@@ -1,8 +1,8 @@
-# Rankenskript: Referenz (Stand M1)
+# Rankenskript: Referenz (Stand M2)
 
 Stand: 22.12.2026 · Gilt für den Übersetzer in `tools/rk/compile.mjs`.
 
-Dieses Dokument beschreibt den Teil des Rankenskripts, den der Prototyp (M1) kann. Die Beispiele in `spiel.md`, Kapitel 10, zeigen das Ziel. Wo M1 davon abweicht, steht es unten unter „Abweichungen“.
+Dieses Dokument beschreibt den Teil des Rankenskripts, den der Übersetzer heute kann. Die Beispiele in `spiel.md`, Kapitel 10, zeigen das Ziel. Wo M1 davon abweicht, steht es unten unter „Abweichungen“.
 
 ## Grundregeln
 
@@ -18,7 +18,8 @@ Dieses Dokument beschreibt den Teil des Rankenskripts, den der Prototyp (M1) kan
 | Block | Bedeutung |
 | --- | --- |
 | `start SZENE.EINGANG` | Startpunkt des Spiels |
-| `lines NAME` | Liste von Ersatzzeilen. Pflicht: `nope`, `nolook`, `occupied`, `wet` |
+| `lines NAME` | Liste von Ersatzzeilen. Pflicht: `nope`, `nolook`, `occupied`, `wet`; mit Zielen auch `nohint` |
+| `goal ID "Name"` | Ziel mit Hinweisen von Kalle |
 | `item ID "Name"` | Gegenstand |
 | `plant ID "Name"` | Pflanze |
 | `combine A B:` | Was passiert, wenn man A und B kombiniert (Reihenfolge egal) |
@@ -62,6 +63,7 @@ scene hang "Gletscherhang"
   depth 560 0.56 712 0.74          # Maßstab der Figur: y1 s1 y2 s2
   entry start 470,660              # Eingang mit Name und Punkt
   layer hang-kiste-offen when crate_open   # Ebene über dem Hintergrund
+  layer zaun when not gate_open front 600   # liegt vor Mika, wenn sie hinter y 600 steht
   on enter:
     …
   spot kiste "Frachtkiste" at 598,528 size 122,90 stand 790,640
@@ -79,6 +81,24 @@ scene hang "Gletscherhang"
 - `stand` ist der Standpunkt. Er muss in der Lauffläche liegen. Ein Test prüft das.
 - Ein `exit` ohne `use:` führt beim Tippen durch den Ausgang. Mit `use:` entscheidet das Skript.
 - Ohne `use:` sieht Mika einen Hotspot beim Tippen an.
+
+### goal
+
+```
+goal kiste "Die Kiste öffnen"
+  open when sporn_called       # ab wann das Ziel zählt (ohne Zeile: sofort)
+  done when crate_open         # wann es erledigt ist; muss danach erledigt bleiben
+  hints:
+    1 "Stups" #h.kiste.1
+    2 "Richtung" #h.kiste.2
+    3 "Deutlich" #h.kiste.3
+    4 "Lösung" #h.kiste.4
+```
+
+- Jedes Ziel hat genau 4 Hinweise, gesprochen von Kalle.
+- Die Anweisung `hint` gibt die nächste Stufe zum offenen Ziel. Sind mehrere Ziele offen, fragt Kalle mit Auswahlknöpfen (höchstens 4, Reihenfolge wie im Skript). Ist keines offen, kommt eine Zeile aus `nohint`.
+- Der Löser prüft: Jedes Ziel ist erreichbar und irgendwann offen, kein erledigtes Ziel wird wieder offen, und wenn Kalle erreichbar ist, gibt es immer ein offenes Ziel.
+- `npm run graph` zeichnet aus den Zielen den Rätselgraphen in `docs/graph.md`.
 
 ### dialog
 
@@ -118,6 +138,7 @@ dialog gernot_tor
 | `goto ID` | Im Dialog: zu einem anderen Dialog wechseln |
 | `go SZENE.EINGANG` | Szene wechseln |
 | `night` | Nacht: Pflanzen wachsen oder schmollen, die Erde trocknet |
+| `hint` | Hinweis von Kalle (siehe `goal`) |
 | `finish` | Ende (im Prototyp: Ende des Prototyps) |
 | `again` | In einer Auswahl: Auswahl erneut zeigen |
 | `end` | Dialog beenden |
@@ -148,5 +169,7 @@ dialog gernot_tor
 | `art gh1.svg`, `walk gh1.walk` | `art gh1` ohne Endung, Lauffläche als Punktliste direkt im Skript |
 | `spot … at X,Y size B,H` | zusätzlich `stand X,Y` (Standpunkt) |
 | `exit yard "Zum Hof" at 40,500 to …` | `exit` braucht `size` und `stand` wie ein Hotspot |
-| `music`, `hint goal` | noch nicht umgesetzt (M2) |
-| fehlende Text-IDs vergibt der Übersetzer | M1 verlangt jede Text-ID von Hand |
+| `music` | noch nicht umgesetzt (M3, mit der ersten CC0-Schleife) |
+| `goal … via plant …`, `via alt …` | noch nicht umgesetzt: Der Löser prüft den Ausweichweg für das ganze Spiel ohne Wachstum (M3: je Ziel) |
+| `hint goal` im Hotspot | ersetzt durch die Anweisung `hint` und `open when` im Ziel |
+| fehlende Text-IDs vergibt `tools/rk-ids` | Werkzeug heißt `tools/rk/ids.mjs`; der Übersetzer meldet fehlende IDs als Fehler |

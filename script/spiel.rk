@@ -13,5 +13,8 @@ lines nolook
 lines occupied
   mika "Da wächst schon etwas." #gen.occupied1
 
+lines nohint
+  kalle "Gerade klemmt nichts, oder? Dann genieß die Aussicht." #gen.nohint1
+
 lines wet
   mika "Nass genug. Pflanzen können auch ertrinken, glaube ich." #gen.wet1

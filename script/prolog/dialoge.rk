@@ -28,6 +28,27 @@ dialog funk
       mika "Die Verbindung war eben noch prima." #funk.c4d
       again
     - "Kilo-Lima, Ende." #funk.c5
+      if not knows_kalle:
+        set knows_kalle
+        sporn "Noch etwas: Wenn Sie festhängen, Kanal 9. Kalle im Tal hat ein Rätseltelefon." #funk.kalle1
+        mika "Ein Rätseltelefon? Hier oben?" #funk.kalle2
+        sporn "Er langweilt sich. Sie tun ihm einen Gefallen. Ende." #funk.kalle3
+      end
+
+dialog funk_menu
+  mika "Wen rufe ich an?" #fm.1
+  choose:
+    - "Dr. Sporn, Kanal 3." #fm.c1
+      goto funk
+    - "Kalles Rätseltelefon, Kanal 9." #fm.c2
+      if not kalle_met:
+        set kalle_met
+        kalle "Rätseltelefon Moosgrat-Tal, Kalle am Gerät! Endlich ruft mal wer an." #fm.k1
+        kalle "Sag mir, wo es klemmt. Ich sag dir erst wenig und dann mehr." #fm.k2
+      else:
+        kalle "Kalle hier. Wieder du? Schön. Wo klemmt's?" #fm.k3
+      hint
+    - "Doch niemanden." #fm.c3
       end
 
 dialog gernot_tor

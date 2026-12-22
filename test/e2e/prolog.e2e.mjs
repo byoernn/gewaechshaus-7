@@ -120,6 +120,17 @@ try {
   check(st.choices, 'Auswahl kommt wieder (again)');
   check(!(await page.locator('#choices button', { hasText: 'Wer sind Sie' }).count()), 'once-Auswahl verschwindet');
   await choose('Kilo-Lima, Ende');
+  check((await state()).flags.knows_kalle, 'Sporn nennt Kalles Rätseltelefon');
+
+  // Hinweis von Kalle: Funkgerät benutzen, Kalle wählen, Ziel wählen
+  await page.locator('#inv .item[data-item="funkgeraet"]').click();
+  await page.locator('#panel button', { hasText: 'Benutzen' }).click();
+  st = await settle();
+  await choose('Kalles Rätseltelefon');
+  check(!!(await page.locator('#choices button', { hasText: 'Die Kiste öffnen' }).count()), 'Kalle fragt, worum es geht');
+  await shot('kalle');
+  await choose('Die Kiste öffnen');
+  check((await state()).hints.kiste === 1, 'Hinweis Stufe 1 zur Kiste');
 
   await drag('zange', { spot: 'kiste', shot: 'ziehen' });
   check(await has('samen') && await has('topf'), 'Kiste offen: Samen und Topf');

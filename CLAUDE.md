@@ -6,6 +6,6 @@
 - Eigenes Spiel: Genre und Mechaniken dürfen bekannt sein. Figuren, Orte, Namen, Witze und Aussehen müssen eigen sein. Kein Nachbau eines bestehenden Adventures.
 - Kein Server, kein Konto, kein TrueGames CoreService. Keine Fremd-Hosts, Schriften lokal. Musik und Klänge nur CC0, jede Datei in `docs/lizenzen.md`.
 - Committen, pushen und Cloudflare ändern nur auf ausdrückliche Anweisung des Inhabers. Geheimnisse nie ins Repo.
-- Status: Design abgenommen (M0), M1 Prototyp abgenommen, M2 Werkzeuge als Nächstes.
-- Nach jeder Änderung an `script/` oder `tools/art/`: `npm run build`, dann `npm test`. Erzeugte Dateien (`src/gen/`, `public/art/`) gehören ins Repo.
+- Status: Design abgenommen (M0), M1 Prototyp abgenommen, M2 Werkzeuge abgenommen, M3 (Prolog und Kapitel 1) in Arbeit.
+- Nach jeder Änderung an `script/` oder `tools/art/`: `npm run build` (prüft auch den Löser), dann `npm test`. Erzeugte Dateien (`src/gen/`, `public/art/`) gehören ins Repo.
 - Syntax des Rankenskripts: `docs/rankenskript.md`.

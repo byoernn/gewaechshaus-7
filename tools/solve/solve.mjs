@@ -1,7 +1,7 @@
 // Löser: durchsucht alle erreichbaren Spielzustände (Breitensuche über sinnvolle Aktionen).
 // Prüft: Ende erreichbar, keine Sackgassen, kürzester Lösungsweg.
 // Aufruf: node tools/solve/solve.mjs
-import { newState, begin, step, visibleOptions } from '../../src/engine/engine.mjs';
+import { newState, begin, step, visibleOptions, openGoals, doneGoals } from '../../src/engine/engine.mjs';
 
 // Schalter, die nur den Text ändern (z. B. „Hausordnung gelesen“), gehören nicht zum
 // Spielfortschritt. Größter Fixpunkt: erst alle Schalter annehmen, dann streichen.
@@ -18,6 +18,7 @@ export function cosmetic(game) {
       if (onlyCosmetic(st.cond) && JSON.stringify(t) === JSON.stringify(e)) return t;
       return [{ ...st, then: t, else: e }];
     }
+    if (st.op === 'choose') return [{ ...st, opts: st.opts.map(o => ({ ...o, body: strip(o.body) })) }];
     return [st];
   });
   const onlyCosmetic = c => c.t === 'flag' ? flags.has(c.f) : c.t === 'not' ? onlyCosmetic(c.c) : c.t === 'and' ? c.a.every(onlyCosmetic) : false;
@@ -64,7 +65,10 @@ export function actions(game, s) {
 
 export function solve(game, { limit = 200000 } = {}) {
   cos = cosmetic(game);
-  const start = begin(game, newState(game)).state;
+  const b0 = begin(game, newState(game));
+  const start = b0.state;
+  const shown = new Set(b0.events.filter(e => e.t === 'say').map(e => e.id));
+  const undone = new Set();
   const nodes = new Map([[key(start), { s: start, prev: null, act: null, next: new Set() }]]);
   const queue = [key(start)];
   let finishKey = null;
@@ -74,6 +78,9 @@ export function solve(game, { limit = 200000 } = {}) {
     for (const a of actions(game, node.s)) {
       const { state, events } = step(game, node.s, a);
       if (events.some(e => e.t === 'error')) continue;
+      for (const e of events) if (e.t === 'say') shown.add(e.id);
+      // Erledigte Ziele müssen erledigt bleiben
+      for (const g of doneGoals(game, node.s)) if (!doneGoals(game, state).includes(g)) undone.add(g);
       const k2 = key(state);
       node.next.add(k2);
       if (!nodes.has(k2)) {
@@ -92,8 +99,53 @@ export function solve(game, { limit = 200000 } = {}) {
   const deadEnds = [...nodes.keys()].filter(k => !good.has(k)).map(k => nodes.get(k).s);
   const path = [];
   for (let k = finishKey; k && nodes.get(k).act; k = nodes.get(k).prev) path.unshift(nodes.get(k).act);
-  // Was wurde nie benutzt? (Hinweis auf toten Inhalt)
-  return { states: nodes.size, solvable: !!finishKey, path, deadEnds, finals: [...nodes.values()].filter(n => n.s.finished).map(n => n.s) };
+  const all = [...nodes.values()].map(n => n.s);
+  // Ziele: welche sind erreichbar? Wo gibt es keinen Hinweis, obwohl Kalle erreichbar ist?
+  const goalIds = Object.keys(game.goals ?? {});
+  const reached = new Set(all.flatMap(s => doneGoals(game, s)));
+  const neverOpen = goalIds.filter(g => !all.some(s => openGoals(game, s).includes(g)));
+  const noHint = all.filter(s => !s.finished && !s.dialog && s.flags.knows_kalle && openGoals(game, s).length === 0);
+  // Voraussetzungen: A vor B, wenn in jedem Zustand mit B auch A erledigt ist
+  const doneSets = all.map(s => new Set(doneGoals(game, s)));
+  const before = {};
+  for (const b of goalIds) before[b] = goalIds.filter(a => a !== b && doneSets.every(d => !d.has(b) || d.has(a)) && doneSets.some(d => d.has(a) && !d.has(b)));
+  return {
+    states: nodes.size, solvable: !!finishKey, path, deadEnds, finals: all.filter(s => s.finished),
+    unreachedGoals: goalIds.filter(g => !reached.has(g)), neverOpen, noHint, undone: [...undone], before, shown,
+  };
+}
+
+// Ausweichweg: Dieselbe Suche, aber keine Pflanze kann wachsen. Das Spiel muss trotzdem lösbar sein.
+export function solveWithoutGrowth(game) {
+  const g = structuredClone(game);
+  for (const p of Object.values(g.plants)) p.stages = 0;
+  return solve(g);
+}
+
+// Abdeckung: feste Zufallsläufe sammeln alle gezeigten Texte, auch bei zweiten Besuchen
+export function coverage(game, { walks = 400, len = 120, seed = 7 } = {}) {
+  let x = seed;
+  const rnd = () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; };
+  const shown = new Set();
+  for (let w = 0; w < walks; w++) {
+    let { state: s, events } = begin(game, newState(game));
+    events.forEach(e => e.t === 'say' && shown.add(e.id));
+    for (let i = 0; i < len && !s.finished; i++) {
+      const acts = actions(game, s);
+      const r = step(game, s, acts[Math.floor(rnd() * acts.length)]);
+      r.events.forEach(e => e.t === 'say' && shown.add(e.id));
+      s = r.state;
+    }
+  }
+  return shown;
+}
+
+// Texte, die nie erscheinen (toter Inhalt). Ersatzzeilen und Namen zählen nicht.
+export function unusedTexts(game, texts, shown) {
+  const exempt = new Set(Object.values(game.lines).flat().map(l => l.id));
+  // Hinweistexte prüft der Löser über „Ziel ist irgendwo offen“
+  for (const g of Object.values(game.goals ?? {})) g.hints.forEach(h => exempt.add(h));
+  return Object.keys(texts).filter(id => /^[a-z]/.test(id) && !/^(item|plant|scene|spot|goal)\./.test(id) && !exempt.has(id) && !shown.has(id));
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -103,7 +155,18 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const r = solve(game);
   console.log(`Textschalter (ohne Einfluss): ${[...cosmetic(game).flags].join(', ')}`);
   console.log(`Zustände: ${r.states}, lösbar: ${r.solvable}, Sackgassen: ${r.deadEnds.length}, Zeit: ${Date.now() - t0} ms`);
+  const alt = solveWithoutGrowth(game);
+  const texts = JSON.parse(fs.readFileSync(new URL('../../src/gen/de.json', import.meta.url)));
+  const cov = coverage(game);
+  r.shown.forEach(id => cov.add(id));
+  const unused = unusedTexts(game, texts, cov);
+  console.log(`Ausweichweg ohne Wachstum: ${alt.solvable ? 'lösbar' : 'NICHT lösbar'}`);
+  console.log(`Ziele nicht erreichbar: ${r.unreachedGoals.join(', ') || 'keine'}`);
+  console.log(`Ziele nie offen (Hinweise unerreichbar): ${r.neverOpen.join(', ') || 'keine'}`);
+  console.log(`Zustände ohne Hinweis: ${r.noHint.length}`);
+  console.log(`Ziele, die wieder offen werden: ${r.undone.join(', ') || 'keine'}`);
+  console.log(`Texte, die nie erscheinen: ${unused.join(', ') || 'keine'}`);
   console.log(`Kürzester Weg (${r.path.length} Aktionen):`);
   for (const a of r.path) console.log('  ' + JSON.stringify(a));
-  if (!r.solvable || r.deadEnds.length) process.exit(1);
+  if (!r.solvable || r.deadEnds.length || !alt.solvable || r.unreachedGoals.length || r.neverOpen.length || r.noHint.length || r.undone.length || unused.length) process.exit(1);
 }

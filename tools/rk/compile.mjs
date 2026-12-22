@@ -30,7 +30,7 @@ const STR = /"((?:[^"\\]|\\.)*)"/;
 const ID = '[a-z0-9_]+';
 
 export function compile(files) {
-  const game = { start: null, items: {}, plants: {}, combines: [], scenes: {}, dialogs: {}, lines: {} };
+  const game = { start: null, items: {}, plants: {}, combines: [], scenes: {}, dialogs: {}, lines: {}, goals: {} };
   const texts = {};
   const errors = [];
   const refs = []; // spätere Prüfung von Verweisen
@@ -65,7 +65,7 @@ export function compile(files) {
       if ((m = t.match(new RegExp(`^(${SPEAKERS.join('|')}) ${STR.source} #([a-z0-9_.]+)$`)))) {
         text(n, m[3], m[2]); out.push({ op: 'say', who: m[1], id: m[3] }); continue;
       }
-      if (new RegExp(`^(${SPEAKERS.join('|')}) "`).test(t)) { err(n, 'Textzeile braucht eine Text-ID am Ende, z. B. #hang.1'); continue; }
+      if (new RegExp(`^(${SPEAKERS.join('|')}) "`).test(t)) { err(n, 'Textzeile braucht eine Text-ID am Ende, z. B. #hang.1 (oder: node tools/rk/ids.mjs)'); continue; }
       if ((m = t.match(/^if (.+):$/))) {
         const node = { op: 'if', cond: cond(n, m[1]), then: stmts(n.children, nested(ctx)), else: [] };
         if (nodes[i + 1]?.text === 'else:') { node.else = stmts(nodes[i + 1].children, nested(ctx)); i++; }
@@ -81,7 +81,7 @@ export function compile(files) {
       if ((m = t.match(new RegExp(`^go (${ID})\\.(${ID})$`)))) { ref(n, 'entry', `${m[1]}.${m[2]}`); out.push({ op: 'go', scene: m[1], entry: m[2] }); continue; }
       if ((m = t.match(new RegExp(`^plant (${ID}) in ([a-z0-9_.]+)$`)))) { ref(n, 'item', m[1]); ref(n, 'planter', m[2]); out.push({ op: 'plant', seed: m[1], p: m[2] }); continue; }
       if ((m = t.match(/^water ([a-z0-9_.]+)$/))) { ref(n, 'planter', m[1]); out.push({ op: 'water', p: m[1] }); continue; }
-      if (['night', 'finish', 'end'].includes(t)) { out.push({ op: t }); continue; }
+      if (['night', 'finish', 'end', 'hint'].includes(t)) { out.push({ op: t }); continue; }
       if (t === 'again') { if (!ctx.option) err(n, '„again“ geht nur in einer Auswahl'); out.push({ op: 'again' }); continue; }
       if (t === 'choose:') {
         if (!ctx.dialog || ctx.depth) err(n, '„choose:“ muss direkt im Dialog stehen, nicht in „if“ oder einer Auswahl');
@@ -159,8 +159,33 @@ export function compile(files) {
         game.dialogs[m[1]] = stmts(n.children, { dialog: m[1], depth: 0 }); continue;
       }
       if ((m = t.match(new RegExp(`^scene (${ID}) ${STR.source}$`)))) { scene(n, m[1], m[2]); continue; }
+      if ((m = t.match(new RegExp(`^goal (${ID}) ${STR.source}$`)))) { goal(n, m[1], m[2]); continue; }
       err(n, `Unbekannter Block: ${t}`);
     }
+  }
+
+  // Ziel: Grundlage für Hinweise und Graph. Reihenfolge der Ziele = Reihenfolge im Skript.
+  function goal(n, id, name) {
+    if (game.goals[id]) err(n, `Ziel doppelt: ${id}`);
+    const g = { open: null, done: null, hints: [] };
+    text(n, `goal.${id}`, name);
+    for (const c of n.children) {
+      let k;
+      if ((k = c.text.match(/^open when (.+)$/))) g.open = cond(c, k[1]);
+      else if ((k = c.text.match(/^done when (.+)$/))) g.done = cond(c, k[1]);
+      else if (c.text === 'hints:') {
+        for (const h of c.children) {
+          const hm = h.text.match(new RegExp(`^([1-4]) ${STR.source} #([a-z0-9_.]+)$`));
+          if (!hm) { err(h, 'Hinweis erwartet: STUFE "Text" #id'); continue; }
+          if (+hm[1] !== g.hints.length + 1) err(h, `Hinweisstufe ${g.hints.length + 1} erwartet`);
+          text(h, hm[3], hm[2]);
+          g.hints.push(hm[3]);
+        }
+      } else err(c, `Unbekannt in goal: ${c.text}`);
+    }
+    if (!g.done) err(n, `Ziel ${id} braucht „done when“`);
+    if (g.hints.length !== 4) err(n, `Ziel ${id} braucht genau 4 Hinweise`);
+    game.goals[id] = g;
   }
 
   function planterOpts(n, rest) {
@@ -185,7 +210,7 @@ export function compile(files) {
       else if ((m = t.match(/^walk ((?:\d+,\d+ ?)+)$/))) sc.walk = m[1].trim().split(' ').map(pt);
       else if ((m = t.match(/^depth (\d+) ([\d.]+) (\d+) ([\d.]+)$/))) sc.depth = m.slice(1).map(Number);
       else if ((m = t.match(new RegExp(`^entry (${ID}) (\\d+,\\d+)$`)))) sc.entries[m[1]] = pt(m[2]);
-      else if ((m = t.match(/^layer ([a-z0-9_-]+) when (.+)$/))) sc.layers.push({ art: m[1], when: cond(c, m[2]) });
+      else if ((m = t.match(/^layer ([a-z0-9_-]+) when (.+?)(?: front (\d+))?$/))) sc.layers.push({ art: m[1], when: cond(c, m[2]), front: m[3] ? +m[3] : null });
       else if (t === 'on enter:') sc.onEnter = handler(c);
       else if ((m = t.match(new RegExp(`^(spot|exit) (${ID}) ${STR.source} at (\\d+,\\d+) size (\\d+,\\d+) stand (\\d+,\\d+)(?: to (${ID})\\.(${ID}))?$`)))) {
         const [, kind, sid, sname, at, size, stand, toS, toE] = m;
@@ -231,6 +256,8 @@ export function compile(files) {
     }
   }
   if (!game.start) errors.push('Kein Startpunkt: „start SZENE.EINGANG“ fehlt');
-  for (const need of ['nope', 'nolook', 'occupied', 'wet']) if (!game.lines[need]) errors.push(`lines ${need} fehlt`);
+  const needLines = ['nope', 'nolook', 'occupied', 'wet'];
+  if (Object.keys(game.goals).length) needLines.push('nohint');
+  for (const need of needLines) if (!game.lines[need]) errors.push(`lines ${need} fehlt`);
   return { game, texts, errors };
 }

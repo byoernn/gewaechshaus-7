@@ -47,3 +47,32 @@ test('Speicherplätze und „Daten löschen“ betreffen nur das Präfix gw7.v1.
   assert.equal(store.list().filter(x => x.save).length, 0);
   assert.equal(st.getItem('truegames.progress'), '{}');
 });
+
+test('Migration benennt Merker, Gegenstände und Szenen um', async () => {
+  const { migrate } = await import('../src/save/migrate.mjs');
+  const old = { v: 1, script: 'alt', scene: 'wrack', flags: ['kiste_auf'], inventory: ['kneifzange'] };
+  const m = migrate(old, { flags: { kiste_auf: 'crate_open' }, items: { kneifzange: 'zange' }, scenes: { wrack: 'hang' } });
+  assert.deepEqual([m.scene, m.flags, m.inventory], ['hang', ['crate_open'], ['zange']]);
+  assert.equal(old.scene, 'wrack', 'Original bleibt unverändert');
+});
+
+test('Hinweise und Hinweiszähler überstehen Speichern und Laden', () => {
+  const s = begin(game, newState(game)).state;
+  s.hints = { kiste: 2 }; s.hintCount = 2;
+  const back = fromSave(JSON.parse(JSON.stringify(toSave(s, { script: 'x' }))), game).state;
+  assert.deepEqual(back.hints, { kiste: 2 });
+  assert.equal(back.hintCount, 2);
+});
+
+test('Meta: Kapitel, Hinweise und Spielzeit, ohne_kalle erst ab Kapitel 1', async () => {
+  const { emptyMeta, updateMeta, readMeta, writeMeta } = await import('../src/save/meta.mjs');
+  const st = new MemoryStorage();
+  let m = updateMeta(emptyMeta(), { finished: true, hintCount: 0 }, { chapter: 0, now: 'T', playtime: 90 });
+  assert.deepEqual(m.chapters, [0]);
+  assert.equal(m.achievements.ohne_kalle, undefined);
+  m = updateMeta(m, { finished: true, hintCount: 0 }, { chapter: 1, now: 'T2' });
+  assert.equal(m.achievements.ohne_kalle, 'T2');
+  writeMeta(st, m);
+  assert.equal(readMeta(st).playtime, 90);
+  assert.equal(st.getItem('truegames.progress'), null, 'truegames.progress wird noch nicht geschrieben');
+});

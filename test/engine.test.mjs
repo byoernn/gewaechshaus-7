@@ -112,3 +112,52 @@ test('Lauffläche: Punkte außerhalb landen auf dem Rand', () => {
     for (const sp of sc.spots) assert.ok(insideWalk(sc.walk, ...sp.stand), `Standpunkt ${sp.id} liegt in der Lauffläche`);
   }
 });
+
+test('Hinweise: Stufen 1 bis 4, danach bleibt Stufe 4', () => {
+  let s = start();
+  Object.assign(s.flags, { sporn_called: true, knows_kalle: true, tor_seen: true, gate_open: true, entered_station: true });
+  s.inv.push('funkgeraet');
+  // Nur das Ziel „kiste“ ist offen: weg, pfoertner und station sind erledigt
+  const call = st => {
+    let r = step(game, st, { t: 'useInv', item: 'funkgeraet' });
+    r = step(game, r.state, { t: 'choose', id: 'fm.c2' });
+    return r;
+  };
+  const levels = [];
+  for (let i = 0; i < 5; i++) { const r = call(s); s = r.state; levels.push(r.events.find(e => e.t === 'hint').level); }
+  assert.deepEqual(levels, [1, 2, 3, 4, 4]);
+  assert.equal(s.hintCount, 5);
+});
+
+test('Hinweise: bei mehreren offenen Zielen fragt Kalle', () => {
+  let s = start();
+  Object.assign(s.flags, { sporn_called: true, knows_kalle: true });
+  s.inv.push('funkgeraet');
+  let r = step(game, s, { t: 'useInv', item: 'funkgeraet' });
+  r = step(game, r.state, { t: 'choose', id: 'fm.c2' });
+  const ch = r.events.find(e => e.t === 'choices');
+  assert.deepEqual(ch.opts.map(o => o.id), ['goal.kiste', 'goal.weg']);
+  r = step(game, r.state, { t: 'choose', id: 'goal.weg' });
+  assert.equal(r.events.at(-1).id, 'h.weg.1');
+  assert.equal(r.state.dialog, null);
+});
+
+test('Ereignis goal meldet neu erledigte Ziele', () => {
+  let s = start();
+  s.flags.sporn_called = true; s.inv.push('zange');
+  const r = step(game, s, { t: 'useItem', item: 'zange', spot: 'kiste' });
+  assert.ok(r.events.some(e => e.t === 'goal' && e.id === 'kiste'));
+});
+
+test('Löser: Ausweichweg, Ziele, Hinweise, Abdeckung der Texte', async () => {
+  const { solveWithoutGrowth, coverage, unusedTexts } = await import('../tools/solve/solve.mjs');
+  const { texts } = compile(readScripts());
+  const r = solve(game);
+  assert.ok(solveWithoutGrowth(game).solvable);
+  assert.deepEqual(r.unreachedGoals, []);
+  assert.deepEqual(r.neverOpen, []);
+  assert.equal(r.noHint.length, 0);
+  assert.deepEqual(r.undone, []);
+  const cov = coverage(game); r.shown.forEach(id => cov.add(id));
+  assert.deepEqual(unusedTexts(game, texts, cov), []);
+});

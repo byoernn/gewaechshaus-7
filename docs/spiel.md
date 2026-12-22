@@ -245,6 +245,8 @@ Kalle im Tal betreibt ein „Rätseltelefon“ (entschieden am 22.12.2026: Hinwe
 
 Wenn der Pflanzenweg offen ist, führt der Hinweis zuerst zum Pflanzenweg. Sonst führt er zum Ausweichweg.
 
+**Stand M2:** Ablauf, Stufen und Auswahl sind gebaut. Im Prolog nennt Sporn am Ende des ersten Funkgesprächs Kalles Kanal. Danach fragt das Funkgerät, wen Mika anruft. Getrennte Hinweise für Pflanzenweg und Ausweichweg kommen mit dem ersten Pflanzenrätsel in M3.
+
 **Zählung:** Das Spiel zählt Hinweise pro Kapitel. Es gibt keine Strafe. Nur der Erfolg „Ohne Kalle“ verlangt ein Kapitel ohne Hinweis.
 
 **Hotspot-Anzeige:** Langes Drücken zeigt immer alle Stellen, mit denen man etwas machen kann (Kapitel 8). Das zählt nicht als Hinweis.
@@ -571,7 +573,7 @@ Das Spiel schreibt die Datei bei jedem Speichern neu. Den Zeitpunkt des ersten E
 
 1. **M0** Design abgenommen. Erledigt am 22.12.2026. Die Prüfung des Namens in den Markenregistern läuft parallel.
 2. **M1** Prototyp im Stil Herbarium (Probebilder erledigt am 22.12.2026): Prolog mit 2 Szenen als Prototyp: Laufen, Hotspots, Inventar, ein Dialog, eine Pflanze über eine Nacht. Misst den echten Aufwand pro Szene. **Gebaut und abgenommen am 22.12.2026.** Ergebnis: Kapitel 9 (Messung), Syntax: [rankenskript.md](rankenskript.md).
-3. **M2** Werkzeuge: Rankenskript-Übersetzer, Löser, Graph-Zeichner, Hinweissystem, Spielstand, Entwickleransicht (Merker setzen, Szene springen).
+3. **M2** Werkzeuge: Rankenskript-Übersetzer, Löser, Graph-Zeichner, Hinweissystem, Spielstand, Entwickleransicht (Merker setzen, Szene springen). **Gebaut und abgenommen am 22.12.2026.** Dazu Wegfindung, Ebenen vor Mika und einklappbare Inventarleiste. Offen: Schreiber für `truegames.progress`, weil das Format v1 im Katalog noch fehlt.
 4. **M3** Prolog und Kapitel 1 vollständig, mit Grafik, Musik und Tests. Erster Spieltest.
 5. **M4** Kapitel 2.
 6. **M5** Kapitel 3.
