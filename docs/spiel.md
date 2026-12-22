@@ -276,7 +276,8 @@ Das Spiel läuft im Querformat. Im Hochformat zeigt es die Bitte, das Gerät zu 
 | Langes Drücken (0,4 s) irgendwo | Alle Hotspots der Szene leuchten mit Namen auf, solange der Finger liegt |
 | Langes Drücken, dann Loslassen auf einem Hotspot | Mika sieht den Hotspot an, ohne hinzugehen. Loslassen neben einem Hotspot tut nichts. |
 | Gegenstand aus der Inventarleiste ziehen | Auf Hotspot: benutzen. Auf Pflanzstelle: pflanzen. Auf anderen Gegenstand: kombinieren. Loslassen außerhalb: zurück in die Leiste |
-| Tippen auf Gegenstand in der Leiste | Ansehen mit großem Bild und Beschreibung |
+| Tippen auf Gegenstand in der Leiste | Ansehen mit großem Bild und Beschreibung. Hat der Gegenstand eine eigene Aktion (zum Beispiel das Funkgerät), zeigt die Ansicht den Knopf „Benutzen“. |
+| Gegenstand auf Mika ziehen | Gegenstand benutzen, wie der Knopf „Benutzen“ |
 | Tippen während Mika spricht | Ganze Zeile zeigen, dann nächste Zeile |
 
 **Standardaktion (entschieden am 22.12.2026):** Ein Tippen genügt für fast alles. Es gibt kein Verbmenü. Alle Aktionen sind mit einem Finger möglich, ohne Maus und ohne Tastatur:
@@ -359,6 +360,26 @@ Das Aussehen darf sich nicht an ein bestehendes Adventure anlehnen. Die 3 Probeb
 | **Summe** | | | **rund 610–1.080 h** |
 
 Die Grafik ist der größte Posten. Weil Claude die SVG-Grafik schreibt, sinkt der Aufwand des Inhabers für Grafik auf Auswahl und Abnahme. Meilenstein M1 misst den echten Aufwand an 2 Szenen. Danach wird die Schätzung neu gerechnet.
+
+### Messung in M1 (22.12.2026)
+
+Gemessen an den Zeitstempeln der Dateien, in einer Claude-Sitzung:
+
+| Teil | Ergebnis | Zeit (Claude) |
+| --- | --- | --- |
+| Bibliothek Herbarium (`tools/art/herbarium.mjs`) | 119 Zeilen, aus der Stilprobe abgeleitet | rund 5 min |
+| 2 Szenen mit 4 Ebenen, Gliederpuppe Mika (5 Teile), 11 Symbole (`tools/art/scenes.mjs`) | 344 Zeilen; Szene „hang“ 66 Zeilen, Szene „tor“ 77 Zeilen | rund 5 min |
+| Korrekturen nach Bildschirmfotos | 3 Runden: Maßstab der Figur, Standpunkte, Verdecken von Gernot und Kiste | rund 5 min |
+| Skript des Prologs (4 Dateien `.rk`) | 299 Zeilen, 131 Texte | rund 5 min |
+| Engine, Übersetzer, Löser, Oberfläche, Tests | rund 1.900 Zeilen | rund 10 min |
+| **Ganzer Prototyp** | rund 2.800 Zeilen, 26 Tests, Durchlauf im Browser auf Desktop und Handy | **rund 30 min** |
+
+Folgerungen:
+
+- Für Claude ist eine Szene in Minuten gezeichnet. Der Engpass ist die Abnahme durch den Inhaber, nicht das Zeichnen.
+- Die beiden Szenen sind Außenszenen mit wenig Kleinteilen. Innenräume der Gewächshäuser haben mehr Pflanzen und Geräte. Deshalb rechnet die neue Schätzung mit dem Dreifachen.
+- Neue Schätzung für den Inhaber: Abnahme je Szene 0,5 bis 1 h, also 12 bis 24 h für 24 Szenen, dazu Figuren und Pflanzen rund 10 h. Die alte Schätzung von 250 bis 415 h für Grafik gilt nur, wenn Menschen zeichnen.
+- Der Inhaber hat die beiden Szenen am 22.12.2026 abgenommen. Die Schätzung gilt damit als Planungsgrundlage.
 
 ## 10. Skript und Spielstand
 
@@ -549,7 +570,7 @@ Das Spiel schreibt die Datei bei jedem Speichern neu. Den Zeitpunkt des ersten E
 ## 13. Meilensteine
 
 1. **M0** Design abgenommen. Erledigt am 22.12.2026. Die Prüfung des Namens in den Markenregistern läuft parallel.
-2. **M1** Prototyp im Stil Herbarium (Probebilder erledigt am 22.12.2026): Prolog mit 2 Szenen als Prototyp: Laufen, Hotspots, Inventar, ein Dialog, eine Pflanze über eine Nacht. Misst den echten Aufwand pro Szene.
+2. **M1** Prototyp im Stil Herbarium (Probebilder erledigt am 22.12.2026): Prolog mit 2 Szenen als Prototyp: Laufen, Hotspots, Inventar, ein Dialog, eine Pflanze über eine Nacht. Misst den echten Aufwand pro Szene. **Gebaut und abgenommen am 22.12.2026.** Ergebnis: Kapitel 9 (Messung), Syntax: [rankenskript.md](rankenskript.md).
 3. **M2** Werkzeuge: Rankenskript-Übersetzer, Löser, Graph-Zeichner, Hinweissystem, Spielstand, Entwickleransicht (Merker setzen, Szene springen).
 4. **M3** Prolog und Kapitel 1 vollständig, mit Grafik, Musik und Tests. Erster Spieltest.
 5. **M4** Kapitel 2.

@@ -1,0 +1,99 @@
+# Szene: Gletscherhang mit dem Wrack des Lastenseglers
+
+scene hang "Gletscherhang"
+  art hang
+  walk 30,600 260,614 380,604 590,632 730,632 760,562 1000,552 1270,552 1270,712 20,712
+  depth 560 0.56 712 0.74
+  entry start 470,660
+  entry from_tor 1200,640
+  layer hang-kiste-zu when not crate_open
+  layer hang-kiste-offen when crate_open
+
+  on enter:
+    if not intro_done:
+      set intro_done
+      mika "Gelandet. Mehr oder weniger. Eher weniger." #hang.intro1
+      mika "Der Segler ist hin. Bis ins Tal sind es drei Tage zu Fuß." #hang.intro2
+      mika "Erst mal schauen, was noch heil ist." #hang.intro3
+
+  spot cockpit "Cockpit" at 175,440 size 165,55 stand 300,614
+    look:
+      mika "Das Cockpit. Die Haube hat einen Sprung, ich zum Glück nicht." #hang.cp.look
+    use:
+      if not got_radio:
+        set got_radio
+        take funkgeraet
+        mika "Das Funkgerät. Es rauscht. Rauschen heißt Strom. Vielleicht hört mich jemand." #hang.cp.radio
+      else:
+        if not got_brief:
+          set got_brief
+          take frachtbrief
+          mika "Und der Frachtbrief. Ohne Papiere glaubt einem niemand, dass man liefert." #hang.cp.brief
+        else:
+          mika "Sonst nur Kaugummipapier und eine Karte vom falschen Gebirge." #hang.cp.leer
+
+  spot tasche "Seitentasche" at 346,462 size 72,58 stand 390,616
+    look:
+      mika "Meine Seitentasche. Da ist immer Tee drin. Immer." #hang.ta.look
+    use:
+      if not got_thermos:
+        set got_thermos
+        take thermoskanne
+        mika "Die Thermoskanne hat den Absturz überlebt. Typisch." #hang.ta.take
+      else:
+        mika "Leer. Bis auf Krümel." #hang.ta.leer
+
+  spot luke "Frachtluke" at 498,464 size 92,66 stand 540,640
+    look:
+      mika "Die Frachtluke ist beim Aufprall aufgesprungen. Die Kiste liegt daneben im Schnee." #hang.lu.look
+
+  spot erstehilfe "Erste-Hilfe-Kasten" at 664,452 size 54,40 stand 770,596
+    look:
+      mika "Der Erste-Hilfe-Kasten. Pflaster brauche ich keine, aber vielleicht was anderes." #hang.eh.look
+    use:
+      if not got_decke:
+        set got_decke
+        take rettungsdecke
+        mika "Eine Rettungsdecke. Pflaster, Schere und ein Zettel „Ruhe bewahren“ bleiben hier." #hang.eh.take
+      else:
+        mika "Ich bewahre Ruhe. Mehr brauche ich daraus nicht." #hang.eh.leer
+
+  spot werkzeug "Werkzeugkiste" at 274,548 size 92,62 stand 330,642
+    look:
+      mika "Meine Werkzeugkiste. Ordentlich sortiert. Von mir nicht." #hang.wk.look
+    use:
+      if not got_zange:
+        set got_zange
+        take zange
+        mika "Eine Zange. Der Rest ist für einen Segler, der nicht in drei Teilen liegt." #hang.wk.take
+      else:
+        mika "Schraubenschlüssel in sieben Größen. Keiner passt zu dieser Lage." #hang.wk.leer
+
+  spot fluegel "Flügel" at 40,560 size 200,45 stand 150,650
+    look:
+      mika "Der linke Flügel. Er liegt jetzt etwas weiter links als vorgesehen." #hang.fl.look
+
+  spot kiste "Frachtkiste" at 598,528 size 122,90 stand 790,640
+    look:
+      if crate_open:
+        mika "Leer bis auf Holzwolle. Und einen Zettel: „Danke! A. S.“" #hang.ki.look2
+      else:
+        mika "Die Kiste ist heil. Mit Draht verplombt. „Lebende Fracht“. Ups." #hang.ki.look
+    use:
+      if crate_open:
+        mika "Da ist nichts mehr drin." #hang.ki.leer
+      else:
+        mika "Der Draht ist zu fest. Mit bloßen Händen geht das nicht." #hang.ki.zu
+    use zange:
+      if crate_open:
+        mika "Die Kiste ist schon offen." #hang.ki.schon
+      else:
+        if not sporn_called:
+          mika "Lieber erst nachfragen. Wer weiß, was „lebende Fracht“ heißt." #hang.ki.frag
+        else:
+          set crate_open
+          take samen
+          take topf
+          mika "Knips. Holzwolle, ein Topf mit Erde und ... ein Samen. Ein einziger." #hang.ki.auf
+
+  exit weg "Weg zur Station" at 1180,500 size 100,220 stand 1236,632 to tor.from_hang

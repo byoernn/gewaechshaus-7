@@ -1,0 +1,65 @@
+{
+ "height": 390,
+ "parts": [
+  {
+   "name": "legL",
+   "file": "art/mika-legL.svg",
+   "x": -50,
+   "y": -172,
+   "w": 56,
+   "h": 178,
+   "pivot": [
+    -16,
+    -164
+   ]
+  },
+  {
+   "name": "legR",
+   "file": "art/mika-legR.svg",
+   "x": -4,
+   "y": -172,
+   "w": 56,
+   "h": 178,
+   "pivot": [
+    16,
+    -164
+   ]
+  },
+  {
+   "name": "armR",
+   "file": "art/mika-armR.svg",
+   "x": 28,
+   "y": -282,
+   "w": 40,
+   "h": 115,
+   "pivot": [
+    43,
+    -272
+   ]
+  },
+  {
+   "name": "body",
+   "file": "art/mika-body.svg",
+   "x": -60,
+   "y": -384,
+   "w": 120,
+   "h": 238,
+   "pivot": [
+    0,
+    -160
+   ]
+  },
+  {
+   "name": "armL",
+   "file": "art/mika-armL.svg",
+   "x": -66,
+   "y": -280,
+   "w": 38,
+   "h": 121,
+   "pivot": [
+    -44,
+    -270
+   ]
+  }
+ ]
+}

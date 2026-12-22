@@ -1,0 +1,71 @@
+// Spielstände im localStorage (Format: docs/spiel.md, Kapitel 10).
+// storage ist austauschbar, damit Tests ohne Browser laufen.
+import { SAVE_VERSION } from '../engine/engine.mjs';
+
+export const PREFIX = 'gw7.v1.';
+export const SLOTS = ['auto', '1', '2', '3'];
+const MAX_BYTES = 20 * 1024;
+
+// Kurze Prüfsumme (FNV-1a) über das übersetzte Skript
+export function checksum(text) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return (h >>> 0).toString(16).padStart(8, '0').slice(0, 6);
+}
+
+export function toSave(state, { script, playtime = 0, facing = 'right', now = new Date() }) {
+  if (state.dialog) throw new Error('Im Dialog kann man nicht speichern');
+  return {
+    v: SAVE_VERSION, script, savedAt: now.toISOString().replace(/\.\d+Z$/, 'Z'), chapter: 0,
+    scene: state.scene, pos: state.pos, facing,
+    inventory: state.inv, flags: Object.keys(state.flags), counters: { n: state.n, nights: state.nights },
+    plants: state.planters, seen: Object.keys(state.used), hints: {}, playtime: Math.round(playtime),
+    finished: state.finished,
+  };
+}
+
+// game dient der Prüfung: unbekannte Merker, Gegenstände und Szenen fallen weg
+export function fromSave(save, game) {
+  if (!save || save.v !== SAVE_VERSION) throw new Error('Unbekanntes Spielstand-Format');
+  if (!game.scenes[save.scene]) throw new Error(`Unbekannte Szene: ${save.scene}`);
+  const state = {
+    v: SAVE_VERSION, scene: save.scene, pos: save.pos,
+    flags: Object.fromEntries((save.flags ?? []).map(f => [f, true])),
+    inv: (save.inventory ?? []).filter(i => game.items[i]),
+    planters: Object.fromEntries(Object.entries(save.plants ?? {}).filter(([, p]) => game.plants[p.plant])),
+    used: Object.fromEntries((save.seen ?? []).map(id => [id, true])),
+    dialog: null, nights: save.counters?.nights ?? 0, finished: !!save.finished, n: save.counters?.n ?? 0, entered: true,
+  };
+  return { state, facing: save.facing ?? 'right', playtime: save.playtime ?? 0 };
+}
+
+export class SaveStore {
+  constructor(storage) { this.st = storage; }
+  write(slot, save) {
+    const text = JSON.stringify(save);
+    if (text.length > MAX_BYTES) throw new Error('Spielstand zu groß');
+    this.st.setItem(PREFIX + 'slot.' + slot, text);
+  }
+  read(slot) {
+    try { return JSON.parse(this.st.getItem(PREFIX + 'slot.' + slot) ?? 'null'); } catch { return null; }
+  }
+  list() { return SLOTS.map(slot => ({ slot, save: this.read(slot) })); }
+  remove(slot) { this.st.removeItem(PREFIX + 'slot.' + slot); }
+  settings() { try { return JSON.parse(this.st.getItem(PREFIX + 'settings') ?? '{}'); } catch { return {}; } }
+  saveSettings(s) { this.st.setItem(PREFIX + 'settings', JSON.stringify(s)); }
+  clearAll() {
+    const keys = [];
+    for (let i = 0; i < this.st.length; i++) { const k = this.st.key(i); if (k.startsWith(PREFIX)) keys.push(k); }
+    keys.forEach(k => this.st.removeItem(k));
+  }
+}
+
+// Fallback, wenn localStorage gesperrt ist (privates Fenster)
+export class MemoryStorage {
+  constructor() { this.m = new Map(); }
+  get length() { return this.m.size; }
+  key(i) { return [...this.m.keys()][i] ?? null; }
+  getItem(k) { return this.m.has(k) ? this.m.get(k) : null; }
+  setItem(k, v) { this.m.set(k, String(v)); }
+  removeItem(k) { this.m.delete(k); }
+}

@@ -50,23 +50,25 @@ Nicht Teil des Systems: Server-Logik, Anmeldung, `truegames-core`, `truegames-id
 
 ## 5. Bausteinsicht
 
-| Baustein | Ordner | Aufgabe |
-| --- | --- | --- |
-| Skript | `script/` | `.rk`-Dateien, eine pro Szene oder Dialog, nach Kapiteln geordnet |
-| Übersetzer | `tools/rk/` | Parser, Prüfungen, Ausgabe `game.json` und `de.json`, Vergabe fehlender Text-IDs |
-| Löser | `tools/solve/` | Breitensuche über Zustände, Berichte zu Sackgassen, Ausweichwegen, Enden |
-| Graph | `tools/graph/` | Zeichnet den Rätselgraphen als Mermaid aus `game.json` |
-| Interpreter | `src/engine/` | `step(state, action)`, Bedingungen, Wachstum, Ziele, Hinweise |
-| Darstellung | `src/render/` | Canvas 2D, Szenenebenen, Gliederpuppen, Wachstums-Morph, Partikel |
-| Eingabe | `src/input/` | Pointer Events, Tippen, langes Drücken, Ziehen, Tastatur |
-| Wegfindung | `src/walk/` | Laufflächen als Polygone, kürzester Weg (A* auf Sichtgraph) |
-| Oberfläche | `src/ui/` | Textfeld, Auswahlknöpfe, Inventarleiste, Menü, Pflanzenbuch, Protokoll |
-| Ton | `src/audio/` | Web Audio: Musikschleifen, Klänge, Silbenlaute |
-| Speicher | `src/save/` | Speicherplätze, Migration, Export und Import, `truegames.progress` |
-| Texte | `src/i18n/` | `de.json` (erzeugt), `en.json` (übersetzt) |
-| Stilproben | `tools/stilproben/` | Erzeugt die Probebilder in `docs/stil/` |
-| Assets | `public/` | SVG-Szenen, Figurenteile, Musik (Opus), Schriften (WOFF2), Icons, Service Worker |
-| Worker | `src/worker.js` | Liefert Assets aus, setzt Sicherheits-Header |
+| Baustein | Ordner | Aufgabe | Stand M1 |
+| --- | --- | --- | --- |
+| Skript | `script/` | `.rk`-Dateien, eine pro Szene oder Dialog, nach Kapiteln geordnet | Prolog: `script/prolog/` |
+| Übersetzer | `tools/rk/` | Parser, Prüfungen, Ausgabe `game.json` und `de.json`, Vergabe fehlender Text-IDs | Teilmenge, Syntax in [rankenskript.md](rankenskript.md); erzeugt `src/gen/` |
+| Löser | `tools/solve/` | Breitensuche über Zustände, Berichte zu Sackgassen, Ausweichwegen, Enden | Lösbarkeit, Sackgassen, kürzester Weg; erkennt Textschalter |
+| Graph | `tools/graph/` | Zeichnet den Rätselgraphen als Mermaid aus `game.json` | fehlt (M2) |
+| Interpreter | `src/engine/` | `step(state, action)`, Bedingungen, Wachstum, Ziele, Hinweise | ohne Ziele und Hinweise |
+| Darstellung | `src/render/` | Canvas 2D, Szenenebenen, Gliederpuppen, Wachstums-Morph, Partikel | Szenen, Ebenen, Gliederpuppe, Hotspot-Anzeige; ohne Morph und Partikel |
+| Eingabe | `src/input/` | Pointer Events, Tippen, langes Drücken, Ziehen, Tastatur | Tippen, Doppeltippen, langes Drücken, Rechtsklick, Leertaste; Ziehen in `src/main.mjs` |
+| Wegfindung | `src/walk/` | Laufflächen als Polygone, kürzester Weg (A* auf Sichtgraph) | fehlt: gerade Linie, Ziel wird auf die Lauffläche geklemmt (`src/engine/`) |
+| Oberfläche | `src/ui/`, `src/main.mjs` | Textfeld, Auswahlknöpfe, Inventarleiste, Menü, Pflanzenbuch, Protokoll | ohne Pflanzenbuch, Protokoll, Einstellungen |
+| Ton | `src/audio/` | Web Audio: Musikschleifen, Klänge, Silbenlaute | fehlt |
+| Speicher | `src/save/` | Speicherplätze, Migration, Export und Import, `truegames.progress` | ohne Migration und `truegames.progress` |
+| Texte | `src/i18n/` | `de.json` (erzeugt), `en.json` (übersetzt), `ui.de.json` (Oberfläche) | nur Deutsch |
+| Grafik | `tools/art/` | Bibliothek Herbarium und alle Zeichnungen als Code; erzeugt `public/art/` | vorhanden |
+| Stilproben | `tools/stilproben/` | Erzeugt die Probebilder in `docs/stil/` | vorhanden |
+| Assets | `public/` | SVG-Szenen, Figurenteile, Musik (Opus), Schriften (WOFF2), Icons, Service Worker | ohne Musik und Service Worker |
+| Entwicklungsserver | `tools/serve.mjs` | Liefert `public/` und `src/` lokal aus | vorhanden |
+| Worker | `src/worker.js` | Liefert Assets aus, setzt Sicherheits-Header | fehlt (M8) |
 
 Daten des Spielstands: siehe [spiel.md](spiel.md), Kapitel 10.
 
@@ -74,12 +76,12 @@ Daten des Spielstands: siehe [spiel.md](spiel.md), Kapitel 10.
 
 ### Tippen auf einen Hotspot
 
-1. Die Eingabe erkennt ein Tippen auf `cabinet` und erzeugt die Aktion `{ type: "use", spot: "cabinet" }`.
-2. Die Wegfindung berechnet den Weg zum Standpunkt des Hotspots. Der Renderer lässt Mika laufen.
-3. Am Ziel ruft das Spiel `step(state, action)` auf.
-4. Der Interpreter liefert den neuen Zustand und Ereignisse, zum Beispiel `say`, `take`, `setFlag`.
-5. Die Oberfläche spielt die Ereignisse nacheinander ab. Erst danach nimmt sie neue Eingaben an.
-6. Wenn ein Ziel erledigt ist, speichert das Spiel automatisch.
+1. Die Eingabe erkennt ein Tippen auf `cabinet` und erzeugt die Aktion `{ t: "use", spot: "cabinet" }`.
+2. Das Spiel ruft sofort `step(game, state, action)` auf.
+3. Der Interpreter liefert den neuen Zustand und Ereignisse. Das erste Ereignis ist `walk` zum Standpunkt, danach folgen zum Beispiel `say` und `take`.
+4. Die Oberfläche spielt die Ereignisse nacheinander ab: Mika läuft, dreht sich zum Hotspot, dann erscheinen Text und Gegenstand.
+5. Während Mika nur läuft, darf ein neues Tippen den Weg ändern. Bei Text und Dialog nimmt die Oberfläche erst danach neue Eingaben an.
+6. Nach jeder Aktion außerhalb eines Dialogs speichert das Spiel automatisch (M1). Ab M2 nur nach Szenenwechsel und gelöstem Rätsel, wie in `spiel.md`, Kapitel 10.
 
 ### Nacht zwischen 2 Kapiteln
 
@@ -134,6 +136,9 @@ Daten des Spielstands: siehe [spiel.md](spiel.md), Kapitel 10.
 | P15 | 22.12.2026 | Neue Katalog-Kategorie `abenteuer` | Passt zum Genre | Kategorie `denken` |
 | P16 | 22.12.2026 | Eigenes Repo `gewaechshaus-7`, privat | Ein Repo pro Spiel | Ablage in `truegames-core` |
 | P17 | 22.12.2026 | Grafikstil Herbarium (Probe A in `docs/stil/`) | Am eigensten, passt zur Station, trägt die stille Stimmung | B Flach, C Tusche |
+| P18 | 22.12.2026 | ES-Module ohne Bündler und ohne Abhängigkeiten; Node 22 für Werkzeuge und Tests (`node --test`) | Einfach zu prüfen, nichts zu aktualisieren; Bündeln erst in M8, falls nötig | Vite, esbuild |
+| P19 | 22.12.2026 | Der Löser lässt Textschalter im Zustand weg | Ohne das hatte der Prolog über 200.000 Zustände, mit dem Weglassen 367 | Merker von Hand markieren |
+| P20 | 22.12.2026 | Schrift Caveat (OFL) lokal; in SVG-Grafiken eingebettet | SVG als Bild darf keine fremden Dateien laden | Text als Pfade (später möglich, siehe Kapitel 11) |
 
 ## 10. Qualitätsanforderungen
 
@@ -158,6 +163,10 @@ Alle Tests: [spiel.md](spiel.md), Kapitel 12.
 | Name ist schon vergeben | Prüfung in DPMA, EUIPO und Play Store vor M0 |
 | CC0-Musik passt nicht zum Ton des Spiels | Früh in M1 eine Schleife pro Haus auswählen; Lizenzliste ab dem ersten Klang |
 | Geschichte ist lang, Motivation sinkt | Kapitel einzeln fertigstellen und spieltesten |
+| Die Schrift steckt in jeder SVG mit Text (je rund 68 KB) | M2: Text beim Bau in Pfade umwandeln oder Beschriftungen auf Canvas zeichnen |
+| Mika läuft in gerader Linie und kann Hindernisse schneiden | M2: Wegfindung mit A* auf Sichtgraph (`src/walk/`) |
+| Ebenen liegen immer hinter Mika | M2: Ebenen mit Tiefe (`layer … front y`), damit Mika hinter Dingen stehen kann |
+| Inventarleiste verdeckt den unteren Rand der Szene | Leiste wird durchscheinend, wenn Mika dahinter steht; einklappbare Leiste in M2 |
 
 ## 12. Glossar
 
@@ -191,3 +200,8 @@ Alle Tests: [spiel.md](spiel.md), Kapitel 12.
 | Löser | Werkzeug, das alle Wege durch das Spiel sucht |
 | Gliederpuppe | Figur aus Papierteilen, die Code bewegt |
 | Speicherplatz | Ein Spielstand; es gibt 3 von Hand und 1 automatischen |
+| Ebene | Bild über dem Hintergrund einer Szene, das nur bei einer Bedingung erscheint, zum Beispiel die offene Kiste |
+| Standpunkt | Punkt in der Lauffläche, zu dem Mika vor einer Aktion an einem Hotspot geht |
+| Eingang | Benannter Punkt einer Szene, an dem Mika nach einem Szenenwechsel steht |
+| Textschalter | Merker, der nur ändert, welcher Text kommt, aber nicht, was man tun kann; der Löser lässt ihn weg |
+| Ersatzzeile | Allgemeine Antwort, wenn eine Aktion nichts bewirkt, zum Beispiel „Das klappt so nicht.“ |

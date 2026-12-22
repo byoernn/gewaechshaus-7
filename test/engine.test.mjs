@@ -1,0 +1,114 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { compile } from '../tools/rk/compile.mjs';
+import { readScripts } from '../tools/rk/build.mjs';
+import { newState, begin, step, visibleOptions, clampToWalk, insideWalk } from '../src/engine/engine.mjs';
+import { solve } from '../tools/solve/solve.mjs';
+
+const { game } = compile(readScripts());
+const run = (s, ...acts) => { let ev = []; for (const a of acts) { const r = step(game, s, a); s = r.state; ev = ev.concat(r.events); } return { s, ev }; };
+const start = () => begin(game, newState(game)).state;
+
+test('Start: Intro läuft einmal', () => {
+  const r = begin(game, newState(game));
+  assert.equal(r.events.filter(e => e.t === 'say').length, 3);
+  assert.equal(step(game, r.state, { t: 'enter' }).events.length, 0);
+});
+
+test('step verändert den alten Zustand nicht', () => {
+  const s = start();
+  const copy = structuredClone(s);
+  step(game, s, { t: 'use', spot: 'cockpit' });
+  assert.deepEqual(s, copy);
+});
+
+test('Löser: Prolog ist lösbar und hat keine Sackgassen', () => {
+  const r = solve(game);
+  assert.ok(r.solvable);
+  assert.equal(r.deadEnds.length, 0);
+  assert.ok(r.path.length >= 10);
+  // Jedes Ende: Sämling ist auf Stufe 1 gewachsen
+  for (const f of r.finals) assert.equal(f.planters.topf.stage, 1);
+});
+
+test('Pflanze schmollt ohne Wasser und wächst mit Wasser', () => {
+  let s = start();
+  s.inv.push('samen', 'topf');
+  ({ s } = run(s, { t: 'combine', a: 'samen', b: 'topf' }));
+  assert.equal(s.planters.topf.plant, 'saemling');
+  // Nacht direkt auslösen: über eine Hilfsszene ist es einfacher, die Funktion über das Tor zu prüfen
+  const dry = structuredClone(s);
+  Object.assign(dry.flags, { gate_open: true });
+  dry.scene = 'tor';
+  // Ohne Wasser lässt das Skript Mika nicht durch das Tor
+  let r = step(game, dry, { t: 'use', spot: 'tor' });
+  assert.equal(r.state.finished, false);
+  s.inv.push('thermoskanne');
+  ({ s } = run(s, { t: 'combine', a: 'thermoskanne', b: 'topf' }));
+  assert.equal(s.planters.topf.water, 1);
+  s.scene = 'tor'; s.flags.gate_open = true;
+  r = step(game, s, { t: 'use', spot: 'tor' });
+  assert.ok(r.events.some(e => e.t === 'night'));
+  assert.ok(r.events.some(e => e.t === 'grow' && e.stage === 1));
+  assert.equal(r.state.planters.topf.water, 0, 'Erde trocknet über Nacht');
+  assert.ok(r.state.finished);
+});
+
+test('Zu viel Wasser: Mika gießt nicht über Stufe 2', () => {
+  let s = start();
+  s.inv.push('samen', 'topf', 'thermoskanne');
+  ({ s } = run(s, { t: 'combine', a: 'samen', b: 'topf' }, { t: 'combine', a: 'thermoskanne', b: 'topf' }, { t: 'combine', a: 'thermoskanne', b: 'topf' }));
+  const { ev } = run(s, { t: 'combine', a: 'thermoskanne', b: 'topf' });
+  assert.equal(s.planters.topf.water, 2);
+  assert.equal(ev.at(-1).id, 'gen.wet1');
+});
+
+test('Dialog: once verschwindet, again zeigt die Auswahl erneut, end schließt', () => {
+  let s = start();
+  s.inv.push('funkgeraet');
+  let r = step(game, s, { t: 'useInv', item: 'funkgeraet' });
+  s = r.state;
+  assert.ok(s.flags.sporn_called);
+  assert.ok(visibleOptions(game, s).some(o => o.id === 'funk.c1'));
+  r = step(game, s, { t: 'choose', id: 'funk.c1' }); s = r.state;
+  assert.ok(s.dialog);
+  assert.ok(!visibleOptions(game, s).some(o => o.id === 'funk.c1'));
+  // Während des Dialogs sind andere Aktionen gesperrt
+  assert.equal(step(game, s, { t: 'use', spot: 'cockpit' }).events[0].t, 'error');
+  r = step(game, s, { t: 'choose', id: 'funk.c5' }); s = r.state;
+  assert.equal(s.dialog, null);
+});
+
+test('Grau: benutzte Auswahl ohne once bleibt sichtbar und ist markiert', () => {
+  let s = start();
+  s.scene = 'tor';
+  let r = step(game, s, { t: 'use', spot: 'fenster' }); s = r.state;
+  r = step(game, s, { t: 'choose', id: 'gt.c1' }); s = r.state;
+  assert.deepEqual(visibleOptions(game, s).find(o => o.id === 'gt.c1'), { id: 'gt.c1', used: true });
+});
+
+test('goto wechselt in einen anderen Dialog', () => {
+  let s = start();
+  s.scene = 'tor'; s.inv.push('ausweis');
+  let r = step(game, s, { t: 'use', spot: 'fenster' }); s = r.state;
+  r = step(game, s, { t: 'choose', id: 'gt.c4' });
+  assert.ok(r.state.flags.gate_open);
+  assert.equal(r.state.dialog, null);
+});
+
+test('Ansehen ohne Hingehen ändert die Position nicht', () => {
+  const s = start();
+  const r = step(game, s, { t: 'look', spot: 'kiste', stay: true });
+  assert.deepEqual(r.state.pos, s.pos);
+  assert.ok(!r.events.some(e => e.t === 'walk'));
+});
+
+test('Lauffläche: Punkte außerhalb landen auf dem Rand', () => {
+  const poly = game.scenes.hang.walk;
+  const [x, y] = clampToWalk(poly, 600, 100);
+  assert.ok(y > 500);
+  for (const sc of Object.values(game.scenes)) {
+    for (const [name, p] of Object.entries(sc.entries)) assert.ok(insideWalk(sc.walk, ...p), `Eingang ${name} liegt in der Lauffläche`);
+    for (const sp of sc.spots) assert.ok(insideWalk(sc.walk, ...sp.stand), `Standpunkt ${sp.id} liegt in der Lauffläche`);
+  }
+});

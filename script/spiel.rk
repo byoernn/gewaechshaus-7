@@ -1,0 +1,17 @@
+# Startpunkt und allgemeine Antworten
+start hang.start
+
+lines nope
+  mika "Das klappt so nicht." #gen.nope1
+  mika "Nein. Einfach nein." #gen.nope2
+  mika "Interessante Idee. Falsche Idee." #gen.nope3
+
+lines nolook
+  mika "Nichts Besonderes." #gen.look1
+  mika "Sieht aus wie immer, vermute ich." #gen.look2
+
+lines occupied
+  mika "Da wächst schon etwas." #gen.occupied1
+
+lines wet
+  mika "Nass genug. Pflanzen können auch ertrinken, glaube ich." #gen.wet1

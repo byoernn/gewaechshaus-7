@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100"><defs><filter id="tex" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .23 0 0 0 0 .18 0 0 0 0 .12 .55 0 0 0 -.18" result="n"/><feComposite in="n" in2="SourceAlpha" operator="in" result="nc"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="nc"/></feMerge></filter></defs>
+<g filter="url(#tex)"><path d="M60,32 L64,16 L74,6" fill="none" stroke="#2b2a28" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(3 3)" opacity=".24"><rect x="28" y="30" width="44" height="60" rx="6" fill="#3a2e22"/></g>
+<rect x="28" y="30" width="44" height="60" rx="6" fill="#66736e"/>
+<rect x="34" y="38" width="32" height="14" fill="#9ec7c4"/>
+<path d="M36,62 H64 M36,69 H64 M36,76 H64" fill="none" stroke="#2b2a28" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.6"/>
+<ellipse cx="64" cy="84" rx="4" ry="4" fill="#b8423b"/></g>
+</svg>

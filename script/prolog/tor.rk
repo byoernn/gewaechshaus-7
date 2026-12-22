@@ -1,0 +1,70 @@
+# Szene: Pförtnerhaus am Tor der Station
+
+scene tor "Pförtnerhaus"
+  art tor
+  walk 20,592 1260,582 1270,712 10,712
+  depth 580 0.5 712 0.64
+  entry from_hang 170,630
+  entry vor_tor 940,604
+  layer tor-zu when not gate_open
+  layer tor-offen when gate_open
+
+  on enter:
+    if not tor_seen:
+      set tor_seen
+      mika "Die Station. Sieben Glashäuser. Und ein Pförtnerhaus mit ... jemandem drin." #tor.intro
+
+  spot fenster "Gernot" at 290,372 size 150,110 stand 540,612
+    look:
+      mika "Ein Roboter mit Mütze. Er fegt den Fenstersims. Von innen." #tor.fe.look
+    use:
+      dialog gernot_tor
+    use ausweis:
+      dialog gernot_ausweis
+    use samen:
+      gernot "Samen gehören in Haus 1. Paragraf 40." #tor.fe.samen
+    use topf:
+      gernot "Pflanzen am Fenster sind genehmigungspflichtig. Paragraf 41." #tor.fe.topf
+
+  spot klingel "Klingel" at 452,404 size 28,38 stand 500,616
+    look:
+      mika "Eine Klingel. Daneben steht „Nur im Notfall“. Ein Absturz zählt bestimmt." #tor.kl.look
+    use:
+      gernot "Die Klingel ist für Notfälle. Paragraf 31." #tor.kl.1
+      mika "Ich bin abgestürzt!" #tor.kl.2
+      gernot "Dann sind Sie ja jetzt da. Notfall erledigt." #tor.kl.3
+
+  spot hausordnung "Hausordnung" at 182,352 size 92,158 stand 230,614
+    look:
+      if not read_ho:
+        set read_ho
+        mika "„Hausordnung der Station Moosgrat. 412 Paragrafen.“" #tor.ho.1
+        mika "Paragraf 1: „Die Hausordnung ist einzuhalten.“ Na, das klärt einiges." #tor.ho.2
+      else:
+        mika "Paragraf 212: „Gießen nach 22 Uhr ist untersagt.“ Wer schreibt so was auf?" #tor.ho.3
+
+  spot haus7 "Haus 7" at 1096,240 size 180,240 stand 1160,600
+    look:
+      mika "Haus 7. Vernagelt. Und eine Ranke, die das gar nicht stört." #tor.h7.look
+
+  exit tor "Tor" at 816,300 size 248,250 stand 940,604 to tor.vor_tor
+    look:
+      mika "Das Tor zur Station. Drei Schlösser und ein Schild: „Paragraf 2“." #tor.to.look
+    use:
+      if not gate_open:
+        mika "Abgeschlossen. Und Paragraf 2 sieht nicht verhandelbar aus." #tor.to.zu
+      else:
+        if not planted topf:
+          mika "Erst der Samen. Sporn klang, als ginge es um ihr Leben." #tor.to.saat
+        else:
+          if not watered topf:
+            mika "Die Erde im Topf ist trocken. Erst gießen, dann rein." #tor.to.giess
+          else:
+            mika "Na dann. Auf in die Station." #tor.to.los
+            night
+            sporn "Kilo-Lima? Sind Sie drin? Gut. Schlafen Sie. Morgen beginnt die Arbeit." #tor.nacht1
+            mika "Und der Samen?" #tor.nacht2
+            sporn "Schauen Sie morgen früh in den Topf. Gute Nacht." #tor.nacht3
+            finish
+
+  exit zurueck "Zurück zum Hang" at 0,460 size 140,250 stand 50,652 to hang.from_tor

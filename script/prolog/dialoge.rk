@@ -1,0 +1,69 @@
+# Dialoge des Prologs
+
+dialog funk
+  if not sporn_called:
+    set sporn_called
+    mika "Hallo? Hier Lastensegler Kilo-Lima. Hört mich jemand?" #funk.1
+    sporn "Rrrsch ... Hier Moosgrat-Tal, Sporn am Apparat. Kilo-Lima, sind Sie abgestürzt?" #funk.2
+    mika "Gelandet. Kreativ gelandet. Mir geht's gut." #funk.3
+    sporn "Gott sei Dank. Und die Kiste? Ist die Kiste heil?" #funk.4
+    mika "Erst ich, dann die Kiste. Danke der Nachfrage." #funk.5
+    sporn "Natürlich, natürlich. Öffnen Sie sie bitte. Und pflanzen Sie, was drin ist. Sofort." #funk.6
+  choose:
+    - once "Wer sind Sie eigentlich?" #funk.c1
+      sporn "Dr. Agathe Sporn. Ich habe die Station früher geleitet. Früher." #funk.c1a
+      mika "Und jetzt?" #funk.c1b
+      sporn "Jetzt ... messe ich Bodenwerte. Sehr spannend. pH 6,2." #funk.c1c
+      again
+    - if not crate_open: "Was ist in der Kiste?" #funk.c2
+      sporn "Etwas Kostbares. Gehen Sie vorsichtig damit um. Vorsichtiger als mit dem Segler." #funk.c2a
+      again
+    - if crate_open and not planted topf: "Ein Samen? Mehr nicht?" #funk.c3
+      sporn "Mehr nicht? Das ist der wichtigste Samen der Welt. Topf, Erde, Wasser. Bitte." #funk.c3a
+      again
+    - once if planted topf: "Er ist eingepflanzt." #funk.c4
+      sporn "Wunderbar. Bringen Sie ihn in die Station. Gernot wird Sie einlassen. Hoffentlich." #funk.c4a
+      mika "Wer ist Gernot?" #funk.c4b
+      sporn "Rrrsch ... Verbindung ... schlecht ... rrrsch." #funk.c4c
+      mika "Die Verbindung war eben noch prima." #funk.c4d
+      again
+    - "Kilo-Lima, Ende." #funk.c5
+      end
+
+dialog gernot_tor
+  if not gernot_met:
+    set gernot_met
+    gernot "Halt. Besucherausweis?" #gt.1
+  else:
+    gernot "Besucherausweis?" #gt.1b
+  choose:
+    - "Ich bin die Kurierin." #gt.c1
+      gernot "Paragraf 14: Kuriere melden sich 48 Stunden vorher an." #gt.c1a
+      mika "Ich bin abgestürzt. Das kündigt man selten an." #gt.c1b
+      gernot "Ohne Ausweis kein Einlass. Ein Ausweis nennt Name und Zweck und ist wetterfest. Paragraf 15." #gt.c1c
+      again
+    - once "Wie viele Paragrafen hat die Hausordnung?" #gt.c2
+      gernot "412. Und einen geheimen." #gt.c2a
+      set heard_paragraph_412
+      again
+    - once "Wer sind Sie?" #gt.c3
+      gernot "Hauswart-Einheit HW-2. Gernot. Ich halte die Station in Ordnung, seit sie leer ist." #gt.c3a
+      mika "Seit sie leer ist? Wer hat denn hier gewohnt?" #gt.c3b
+      gernot "Das regelt Paragraf 9: Auskünfte nur an Befugte." #gt.c3c
+      again
+    - if has ausweis: "Hier ist mein Ausweis." #gt.c4
+      goto gernot_ausweis
+    - "Ich muss weiter." #gt.c5
+      gernot "Treten Sie nicht auf den Kies. Paragraf 77." #gt.c5a
+      end
+
+dialog gernot_ausweis
+  if gate_open:
+    gernot "Sie sind bereits eingelassen. Paragraf 16: Einmal genügt." #ga.0
+    end
+  gernot "Zeigen Sie her." #ga.1
+  gernot "Name: Kilo-Lima. Zweck: Lieferung, lebend. Wetterfest: in Goldfolie." #ga.2
+  gernot "Laminiert. Ordentlich. Ich bin beeindruckt. Das sage ich selten. Zuletzt vor drei Jahren." #ga.3
+  set gate_open
+  gernot "Treten Sie ein. Und gießen Sie nach 22 Uhr nichts. Paragraf 212." #ga.4
+  end

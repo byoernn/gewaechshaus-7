@@ -1,0 +1,371 @@
+// Einstieg: lädt Skript, Texte und Grafik, verbindet Engine, Darstellung, Eingabe und Oberfläche.
+import { newState, begin, step, itemIcon, visibleOptions, findSpot } from './engine/engine.mjs';
+import { Stage, W, H } from './render/stage.mjs';
+import { attachPointer } from './input/pointer.mjs';
+import { makeT } from './i18n/i18n.mjs';
+import { SaveStore, MemoryStorage, toSave, fromSave, checksum, SLOTS } from './save/save.mjs';
+import * as ui from './ui/dom.mjs';
+import { asset, loadText } from './assets.mjs';
+
+const $ = id => document.getElementById(id);
+const el = ui.el;
+
+const [gameText, de, uiDe] = await Promise.all([
+  loadText('src/gen/game.json'),
+  loadText('src/gen/de.json').then(JSON.parse),
+  loadText('src/i18n/ui.de.json').then(JSON.parse),
+]);
+const game = JSON.parse(gameText);
+const SCRIPT = checksum(gameText);
+const t = makeT(de, uiDe);
+
+let storage;
+try { localStorage.setItem('gw7.v1.test', '1'); localStorage.removeItem('gw7.v1.test'); storage = localStorage; }
+catch { storage = new MemoryStorage(); }
+const store = new SaveStore(storage);
+
+const stage = new Stage($('cv'), game, t);
+let state = null, playStart = performance.now(), playBase = 0;
+let busy = 0, walkOnly = false;   // busy: Nummer der laufenden Aktion
+
+// ---------- Größe ----------
+let k = 1, offX = 0, offY = 0;
+function fit() {
+  k = Math.min(innerWidth / W, innerHeight / H);
+  offX = (innerWidth - W * k) / 2; offY = (innerHeight - H * k) / 2;
+  $('stage').style.transform = `translate(${offX}px, ${offY}px) scale(${k})`;
+  stage.resize(k);
+}
+addEventListener('resize', fit);
+const toLogical = (cx, cy) => [(cx - offX) / k, (cy - offY) / k];
+const minHit = () => 44 / k;   // 44 CSS-Pixel in Szenen-Pixeln
+
+// ---------- Inventar ----------
+const itemName = id => t(`item.${id}`);
+function renderInv(highlight) {
+  const bar = $('inv');
+  bar.dataset.empty = t('ui.inventory');
+  bar.replaceChildren(...state.inv.map(id => {
+    const b = el('button', { type: 'button', class: 'item' + (id === highlight ? ' new' : ''), 'data-item': id, 'aria-label': itemName(id), title: itemName(id) },
+      el('img', { src: asset(`art/items/${itemIcon(game, state, id)}.svg`), alt: '', draggable: 'false' }));
+    attachItem(b, id);
+    return b;
+  }));
+}
+
+function mikaHit(x, y) {
+  const m = stage.mika, s = stage.depthScale(m.y);
+  return Math.abs(x - m.x) < 60 * s && y < m.y + 10 && y > m.y - 390 * s;
+}
+
+// Ziehen aus der Leiste: auf Hotspot benutzen, auf Gegenstand kombinieren, auf Mika benutzen
+function attachItem(btn, id) {
+  let d = null;
+  btn.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || busy || state.dialog) return;
+    btn.setPointerCapture(e.pointerId);
+    d = { x: e.clientX, y: e.clientY, drag: false, target: null };
+  });
+  btn.addEventListener('pointermove', e => {
+    if (!d) return;
+    if (!d.drag && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10) {
+      d.drag = true;
+      const g = $('ghost'); g.src = btn.querySelector('img').src; g.hidden = false;
+    }
+    if (!d.drag) return;
+    const [x, y] = toLogical(e.clientX, e.clientY);
+    const g = $('ghost'); g.style.left = `${x - 48}px`; g.style.top = `${y - 80}px`;
+    document.querySelectorAll('#inv .item.drop').forEach(n => n.classList.remove('drop'));
+    stage.hover = null; stage.dragLabel = null; d.target = null;
+    const under = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('#inv .item');
+    if (under && under.dataset.item !== id) {
+      under.classList.add('drop');
+      d.target = { combine: under.dataset.item };
+      ui.toast(t('ui.drag.combine', { item: itemName(id), target: itemName(under.dataset.item) }), 900);
+    } else if (!under) {
+      const sp = stage.spotAt(x, y, minHit());
+      if (sp) {
+        d.target = { spot: sp.id };
+        stage.hover = sp.id;
+        stage.dragLabel = t('ui.drag.use', { item: itemName(id), target: t(`spot.${state.scene}.${sp.id}`) });
+      } else if (mikaHit(x, y)) {
+        d.target = { self: true };
+        ui.toast(t('ui.drag.self', { item: itemName(id) }), 900);
+      }
+    }
+  });
+  const end = (e, cancel) => {
+    if (!d) return;
+    const dd = d; d = null;
+    $('ghost').hidden = true;
+    document.querySelectorAll('#inv .item.drop').forEach(n => n.classList.remove('drop'));
+    stage.hover = null; stage.dragLabel = null;
+    if (dd.drag) $('toast').hidden = true;
+    if (cancel) return;
+    if (!dd.drag) { viewItem(id); return; }
+    if (dd.target?.combine) act({ t: 'combine', a: id, b: dd.target.combine });
+    else if (dd.target?.spot) act({ t: 'useItem', item: id, spot: dd.target.spot });
+    else if (dd.target?.self) act({ t: 'useInv', item: id });
+  };
+  btn.addEventListener('pointerup', e => end(e, false));
+  btn.addEventListener('pointercancel', e => end(e, true));
+}
+
+// Gegenstand ansehen: großes Bild, Name, Mikas Beschreibung
+function viewItem(id) {
+  const r = step(game, state, { t: 'lookItem', item: id });
+  const lines = r.events.filter(e => e.t === 'say').map(e => t(e.id));
+  state = r.state;
+  const hasUse = !!game.items[id].use;
+  ui.panel(p => p.set(
+    el('div', { class: 'item-view' },
+      el('img', { src: asset(`art/items/${itemIcon(game, state, id)}.svg`), alt: '' }),
+      el('div', {},
+        el('h2', {}, itemName(id)),
+        ...lines.map(l => el('p', {}, l)),
+        hasUse ? el('div', { class: 'row' }, el('button', { type: 'button', class: 'btn main', onclick: () => { p.close(); act({ t: 'useInv', item: id }); } }, t('ui.use'))) : null)),
+  ));
+}
+
+// ---------- Aktionen und Wiedergabe der Ereignisse ----------
+async function act(action, { run = false } = {}) {
+  if (!state || state.finished) return;
+  if (busy && !walkOnly) return;
+  const r = step(game, state, action);
+  if (r.events.length === 1 && r.events[0].t === 'error') return;
+  const id = ++busy;
+  walkOnly = r.events.every(e => e.t === 'walk');
+  state = r.state;
+  try { await play(r.events, { run }); }
+  finally {
+    if (busy === id) { busy = 0; walkOnly = false; autosave(); }
+  }
+}
+
+async function play(events, { run = false } = {}) {
+  let applied = false;
+  const apply = () => { if (!applied) { applied = true; stage.setState(state); renderInv(); } };
+  for (let i = 0; i < events.length; i++) {
+    const ev = events[i];
+    switch (ev.t) {
+      case 'walk': {
+        await stage.walkTo(ev.to, { run });
+        // Am Ziel zum Hotspot drehen
+        const sp = ev.spot && findSpot(game, state.scene, ev.spot);
+        if (sp) { const cx = sp.rect[0] + sp.rect[2] / 2; if (Math.abs(cx - stage.mika.x) > 20) stage.mika.face = cx < stage.mika.x ? -1 : 1; }
+        break;
+      }
+      case 'say': apply(); await ui.say(ev.choice ? t('name.mika') : t(`name.${ev.who}`), t(ev.id), { choice: ev.choice }); break;
+      case 'take': apply(); renderInv(ev.item); break;
+      case 'drop': case 'plant': case 'water': apply(); renderInv(); break;
+      case 'scene': {
+        apply(); ui.hideSay();
+        await stage.fadeTo(1);
+        await stage.setScene(ev.scene, game.scenes[ev.scene].entries[ev.entry], state);
+        await stage.fadeTo(0);
+        break;
+      }
+      case 'night': {
+        apply(); ui.hideSay();
+        const rest = [];
+        while (events[i + 1] && (events[i + 1].t === 'grow' || events[i + 1].t === 'sulk')) rest.push(events[++i]);
+        await nightCard(ev.n, rest);
+        break;
+      }
+      case 'choices': {
+        apply();
+        const id = await ui.choices(ev.opts.map(o => ({ ...o, text: t(o.id) })));
+        const r = step(game, state, { t: 'choose', id });
+        state = r.state;
+        applied = false;
+        await play(r.events);
+        break;
+      }
+      case 'dialogEnd': ui.hideSay(); break;
+      case 'finish': apply(); ui.hideSay(); await endCard(); break;
+    }
+  }
+  apply();
+  ui.hideSay();
+}
+
+function nightCard(n, results) {
+  return new Promise(done => {
+    const lines = results.map(r => {
+      const plant = t(`plant.${state.planters[r.p].plant}`);
+      return r.t === 'grow' ? t('ui.night.grow', { plant }) : t('ui.night.sulk', { plant, missing: r.missing.map(m => t(`ui.need.${m}`)).join(', ') });
+    });
+    const pots = results.filter(r => game.items[r.p]).map(r => el('img', { src: asset(`art/items/${itemIcon(game, state, r.p)}.svg`), alt: '', width: 160, height: 160 }));
+    const moon = el('div', { class: 'moon' });
+    moon.innerHTML = '<svg viewBox="0 0 120 120" width="120" height="120"><path d="M78 10a52 52 0 1 0 0 100a42 42 0 1 1 0-100z" fill="#f2ead6"/></svg>';
+    const close = ui.card(moon, el('h2', {}, t('ui.night', { n })), ...pots, ...lines.map(l => el('p', {}, l)),
+      el('button', { type: 'button', class: 'btn', onclick: () => { close(); done(); } }, t('ui.continue')));
+  });
+}
+
+function endCard() {
+  return new Promise(() => {
+    const close = ui.card(el('h2', {}, t('ui.end.title')), el('p', {}, t('ui.end.text')),
+      el('div', {}, el('button', { type: 'button', class: 'btn', onclick: () => { close(); newGame(); } }, t('ui.new'))));
+  });
+}
+
+// ---------- Spielstände ----------
+const playtime = () => playBase + (performance.now() - playStart) / 1000;
+function makeSave() { return toSave(state, { script: SCRIPT, playtime: playtime(), facing: stage.mika.face < 0 ? 'left' : 'right' }); }
+function autosave() {
+  if (!state || state.dialog) return;
+  try { store.write('auto', makeSave()); } catch (e) { console.warn(e); }
+}
+
+async function loadSave(save) {
+  const r = fromSave(save, game);
+  state = r.state; playBase = r.playtime; playStart = performance.now();
+  await stage.setScene(state.scene, state.pos, state);
+  stage.mika.face = r.facing === 'left' ? -1 : 1;
+  renderInv();
+  if (state.finished) endCard();
+}
+
+async function newGame() {
+  state = newState(game); playBase = 0; playStart = performance.now();
+  await stage.setScene(state.scene, state.pos, state);
+  renderInv();
+  const r = begin(game, state);
+  state = r.state;
+  busy = -1;
+  try { await play(r.events); } finally { busy = 0; autosave(); }
+}
+
+function slotLabel(slot, save) {
+  const name = slot === 'auto' ? t('ui.slot.auto') : t('ui.slot', { n: slot });
+  if (!save) return [name, t('ui.slot.empty')];
+  const d = new Date(save.savedAt);
+  return [name, `${t(`scene.${save.scene}`) ?? save.scene} · ${d.toLocaleDateString('de-DE')} ${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} · ${Math.round(save.playtime / 60)} min`];
+}
+
+function menu(start = 'main') {
+  ui.panel(p => {
+    const btn = (label, onclick, cls = '') => el('button', { type: 'button', class: `btn ${cls}`, onclick }, label);
+    // Rückfrage in der Tafel (kein confirm(): wirkt nicht überall)
+    const ask = (question, yes, back) => p.set(el('p', {}, question), el('div', { class: 'row' }, btn(t('ui.yes'), yes, 'main'), btn(t('ui.no'), back)));
+    const main = () => p.set(
+      el('h2', {}, t('ui.menu')),
+      el('div', { class: 'row' },
+        btn(t('ui.continue'), p.close, 'main'),
+        btn(t('ui.save'), saveView, ''),
+        btn(t('ui.load'), loadView),
+        btn(t('ui.new'), () => ask(t('ui.new.confirm'), () => { p.close(); $('card').hidden = true; newGame(); }, main))),
+      el('div', { class: 'row' }, btn(t('ui.data'), dataView), btn(t('ui.info'), infoView)));
+    const saveView = () => {
+      if (!state || state.dialog || busy) { ui.toast(t('ui.saveBlocked')); return; }
+      p.set(el('h2', {}, t('ui.save')), ...['1', '2', '3'].map(slot => {
+        const [name, meta] = slotLabel(slot, store.read(slot));
+        return el('div', { class: 'slot' }, btn(name, () => { store.write(slot, makeSave()); ui.toast(t('ui.saved')); saveView(); }, 'main'), el('span', { class: 'meta' }, meta));
+      }), el('div', { class: 'row' }, btn(t('ui.back'), main)));
+    };
+    const loadView = () => p.set(el('h2', {}, t('ui.load')), ...SLOTS.map(slot => {
+      const save = store.read(slot);
+      const [name, meta] = slotLabel(slot, save);
+      const b = btn(name, async () => { p.close(); $('card').hidden = true; await loadSave(save); ui.toast(t('ui.loaded')); }, 'main');
+      b.disabled = !save;
+      return el('div', { class: 'slot' }, b, el('span', { class: 'meta' }, meta));
+    }), el('div', { class: 'row' }, btn(t('ui.back'), main)));
+    const dataView = () => {
+      const file = el('input', { type: 'file', accept: '.json,application/json', hidden: true });
+      file.addEventListener('change', async () => {
+        try {
+          const save = JSON.parse(await file.files[0].text());
+          fromSave(save, game);
+          store.write('1', save);
+          p.close(); $('card').hidden = true; await loadSave(save); ui.toast(t('ui.loaded'));
+        } catch { ui.toast(t('ui.import.bad'), 2600); }
+      });
+      p.set(el('h2', {}, t('ui.data')),
+        el('div', { class: 'row' },
+          btn(t('ui.export'), () => {
+            if (!state || state.dialog) { ui.toast(t('ui.saveBlocked')); return; }
+            const a = el('a', { href: URL.createObjectURL(new Blob([JSON.stringify(makeSave(), null, 1)], { type: 'application/json' })), download: 'gewaechshaus-7-spielstand.json' });
+            a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+          }),
+          btn(t('ui.import'), () => file.click())),
+        el('div', { class: 'row' }, btn(t('ui.clear'), () => ask(t('ui.clear.confirm'), () => { store.clearAll(); ui.toast(t('ui.cleared')); dataView(); }, dataView))),
+        file,
+        el('div', { class: 'row' }, btn(t('ui.back'), main)));
+    };
+    const infoView = () => p.set(el('h2', {}, t('ui.info')),
+      el('p', {}, t('ui.info.text')), el('p', {}, t('ui.info.age')), el('p', {}, el('small', {}, t('ui.info.licenses'))),
+      el('div', { class: 'row' }, btn(t('ui.back'), main)));
+    ({ main, save: saveView, load: loadView })[start]();
+  });
+}
+
+function titleCard() {
+  const auto = store.read('auto');
+  const close = ui.card(
+    el('h2', {}, 'Gewächshaus 7'),
+    el('p', {}, t('ui.title.sub')),
+    el('p', {}, el('small', {}, t('ui.title.hint'))),
+    el('div', {},
+      auto && !auto.finished ? el('button', { type: 'button', class: 'btn', onclick: async () => { close(); try { await loadSave(auto); } catch { newGame(); } } }, t('ui.continue')) : null,
+      ' ',
+      el('button', { type: 'button', class: 'btn', onclick: () => { close(); newGame(); } }, t('ui.new')),
+      ' ',
+      el('button', { type: 'button', class: 'btn', onclick: () => menu('load') }, t('ui.load'))));
+}
+
+// ---------- Eingabe auf der Szene ----------
+$('stage').addEventListener('pointerdown', e => {
+  // Während Mika spricht: jedes Tippen zeigt die ganze Zeile oder die nächste
+  if (ui.sayActive() && !e.target.closest('#panel,#menuBtn')) { e.stopPropagation(); e.preventDefault(); ui.advance(); }
+}, true);
+addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.code === 'Space') && ui.sayActive()) { e.preventDefault(); e.stopImmediatePropagation(); ui.advance(); }
+  else if (e.key === 'Escape' && !ui.panelOpen() && $('card').hidden) menu();
+}, true);
+
+attachPointer($('cv'), toLogical, {
+  tap(x, y, dbl) {
+    if (!state || state.dialog) return;
+    const sp = stage.spotAt(x, y, minHit());
+    if (sp) act({ t: 'use', spot: sp.id }, { run: dbl || sp.kind === 'exit' && dbl });
+    else act({ t: 'walk', x, y }, { run: dbl });
+  },
+  longStart(x, y) { if (!state || busy) return; stage.showSpots = true; stage.hover = stage.spotAt(x, y, minHit())?.id ?? null; },
+  longMove(x, y) { if (stage.showSpots) stage.hover = stage.spotAt(x, y, minHit())?.id ?? null; },
+  longEnd(x, y, cancel) {
+    if (!stage.showSpots) return;
+    stage.showSpots = false; stage.hover = null;
+    const sp = !cancel && stage.spotAt(x, y, minHit());
+    if (sp) act({ t: 'look', spot: sp.id, stay: true });
+  },
+  look(x, y) { const sp = stage.spotAt(x, y, minHit()); if (sp && state && !state.dialog) act({ t: 'look', spot: sp.id, stay: true }); },
+  spaceDown() { if (state && !busy) stage.showSpots = true; },
+  spaceUp() { stage.showSpots = false; },
+});
+// Maus: Name des Hotspots beim Überfahren
+$('cv').addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse' || e.buttons || stage.showSpots || stage.dragLabel) return;
+  const [x, y] = toLogical(e.clientX, e.clientY);
+  stage.hover = stage.spotAt(x, y, 0)?.id ?? null;
+  $('cv').style.cursor = stage.hover ? 'pointer' : 'default';
+});
+$('menuBtn').addEventListener('click', () => { if (!ui.sayActive()) menu(); });
+
+// Leiste durchscheinend, wenn Mika dahinter steht
+stage.onFrame = () => {
+  if (!stage.sceneId) return;
+  const bar = $('inv'), m = stage.mika, s = stage.depthScale(m.y);
+  const x0 = bar.offsetLeft, x1 = x0 + bar.offsetWidth, y0 = bar.offsetTop;
+  const behind = m.x + 50 * s > x0 && m.x - 50 * s < x1 && m.y > y0 - 4;
+  bar.classList.toggle('behind', behind);
+};
+
+// ---------- Start ----------
+fit();
+await Promise.all([stage.loadMika(), document.fonts.load('26px Caveat'), stage.prepare(game.start.scene)]);
+$('loading').style.display = 'none';
+titleCard();
+
+// Für Tests: Zustand lesen (kein Eingriff ins Spiel)
+window.gw7 = { get state() { return state; }, get busy() { return busy; }, visibleOptions: () => visibleOptions(game, state), findSpot: id => findSpot(game, state.scene, id), stage };

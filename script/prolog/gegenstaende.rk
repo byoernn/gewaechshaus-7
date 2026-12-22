@@ -1,0 +1,61 @@
+# Gegenstände und Pflanzen des Prologs
+
+item funkgeraet "Funkgerät"
+  look:
+    mika "Das Funkgerät vom Segler. Die Antenne ist krumm, aber es rauscht." #it.funk.look
+  use:
+    dialog funk
+
+item frachtbrief "Frachtbrief"
+  look:
+    mika "Empfänger: Station Moosgrat. Inhalt: „1 Stück, lebend“. Lebend? Das steht da wirklich." #it.brief.look
+
+item rettungsdecke "Rettungsdecke"
+  look:
+    mika "Goldfolie. Wärmt, knistert und macht aus jedem eine Ofenkartoffel." #it.decke.look
+
+item zange "Zange"
+  look:
+    mika "Eine Kombizange. Kombiniert gern." #it.zange.look
+
+item samen "Samen"
+  look:
+    mika "Ein einzelner Samen, groß wie eine Haselnuss. Er ist warm. Samen sind nicht warm." #it.samen.look
+
+item topf "Anzuchttopf"
+  planter light 1 heat 1
+  look:
+    if planted topf:
+      if stage topf >= 1:
+        mika "Ein Keimling! Er dreht sich zu mir. Das bilde ich mir ein. Bestimmt." #it.topf.look3
+      else:
+        if watered topf:
+          mika "Gesät und gegossen. Jetzt heißt es warten." #it.topf.look2b
+        else:
+          mika "Gesät. Die Erde ist staubtrocken." #it.topf.look2
+    else:
+      mika "Ein kleiner Topf mit Erde. Beschriftet: „Für den Samen. Nicht für Kaffee.“" #it.topf.look1
+
+item thermoskanne "Thermoskanne"
+  waters
+  look:
+    mika "Lauwarmer Kräutertee. Für mich oder für Pflanzen. Eher für Pflanzen." #it.thermo.look
+
+item ausweis "Besucherausweis"
+  look:
+    mika "Frachtbrief, eingeschweißt in Rettungsfolie. Sieht beinahe amtlich aus." #it.ausweis.look
+
+plant saemling "Sämling"
+  seed samen
+  needs water 1
+  stages 2
+  on plant:
+    mika "Rein mit dir. Wachse ordentlich, ich hab keine Ahnung von Pflanzen." #pl.saem.plant
+  on water:
+    mika "Ein Schluck Tee. Wohl bekomm's." #pl.saem.water
+
+combine frachtbrief rettungsdecke:
+  drop frachtbrief
+  drop rettungsdecke
+  take ausweis
+  mika "Brief in Folie, Folie gefaltet, fertig. Ein Ausweis. Fast." #cb.ausweis
