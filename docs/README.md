@@ -35,7 +35,7 @@ Quellen (abgerufen 22.12.2026): [itch.io wurzelwerkteam](https://wurzelwerkteam.
 - Veröffentlichung: Katalog-Eintrag erst mit der ganzen Geschichte, keine Episoden.
 - Hinweise: kommen von Kalle.
 - Bedienung: Tippen führt die Standardaktion aus. Ansehen per langem Drücken und Loslassen auf dem Hotspot. Alles geht mit einem Finger (`spiel.md`, Kapitel 8).
-- Altersfreigabe: USK 6.
+- Altersempfehlung: ab 6, eigene Einschätzung nach USK-Kriterien (keine amtliche Prüfung). Der Katalog nennt keine eigene Altersstufe; jedes Spiel nennt seine Empfehlung selbst (Katalogregel, Entscheidung des Inhabers vom 22.12.2026).
 - Spielfigur: fest Mika Lorbeer.
 - Musik und Klänge: aus CC0-Sammlungen, Quellen in `docs/lizenzen.md`.
 - Katalog: neue Kategorie `abenteuer`, eingetragen in `truegames-catalog` am 22.12.2026. Bis zum Eintrag des Spiels zeigt die App sie leer.

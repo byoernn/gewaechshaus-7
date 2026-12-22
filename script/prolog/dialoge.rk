@@ -70,12 +70,12 @@ dialog gernot_tor
     - once "Wer sind Sie?" #gt.c3
       gernot "Hauswart-Einheit HW-2. Gernot. Ich halte die Station in Ordnung, seit sie leer ist." #gt.c3a
       mika "Seit sie leer ist? Wer hat denn hier gewohnt?" #gt.c3b
-      gernot "Das regelt Paragraf 9: Auskünfte nur an Befugte." #gt.c3c
+      gernot "Das regelt Paragraf 10: Auskünfte nur an Befugte." #gt.c3c
       again
     - if has ausweis: "Hier ist mein Ausweis." #gt.c4
       goto gernot_ausweis
     - "Ich muss weiter." #gt.c5
-      gernot "Treten Sie nicht auf den Kies. Paragraf 77." #gt.c5a
+      gernot "Treten Sie nicht auf den Kies. Paragraf 76." #gt.c5a
       end
 
 dialog gernot_ausweis

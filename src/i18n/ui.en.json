@@ -40,7 +40,7 @@
  "ui.end.title": "End of the preview",
  "ui.end.text": "The preview ends here. Your save is kept.",
  "ui.info.text": "Greenhouse 7 · Version M7: the whole story. No ads, no purchases, no tracking. All data stays on this device.",
- "ui.info.age": "Age rating: suitable from age 6 (own assessment based on USK criteria, not officially rated).",
+ "ui.info.age": "Age recommendation: 6 and up (own assessment based on USK criteria, not officially rated).",
  "ui.info.licenses": "Font Caveat: SIL Open Font License 1.1. Graphics and texts: own work.",
  "ui.saveBlocked": "You can save once the conversation is over.",
  "ui.drag.self": "Use {item}",

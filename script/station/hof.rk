@@ -114,7 +114,7 @@ scene hof "Hof"
       if chapter >= 2:
         go haus4.eingang
       else:
-        gernot "Das Wasserwerk ist zu. Paragraf 31: Neues Personal arbeitet sich erst einen Tag ein." #hof.zu4
+        gernot "Das Wasserwerk ist zu. Paragraf 32: Neues Personal arbeitet sich erst einen Tag ein." #hof.zu4
 
   spot keller "Kellertür" at 742,440 size 52,80 stand 768,556
     look:

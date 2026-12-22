@@ -109,7 +109,7 @@ Daten des Spielstands: siehe [spiel.md](spiel.md), Kapitel 10.
 ## 8. Querschnittliche Konzepte
 
 - **Datenschutz:** Keine Anfragen nach außen, keine Cookies, kein Tracking. Spielstand nur im `localStorage`.
-- **Ab 13:** Kein Chat, keine Eingabe von Namen, keine Inhalte über USK 6.
+- **Ab 13 und Altersempfehlung:** Kein Chat, keine Eingabe von Namen. Der Inhalt hat die Altersempfehlung ab 6 (P12). „Ab 13“ ist die Grenze der Plattform, keine Aussage über den Inhalt.
 - **Sprachen:** Deutsch ist die Quellsprache im Skript. Englisch kommt aus `en.json` und `ui.en.json`. Ohne Einstellung wählt das Spiel die Sprache des Browsers. Fehlt ein englischer Text, schlägt der Test `test/i18n.test.mjs` fehl. Schilder in der Grafik tauscht das Spiel beim Laden aus (P31).
 - **Fehler:** Ein Fehler im Interpreter zeigt eine Meldung mit der Bitte, den letzten Spielstand zu laden. Der automatische Spielstand vor dem Fehler bleibt erhalten.
 - **Barrierefreiheit und Touch:** [spiel.md](spiel.md), Kapitel 8.
@@ -130,7 +130,7 @@ Daten des Spielstands: siehe [spiel.md](spiel.md), Kapitel 10.
 | P9 | 22.12.2026 | Claude zeichnet die Grafik als SVG-Code | Keine Lizenzfragen, Grafik als Text im Repo prüfbar | Inhaber zeichnet; Grafik im Auftrag |
 | P10 | 22.12.2026 | Katalog-Eintrag erst mit der ganzen Geschichte | Kuratierung verlangt ein vollständiges Spiel | Episoden |
 | P11 | 22.12.2026 | Tippen führt die Standardaktion aus; Ansehen per langem Drücken auf dem Hotspot | Ein Finger reicht für alles, kein Verbmenü | Aktionsmenü bei jedem Tippen |
-| P12 | 22.12.2026 | USK 6, Hinweis zur Altersfreigabe unter Info | Bruchlandung als gefährlichste Szene | USK 0 |
+| P12 | 22.12.2026 | Altersempfehlung ab 6 nach USK-Kriterien, Hinweis unter Info. Der Katalog nennt keine eigene Stufe. | Bruchlandung als gefährlichste Szene | USK 0 |
 | P13 | 22.12.2026 | Spielfigur fest: Mika Lorbeer | Dialoge und Witze passen genau, weniger Grafik | Wählbare Spielfigur |
 | P14 | 22.12.2026 | Musik und Klänge aus CC0-Sammlungen | Mehr Auswahl als selbst erzeugte Töne, keine Lizenzpflichten | Töne im Code erzeugen; Musik im Auftrag |
 | P15 | 22.12.2026 | Neue Katalog-Kategorie `abenteuer` | Passt zum Genre | Kategorie `denken` |
