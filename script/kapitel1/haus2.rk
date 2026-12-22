@@ -1,0 +1,91 @@
+# Szene: Haus 2, Tropen
+
+scene haus2 "Haus 2 – Tropen"
+  art haus2
+  walk 40,530 1260,530 1270,712 40,712
+  depth 530 0.56 712 0.72
+  entry eingang 1200,620
+  layer haus2-sporen when not got_sporen
+  layer haus2-knolle when not got_knolle
+  layer haus2-stift when not got_stift
+  layer haus2-sicherung when strom
+  layer haus2-licht when strom
+
+  on enter:
+    if not haus2_seen:
+      set haus2_seen
+      mika "Haus 2. Tropen. Hier ist es warm und nass, wie in einer Teetasse. Die Heizung ist trotzdem aus." #h2.intro
+
+  spot pilz "Pilzpolster" at 270,360 size 110,80 stand 330,600
+    look:
+      if got_sporen:
+        mika "Das Pilzpolster wächst schon nach. Pilze lassen sich nicht hetzen und nicht aufhalten." #h2.pi.look2
+      else:
+        mika "Ein Pilzpolster an der nassen Wand. Ein Schild: „Brummbovist. Quillt in Ritzen. Abstand halten.“" #h2.pi.look
+    use:
+      if got_sporen:
+        mika "Ein Glas Sporen reicht. Sonst brummt es hier bald überall." #h2.pi.leer
+      else:
+        set got_sporen
+        take sporen
+        mika "Ich klopfe ein paar Sporen in ein Glas. Sie brummen leise. Das ist kein Witz, sie brummen wirklich." #h2.pi.take
+
+  spot korb "Korb" at 520,450 size 110,100 stand 570,600
+    look:
+      if got_knolle:
+        mika "Ein leerer Korb. Er wirkt enttäuscht." #h2.ko.look2
+      else:
+        mika "Im Korb liegt eine Knolle mit Etikett: „Duftfahne. Braucht Sonne und Wärme. Lockt Besuch an.“" #h2.ko.look
+    use:
+      if got_knolle:
+        mika "Leer." #h2.ko.leer
+      else:
+        set got_knolle
+        take knolle
+        mika "Die Knolle riecht nach Honig und Heu. Ich kenne jemanden, der Heu mag. Oder ein Erdloch, das so riecht." #h2.ko.take
+
+  spot kletterwand "Kletterwand" at 470,160 size 240,280 stand 600,560
+    look:
+      mika "Eine Kletterwand für Pflanzen. Die Pflanzen sind weg. Die Griffe sind geblieben." #h2.kw.look
+    use:
+      gernot "Klettern nur mit Sicherung. Paragraf 133." #h2.kw.use
+
+  spot kasten "Sicherungskasten" at 820,256 size 110,156 stand 875,580
+    look:
+      if strom:
+        mika "Alle Sicherungen drin, alles leuchtet. Ich bin jetzt Elektrikerin. Fast." #h2.ka.look2
+      else:
+        mika "Der Sicherungskasten der Station. Ein Platz ist leer: „Hauptsicherung“. Natürlich die wichtigste." #h2.ka.look
+    use:
+      if strom:
+        mika "Lieber nichts anfassen, was gerade funktioniert." #h2.ka.an
+      else:
+        mika "Ohne Hauptsicherung bleibt alles dunkel. Wo bewahrt man so etwas auf?" #h2.ka.aus
+    use sicherung:
+      drop sicherung
+      set strom
+      mika "Klick. Es summt, es brummt, irgendwo springt eine Heizung an. Strom!" #h2.ka.strom
+      gernot "Achtung, Achtung. Strom ist wieder da. Bitte keine Geräte unbeaufsichtigt lassen. Paragraf 91." #h2.ka.durchsage
+
+  spot schilder "Pflanzschilder" at 950,460 size 120,100 stand 1010,600
+    look:
+      if got_stift:
+        mika "Pflanzschilder ohne Pflanzen. Ein trauriger Anblick." #h2.sc.look2
+      else:
+        mika "Ein Topf voller Pflanzschilder. Daneben ein Bleistift, gut gespitzt." #h2.sc.look
+    use:
+      if got_stift:
+        mika "Die Schilder brauche ich nicht. Ich kann mir die Namen merken. Meistens." #h2.sc.leer
+      else:
+        set got_stift
+        take bleistift
+        mika "Ein Bleistift. Für Formulare, Schilder und dringende Notizen." #h2.sc.take
+
+  spot heizung "Heizung" at 60,550 size 220,64 stand 170,650
+    look:
+      if strom:
+        mika "Die Heizung tickt und wird langsam warm. Haus 2 seufzt erleichtert." #h2.hz.look2
+      else:
+        mika "Eine kalte Heizung. Die Wärme hier drin kommt aus dem Boden, nicht von ihr." #h2.hz.look
+
+  exit hof "Zum Hof" at 1220,280 size 60,440 stand 1220,620 to hof.haus2

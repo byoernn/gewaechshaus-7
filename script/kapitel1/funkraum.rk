@@ -1,0 +1,34 @@
+# Szene: Funkraum
+
+scene funkraum "Funkraum"
+  art funkraum
+  walk 20,510 1260,500 1270,712 10,712
+  depth 500 0.56 712 0.74
+  entry eingang 120,580
+  layer funk-licht when strom
+
+  on enter:
+    if not funk_seen:
+      set funk_seen
+      mika "Der Funkraum. Staubig, aber das große Funkgerät leuchtet. Hallo, Welt." #fr.intro
+
+  spot geraet "Großes Funkgerät" at 580,250 size 400,150 stand 760,580
+    look:
+      mika "Ein Funkgerät so groß wie ein Kühlschrank. Mit Knöpfen, die nach Wichtigkeit aussehen." #fr.ge.look
+    use:
+      dialog sporn_funkraum
+
+  spot fenster "Fenster" at 120,140 size 240,170 stand 240,560
+    look:
+      mika "Blick ins Tal. Drei Tage zu Fuß. Von hier oben sieht es aus wie zwei." #fr.fe.look
+
+  spot pinnwand "Pinnwand" at 1100,160 size 140,180 stand 1160,560
+    look:
+      if not read_pinn:
+        set read_pinn
+        mika "Ein Dienstplan von vor drei Jahren. „Dr. Sporn: Haus 7, Nachtschicht.“ Der Name ist durchgestrichen." #fr.pi.1
+        mika "Daneben in Gernots Druckschrift: „Hausverbot. Paragraf 212.“" #fr.pi.2
+      else:
+        mika "Sporn hatte Nachtschicht in Haus 7. Und dann Hausverbot. Spannend." #fr.pi.3
+
+  exit tuer "Zum Hof" at 10,292 size 110,210 stand 90,560 to hof.funk

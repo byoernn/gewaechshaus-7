@@ -67,12 +67,44 @@ test('Hinweise und Hinweiszähler überstehen Speichern und Laden', () => {
 test('Meta: Kapitel, Hinweise und Spielzeit, ohne_kalle erst ab Kapitel 1', async () => {
   const { emptyMeta, updateMeta, readMeta, writeMeta } = await import('../src/save/meta.mjs');
   const st = new MemoryStorage();
-  let m = updateMeta(emptyMeta(), { finished: true, hintCount: 0 }, { chapter: 0, now: 'T', playtime: 90 });
+  let m = updateMeta(emptyMeta(), { chapter: 1, hintLog: { 0: 0 }, hintCount: 3 }, { now: 'T', playtime: 90 });
   assert.deepEqual(m.chapters, [0]);
-  assert.equal(m.achievements.ohne_kalle, undefined);
-  m = updateMeta(m, { finished: true, hintCount: 0 }, { chapter: 1, now: 'T2' });
+  assert.equal(m.achievements.ohne_kalle, undefined, 'Prolog zählt nicht');
+  m = updateMeta(m, { chapter: 2, hintLog: { 0: 0, 1: 0 }, hintCount: 0 }, { now: 'T2' });
+  assert.deepEqual(m.chapters, [0, 1]);
   assert.equal(m.achievements.ohne_kalle, 'T2');
   writeMeta(st, m);
   assert.equal(readMeta(st).playtime, 90);
-  assert.equal(st.getItem('truegames.progress'), null, 'truegames.progress wird noch nicht geschrieben');
+});
+
+test('truegames.progress v1: alle Erfolge, gültige Texte und Zahlen', async () => {
+  const { emptyMeta, updateMeta } = await import('../src/save/meta.mjs');
+  const { buildProgress, ACHIEVEMENTS } = await import('../src/save/progress.mjs');
+  const s = begin(game, newState(game)).state;
+  Object.assign(s, { chapter: 2, hintLog: { 0: 2, 1: 0 }, planters: { topf: { plant: 'saemling', stage: 2, water: 0 } } });
+  s.flags.crate_open = true;
+  const meta = updateMeta(emptyMeta(), s, { now: '2026-12-22T10:00:00.123Z', playtime: 4000, game });
+  const p = buildProgress(meta, s, game, { now: '2026-12-22T10:00:00.456Z' });
+  assert.equal(p.v, 1);
+  assert.match(p.updatedAt, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
+  assert.equal(p.achievements.length, ACHIEVEMENTS.length);
+  const ids = p.achievements.map(a => a.id);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const a of p.achievements) {
+    assert.match(a.id, /^[a-z0-9_]{1,40}$/);
+    assert.ok(a.title.de.length >= 1 && a.title.de.length <= 60 && a.title.en.length <= 60);
+  }
+  const un = Object.fromEntries(p.achievements.map(a => [a.id, a.unlockedAt]));
+  assert.equal(un.kapitel_1, '2026-12-22T10:00:00Z');
+  assert.equal(un.ohne_kalle, '2026-12-22T10:00:00Z');
+  assert.equal(un.kapitel_2, null);
+  const fin = updateMeta(emptyMeta(), { ...s, finished: true }, { game });
+  assert.equal(fin.achievements.kapitel_2, undefined, 'Kapitel 2 ohne Ziele zählt beim Ende nicht');
+  assert.ok(Object.keys(p.stats).length <= 10);
+  for (const [k, v] of Object.entries(p.stats)) { assert.match(k, /^[A-Za-z0-9_]{1,40}$/); assert.ok(Number.isInteger(v.value)); }
+  assert.equal(p.stats.kapitel.value, 1);
+  assert.equal(p.stats.pflanzen.value, 1);
+  assert.equal(p.stats.spielzeit_h.value, 1);
+  assert.ok(p.stats.raetsel_prozent.value > 0);
+  assert.ok(JSON.stringify(p).length < 64 * 1024);
 });

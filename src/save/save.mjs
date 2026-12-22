@@ -17,7 +17,7 @@ export function checksum(text) {
 export function toSave(state, { script, playtime = 0, facing = 'right', now = new Date() }) {
   if (state.dialog) throw new Error('Im Dialog kann man nicht speichern');
   return {
-    v: SAVE_VERSION, script, savedAt: now.toISOString().replace(/\.\d+Z$/, 'Z'), chapter: 0,
+    v: SAVE_VERSION, script, savedAt: now.toISOString().replace(/\.\d+Z$/, 'Z'), chapter: state.chapter ?? 0, book: state.book ?? [], hintLog: state.hintLog ?? {},
     scene: state.scene, pos: state.pos, facing,
     inventory: state.inv, flags: Object.keys(state.flags), counters: { n: state.n, nights: state.nights, hintCount: state.hintCount ?? 0 },
     plants: state.planters, seen: Object.keys(state.used), hints: state.hints ?? {}, playtime: Math.round(playtime),
@@ -39,6 +39,7 @@ export function fromSave(save, game, { script } = {}) {
     used: Object.fromEntries((save.seen ?? []).map(id => [id, true])),
     dialog: null, nights: save.counters?.nights ?? 0, finished: !!save.finished, n: save.counters?.n ?? 0, entered: true,
     hints: Object.fromEntries(Object.entries(save.hints ?? {}).filter(([g]) => game.goals?.[g])), hintCount: save.counters?.hintCount ?? 0,
+    chapter: save.chapter ?? 0, book: (save.book ?? []).filter(p => game.plants[p]), hintLog: save.hintLog ?? {},
   };
   return { state, facing: save.facing ?? 'right', playtime: save.playtime ?? 0 };
 }

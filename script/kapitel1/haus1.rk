@@ -1,0 +1,108 @@
+# Szene: Haus 1, Anzucht
+
+scene haus1 "Haus 1 – Anzucht"
+  art haus1
+  walk 40,520 1260,520 1270,712 40,712
+  depth 520 0.56 712 0.72
+  entry eingang 90,620
+  layer haus1-eis when not schrank_open
+  layer haus1-offen when schrank_open
+  layer haus1-sicherung when schrank_open and not got_sicherung
+  layer haus1-samen when schrank_open and not got_leiterling
+  layer haus1-schaufel when not got_schaufel
+  layer haus1-licht when strom
+  layer haus1-mound-a when planted haus1.beet_a
+  layer haus1-mound-b when planted haus1.beet_b
+
+  on enter:
+    if not haus1_seen:
+      set haus1_seen
+      mika "Haus 1. Anzucht. Es ist kalt hier drin. Sogar der Saatgutschrank hat einen Eispanzer." #h1.intro
+
+  spot schrank "Saatgutschrank" at 60,196 size 190,324 stand 200,600
+    look:
+      if not schrank_open:
+        mika "Der Saatgutschrank ist zugefroren. Das Eis hält die Türen zu wie ein Hausmeister." #h1.sc.look
+      else:
+        mika "Saatguttüten, ordentlich beschriftet. Fast alle leer. Jemand hat hier aufgeräumt, gründlich." #h1.sc.look2
+    use:
+      if not schrank_open:
+        mika "Eiskalt und fest. Ich bräuchte etwas Warmes." #h1.sc.zu
+      else:
+        if not got_sicherung:
+          set got_sicherung
+          take sicherung
+          mika "Eine Sicherung? Im Saatgutschrank? „Hauptsicherung, Haus 2. Nicht verlieren. G.“" #h1.sc.sich
+        else:
+          if not got_leiterling:
+            set got_leiterling
+            take leiterling_samen
+            mika "Eine Tüte Leiterling-Samen. „Wächst an allem hoch, was steht.“ Ich stehe. Vorsicht also." #h1.sc.samen
+          else:
+            mika "Nur noch leere Tüten. Und eine mit der Aufschrift „Geheim“. Auch leer. Schade." #h1.sc.leer
+    use thermoskanne:
+      if schrank_open:
+        mika "Der Schrank ist schon aufgetaut. Tee verschwenden ist eine Sünde." #h1.sc.schon
+      else:
+        set schrank_open
+        mika "Warmer Tee über das Eis. Es knackt, es tropft, es geht auf. Tee kann alles." #h1.sc.taut
+
+  spot zeitlampe "Zeitlampe" at 600,262 size 170,280 stand 700,560
+    look:
+      mika "„Zeitlampe. Beschleunigt Wachstum um eine Nacht. Batterie einlegen.“ Wer baut so was? Und warum nur eine?" #h1.zl.look
+    use:
+      if not strom:
+        mika "Tot. Ohne Strom keine Zeit." #h1.zl.strom
+      else:
+        if not lamp_battery:
+          mika "Die Lampe brummt, aber das Batteriefach ist leer." #h1.zl.leer
+        else:
+          mika "Bereit. Jetzt braucht sie nur noch eine Pflanze. Eine tragbare, am besten." #h1.zl.bereit
+    use batterie:
+      drop batterie
+      set lamp_battery
+      mika "Batterie rein. Das Lämpchen blinkt erwartungsvoll." #h1.zl.batt
+    use topf:
+      if not strom:
+        mika "Ohne Strom ist das nur ein Hut für den Topf." #h1.zl.topf0
+      else:
+        if not lamp_battery:
+          mika "Topf drunter, Schalter an ... nichts. Ohne Batterie wächst hier nur meine Geduld." #h1.zl.topf1
+        else:
+          clear lamp_battery
+          set lamp_used
+          grow topf
+          mika "Summ. Licht. Und der Keimling streckt sich, als hätte er eine ganze Nacht geschlafen." #h1.zl.topf2
+          mika "Er summt mit. Eine Melodie. Pflanzen summen nicht. Diese hier schon." #h1.zl.topf3
+
+  spot beet_a "Beet A" at 306,540 size 250,66 stand 430,650
+    planter light 1 heat 1
+    look:
+      if planted haus1.beet_a:
+        mika "In Beet A steckt mein Pflanzschild. Hier drin wächst es sicher, aber nützt es hier auch?" #h1.ba.look2
+      else:
+        mika "Beet A. Gute Erde, Licht von oben. Was hier wächst, bleibt aber in Haus 1." #h1.ba.look
+
+  spot beet_b "Beet B" at 746,560 size 250,66 stand 870,670
+    planter light 1 heat 1
+    look:
+      if planted haus1.beet_b:
+        mika "In Beet B wächst jetzt was. Ordentlich beschriftet. Gernot wäre stolz." #h1.bb.look2
+      else:
+        mika "Beet B. Genau wie Beet A, nur mit B." #h1.bb.look
+
+  spot werkbank "Werkbank" at 930,300 size 300,240 stand 1080,580
+    look:
+      if got_schaufel:
+        mika "Töpfe, Töpfe, Töpfe. Ein Paradies für Leute, die Töpfe mögen." #h1.wb.look2
+      else:
+        mika "Eine Werkbank mit Töpfen und einer kleinen Schaufel." #h1.wb.look
+    use:
+      if not got_schaufel:
+        set got_schaufel
+        take schaufel
+        mika "Eine Pflanzschaufel. Damit kann ich ausgraben, was am falschen Ort steckt." #h1.wb.take
+      else:
+        mika "Die Töpfe lasse ich stehen. Ich habe schon einen, und der summt." #h1.wb.leer
+
+  exit hof "Zum Hof" at 0,280 size 60,440 stand 60,620 to hof.haus1

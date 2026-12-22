@@ -311,6 +311,7 @@ export const ICONS = {
   'topf-s0': () => pot(1),
   'topf-s1': () => pot(2),
   'topf-s2': () => pot(3),
+  'topf-s3': () => { const a = pot(3); a.ell(50, 8, 7, 7, C.ochre, { sh: true }); a.ell(50, 8, 3, 3, C.red); return a; },
   thermoskanne: () => { const a = icon();
     a.rect(36, 24, 28, 66, '#5d7a6e', { rx: 6, sh: true, shx: 3, shy: 3 });
     a.rect(34, 12, 32, 16, C.red, { rx: 3 });

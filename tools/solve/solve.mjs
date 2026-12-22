@@ -10,9 +10,17 @@ export function cosmetic(game) {
   const walk = (x, f) => { if (Array.isArray(x)) x.forEach(y => walk(y, f)); else if (x && typeof x === 'object') { f(x); Object.values(x).forEach(y => walk(y, f)); } };
   walk(game, o => { if ((o.op === 'set' || o.op === 'clear') && o.f) all.add(o.f); if (o.t === 'flag') all.add(o.f); });
   const flags = new Set(all);
+  let items;
+  // Gegenstände ohne Wirkung auf den Weg: freiwilliges Pflanzgut und Werkzeug zum Ausgraben.
+  // Sie zählen nur, solange ein Text von ihnen abhängt (has in einer Bedingung mit gleichem Ergebnis).
+  items = new Set(Object.entries(game.items).filter(([id, it]) =>
+    it.digs || Object.values(game.plants).some(p => !p.fixed && p.seed === id)).map(([id]) => id));
+  for (const sc of Object.values(game.scenes)) for (const sp of sc.spots) for (const i of Object.keys(sp.useItem)) items.delete(i);
+  for (const c of game.combines) { items.delete(c.a); items.delete(c.b); }
   const strip = list => list.flatMap(st => {
     if (st.op === 'say') return [];
     if ((st.op === 'set' || st.op === 'clear') && flags.has(st.f)) return [];
+    if ((st.op === 'take' || st.op === 'drop') && items?.has(st.item)) return [];
     if (st.op === 'if') {
       const t = strip(st.then), e = strip(st.else);
       if (onlyCosmetic(st.cond) && JSON.stringify(t) === JSON.stringify(e)) return t;
@@ -21,7 +29,7 @@ export function cosmetic(game) {
     if (st.op === 'choose') return [{ ...st, opts: st.opts.map(o => ({ ...o, body: strip(o.body) })) }];
     return [st];
   });
-  const onlyCosmetic = c => c.t === 'flag' ? flags.has(c.f) : c.t === 'not' ? onlyCosmetic(c.c) : c.t === 'and' ? c.a.every(onlyCosmetic) : false;
+  const onlyCosmetic = c => c.t === 'flag' ? flags.has(c.f) : c.t === 'has' ? items.has(c.item) : c.t === 'not' ? onlyCosmetic(c.c) : (c.t === 'and' || c.t === 'or') ? c.a.every(onlyCosmetic) : false;
   for (let changed = true; changed;) {
     changed = false;
     const used = new Set();
@@ -29,36 +37,56 @@ export function cosmetic(game) {
     const lists = [];
     walk(game, o => { for (const k of ['then', 'else', 'body', 'look', 'use', 'onEnter', 'onPlant', 'onWater']) if (Array.isArray(o[k])) lists.push(o[k]); if (o.useItem) lists.push(...Object.values(o.useItem)); });
     lists.push(...Object.values(game.dialogs));
-    const mark = c => walk(c, o => { if (o.t === 'flag') used.add(o.f); });
+    const mark = c => walk(c, o => { if (o.t === 'flag') used.add(o.f); if (o.t === 'has') used.add('item:' + o.item); });
     for (const l of lists) walk(strip(l), o => { if (o.op === 'if') mark(o.cond); });
-    walk(game, o => { if (o.when) mark(o.when); if (o.opts) o.opts.forEach(op => op.cond && mark(op.cond)); });
+    walk(game, o => { if (o.when && !o.art) mark(o.when); if (o.opts) o.opts.forEach(op => op.cond && mark(op.cond)); });
     for (const f of [...flags]) if (used.has(f)) { flags.delete(f); changed = true; }
+    for (const i of [...items]) if (used.has('item:' + i)) { items.delete(i); changed = true; }
   }
   // Auswahl-Optionen: „used“ zählt nur bei once mit Wirkung
   const opts = new Set();
   walk(game, o => { if (o.opts) for (const op of o.opts) { const b = strip(op.body); if (!op.once || b.length === 0 || (b.length === 1 && b[0].op === 'again')) opts.add(op.id); } });
-  return { flags, opts };
+  // Handler, die nach dem Streichen leer sind, ändern nichts am Fortschritt
+  const noop = list => !list || strip(list).length === 0;
+  return { flags, opts, items, noop };
 }
 
 let cos = null;
 const key = s => {
   const f = Object.keys(s.flags).filter(k => !cos.flags.has(k)).sort();
+  const inv = s.inv.filter(i => !cos.items.has(i)).sort();
   const u = Object.keys(s.used).filter(k => !cos.opts.has(k)).sort();
   const p = Object.fromEntries(Object.entries(s.planters).map(([k, v]) => [k, [v.plant, v.stage, Math.min(v.water, 1)]]));
-  return JSON.stringify([s.scene, f, [...s.inv].sort(), p, s.dialog, u, s.nights, s.finished]);
+  return JSON.stringify([s.scene, f, inv, p, s.dialog, u, s.nights, s.chapter, s.finished]);
 };
 
-export function actions(game, s) {
+// Freiwilliges Pflanzgut (Pflanzen ohne „fixed“): Pflanzen, Gießen und Ausgraben an Pflanzstellen
+// in Szenen ändern den Weg durch das Kapitel nicht. Der Löser lässt diese Aktionen weg
+// (plants: false), sonst wächst die Zahl der Zustände mit jeder Pflanzstelle stark an.
+// Die Zufallsläufe (coverage) nehmen sie mit.
+const optionalSeeds = game => new Set(Object.values(game.plants).filter(p => !p.fixed).map(p => p.seed));
+
+export function actions(game, s, { plants = true } = {}) {
   if (s.finished) return [];
   if (s.dialog) return visibleOptions(game, s).map(o => ({ t: 'choose', id: o.id }));
+  const seeds = plants ? new Set() : optionalSeeds(game);
+  const skip = (item, sp) => seeds.has(item) || (!plants && sp?.planter && (game.items[item].waters || game.items[item].digs));
+  const isSeed = i => Object.values(game.plants).some(p => p.seed === i);
+  // Aktionen ohne Regel enden mit einer Ersatzzeile und ändern nichts: weglassen
+  const hasRule = (item, sp) => sp.useItem[item] || (sp.planter && (isSeed(item) || game.items[item].waters || game.items[item].digs));
+  const pairRule = (a, b) => game.combines.some(c => (c.a === a && c.b === b) || (c.a === b && c.b === a))
+    || [[a, b], [b, a]].some(([x, y]) => game.items[y].planter && (isSeed(x) || game.items[x].waters));
   const out = [];
+  const noop = !plants && cos ? cos.noop : () => false;
   for (const sp of game.scenes[s.scene].spots) {
-    out.push({ t: 'look', spot: sp.id }, { t: 'use', spot: sp.id });
-    for (const item of s.inv) out.push({ t: 'useItem', item, spot: sp.id });
+    if (!noop(sp.look)) out.push({ t: 'look', spot: sp.id });
+    if (!(noop(sp.use) && !sp.to && (sp.use || noop(sp.look)))) out.push({ t: 'use', spot: sp.id });
+    for (const item of s.inv) if (!skip(item, sp) && hasRule(item, sp)) out.push({ t: 'useItem', item, spot: sp.id });
   }
   for (const a of s.inv) {
-    out.push({ t: 'lookItem', item: a }, { t: 'useInv', item: a });
-    for (const b of s.inv) if (a < b) out.push({ t: 'combine', a, b });
+    if (!noop(game.items[a].look)) out.push({ t: 'lookItem', item: a });
+    if (!noop(game.items[a].use ?? game.items[a].look)) out.push({ t: 'useInv', item: a });
+    for (const b of s.inv) if (a < b && !seeds.has(a) && !seeds.has(b) && pairRule(a, b)) out.push({ t: 'combine', a, b });
   }
   return out;
 }
@@ -72,16 +100,25 @@ export function solve(game, { limit = 200000 } = {}) {
   const nodes = new Map([[key(start), { s: start, prev: null, act: null, next: new Set() }]]);
   const queue = [key(start)];
   let finishKey = null;
+  // Kapitelgrenzen: Ein Kapitel nimmt nur Gegenstände und Pflanzen mit (spiel.md, Kapitel 4, Regel 7).
+  // Darum geht die Suche ab jedem Kapitelbeginn nur von einem Zustand aus weiter.
+  const chapterStart = {};
   for (let qi = 0; qi < queue.length; qi++) {
     if (nodes.size > limit) throw new Error(`Mehr als ${limit} Zustände`);
     const k = queue[qi], node = nodes.get(k);
-    for (const a of actions(game, node.s)) {
+    for (const a of actions(game, node.s, { plants: false })) {
       const { state, events } = step(game, node.s, a);
       if (events.some(e => e.t === 'error')) continue;
+      // Kalles Auswahl ändert nur die Hinweisstufe, nicht den Fortschritt
+      if (state.dialog?.hint) continue;
       for (const e of events) if (e.t === 'say') shown.add(e.id);
       // Erledigte Ziele müssen erledigt bleiben
       for (const g of doneGoals(game, node.s)) if (!doneGoals(game, state).includes(g)) undone.add(g);
-      const k2 = key(state);
+      let k2 = key(state);
+      if ((state.chapter ?? 0) > (node.s.chapter ?? 0) && !state.finished) {
+        if (chapterStart[state.chapter]) { node.next.add(chapterStart[state.chapter]); continue; }
+        chapterStart[state.chapter] = k2;
+      }
       node.next.add(k2);
       if (!nodes.has(k2)) {
         nodes.set(k2, { s: state, prev: k, act: a, next: new Set() });
@@ -111,25 +148,33 @@ export function solve(game, { limit = 200000 } = {}) {
   for (const b of goalIds) before[b] = goalIds.filter(a => a !== b && doneSets.every(d => !d.has(b) || d.has(a)) && doneSets.some(d => d.has(a) && !d.has(b)));
   return {
     states: nodes.size, solvable: !!finishKey, path, deadEnds, finals: all.filter(s => s.finished),
-    unreachedGoals: goalIds.filter(g => !reached.has(g)), neverOpen, noHint, undone: [...undone], before, shown,
+    unreachedGoals: goalIds.filter(g => !reached.has(g)), neverOpen, noHint, undone: [...undone], before, shown, all,
   };
 }
 
 // Ausweichweg: Dieselbe Suche, aber keine Pflanze kann wachsen. Das Spiel muss trotzdem lösbar sein.
 export function solveWithoutGrowth(game) {
   const g = structuredClone(game);
-  for (const p of Object.values(g.plants)) p.stages = 0;
+  for (const p of Object.values(g.plants)) if (!p.fixed) p.stages = 0; // der Sämling wächst immer
   return solve(g);
 }
 
 // Abdeckung: feste Zufallsläufe sammeln alle gezeigten Texte, auch bei zweiten Besuchen
-export function coverage(game, { walks = 400, len = 120, seed = 7 } = {}) {
+// starts: Zustände aus dem Löser als Startpunkte (sonst erreichen die Läufe spätere Kapitel kaum)
+export function coverage(game, { walks = 400, len = 120, seed = 7, starts = null } = {}) {
   let x = seed;
   const rnd = () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; };
   const shown = new Set();
+  // Der Löser fasst Zustände mit und ohne freiwilliges Pflanzgut zusammen. Ab Kapitel 1
+  // starten die Läufe darum auch mit allem Pflanzgut im Gepäck.
+  if (starts?.length) {
+    const seeds = [...optionalSeeds(game)];
+    starts = starts.flatMap(s => (s.chapter ?? 0) >= 1 && !s.dialog ? [s, { ...structuredClone(s), inv: [...new Set([...s.inv, ...seeds])] }] : [s]);
+  }
   for (let w = 0; w < walks; w++) {
-    let { state: s, events } = begin(game, newState(game));
-    events.forEach(e => e.t === 'say' && shown.add(e.id));
+    let s;
+    if (starts?.length) s = starts[Math.floor(rnd() * starts.length)];
+    else { const b = begin(game, newState(game)); s = b.state; b.events.forEach(e => e.t === 'say' && shown.add(e.id)); }
     for (let i = 0; i < len && !s.finished; i++) {
       const acts = actions(game, s);
       const r = step(game, s, acts[Math.floor(rnd() * acts.length)]);
@@ -145,7 +190,7 @@ export function unusedTexts(game, texts, shown) {
   const exempt = new Set(Object.values(game.lines).flat().map(l => l.id));
   // Hinweistexte prüft der Löser über „Ziel ist irgendwo offen“
   for (const g of Object.values(game.goals ?? {})) g.hints.forEach(h => exempt.add(h));
-  return Object.keys(texts).filter(id => /^[a-z]/.test(id) && !/^(item|plant|scene|spot|goal)\./.test(id) && !exempt.has(id) && !shown.has(id));
+  return Object.keys(texts).filter(id => /^[a-z]/.test(id) && !/^(item|plant|scene|spot|goal|book|chapter)\./.test(id) && !exempt.has(id) && !shown.has(id));
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -154,10 +199,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const t0 = Date.now();
   const r = solve(game);
   console.log(`Textschalter (ohne Einfluss): ${[...cosmetic(game).flags].join(', ')}`);
+  console.log(`Gegenstände ohne Einfluss auf den Weg: ${[...cosmetic(game).items].join(', ')}`);
   console.log(`Zustände: ${r.states}, lösbar: ${r.solvable}, Sackgassen: ${r.deadEnds.length}, Zeit: ${Date.now() - t0} ms`);
   const alt = solveWithoutGrowth(game);
   const texts = JSON.parse(fs.readFileSync(new URL('../../src/gen/de.json', import.meta.url)));
-  const cov = coverage(game);
+  const cov = coverage(game, { starts: r.all, walks: 1500, len: 80 });
   r.shown.forEach(id => cov.add(id));
   const unused = unusedTexts(game, texts, cov);
   console.log(`Ausweichweg ohne Wachstum: ${alt.solvable ? 'lösbar' : 'NICHT lösbar'}`);

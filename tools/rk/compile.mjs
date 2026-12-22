@@ -30,7 +30,7 @@ const STR = /"((?:[^"\\]|\\.)*)"/;
 const ID = '[a-z0-9_]+';
 
 export function compile(files) {
-  const game = { start: null, items: {}, plants: {}, combines: [], scenes: {}, dialogs: {}, lines: {}, goals: {} };
+  const game = { start: null, items: {}, plants: {}, combines: [], scenes: {}, dialogs: {}, lines: {}, goals: {}, chapters: {} };
   const texts = {};
   const errors = [];
   const refs = []; // spätere Prüfung von Verweisen
@@ -45,12 +45,15 @@ export function compile(files) {
   // ---------- Bedingungen ----------
   function cond(n, s) {
     s = s.trim();
+    if (s.includes(' or ')) return { t: 'or', a: s.split(' or ').map(x => cond(n, x)) };
     if (s.includes(' and ')) return { t: 'and', a: s.split(' and ').map(x => cond(n, x)) };
     let m;
     if ((m = s.match(/^not (.+)$/))) return { t: 'not', c: cond(n, m[1]) };
     if ((m = s.match(new RegExp(`^has (${ID})$`)))) { ref(n, 'item', m[1]); return { t: 'has', item: m[1] }; }
     if ((m = s.match(/^(planted|watered) ([a-z0-9_.]+)$/))) { ref(n, 'planter', m[2]); return { t: m[1], p: m[2] }; }
     if ((m = s.match(/^stage ([a-z0-9_.]+) >= (\d+)$/))) { ref(n, 'planter', m[1]); return { t: 'stage', p: m[1], n: +m[2] }; }
+    if ((m = s.match(new RegExp(`^holds ([a-z0-9_.]+) (${ID})$`)))) { ref(n, 'planter', m[1]); ref(n, 'plant', m[2]); return { t: 'holds', p: m[1], plant: m[2] }; }
+    if ((m = s.match(/^chapter >= (\d)$/))) return { t: 'chapter', n: +m[1] };
     if ((m = s.match(new RegExp(`^(${ID})$`)))) return { t: 'flag', f: m[1] };
     err(n, `Unbekannte Bedingung: ${s}`);
     return { t: 'flag', f: '__error' };
@@ -81,6 +84,8 @@ export function compile(files) {
       if ((m = t.match(new RegExp(`^go (${ID})\\.(${ID})$`)))) { ref(n, 'entry', `${m[1]}.${m[2]}`); out.push({ op: 'go', scene: m[1], entry: m[2] }); continue; }
       if ((m = t.match(new RegExp(`^plant (${ID}) in ([a-z0-9_.]+)$`)))) { ref(n, 'item', m[1]); ref(n, 'planter', m[2]); out.push({ op: 'plant', seed: m[1], p: m[2] }); continue; }
       if ((m = t.match(/^water ([a-z0-9_.]+)$/))) { ref(n, 'planter', m[1]); out.push({ op: 'water', p: m[1] }); continue; }
+      if ((m = t.match(/^grow ([a-z0-9_.]+)$/))) { ref(n, 'planter', m[1]); out.push({ op: 'grow', p: m[1] }); continue; }
+      if ((m = t.match(/^chapter (\d)$/))) { out.push({ op: 'chapter', n: +m[1] }); continue; }
       if (['night', 'finish', 'end', 'hint'].includes(t)) { out.push({ op: t }); continue; }
       if (t === 'again') { if (!ctx.option) err(n, '„again“ geht nur in einer Auswahl'); out.push({ op: 'again' }); continue; }
       if (t === 'choose:') {
@@ -124,6 +129,7 @@ export function compile(files) {
           else if (c.text === 'look:') it.look = handler(c);
           else if (c.text === 'use:') it.use = handler(c);
           else if (c.text === 'waters') it.waters = true;
+          else if (c.text === 'digs') it.digs = true;
           else if ((k = c.text.match(/^planter(.*)$/))) it.planter = planterOpts(c, k[1]);
           else err(c, `Unbekannt in item: ${c.text}`);
         }
@@ -140,6 +146,8 @@ export function compile(files) {
             const p = k[1].trim().split(' ');
             for (let i = 0; i < p.length; i += 2) pl.needs[p[i]] = +p[i + 1];
           } else if ((k = c.text.match(/^stages (\d)$/))) pl.stages = +k[1];
+          else if (c.text === 'fixed') pl.fixed = true;
+          else if ((k = c.text.match(new RegExp(`^book ${STR.source} #([a-z0-9_.]+)$`)))) { text(c, k[2], k[1]); pl.book = k[2]; }
           else if (c.text === 'on plant:') pl.onPlant = handler(c);
           else if (c.text === 'on water:') pl.onWater = handler(c);
           else err(c, `Unbekannt in plant: ${c.text}`);
@@ -160,6 +168,7 @@ export function compile(files) {
       }
       if ((m = t.match(new RegExp(`^scene (${ID}) ${STR.source}$`)))) { scene(n, m[1], m[2]); continue; }
       if ((m = t.match(new RegExp(`^goal (${ID}) ${STR.source}$`)))) { goal(n, m[1], m[2]); continue; }
+      if ((m = t.match(new RegExp(`^chapter (\\d) ${STR.source}$`)))) { text(n, `chapter.${m[1]}`, m[2]); game.chapters[m[1]] = true; continue; }
       err(n, `Unbekannter Block: ${t}`);
     }
   }
@@ -167,11 +176,12 @@ export function compile(files) {
   // Ziel: Grundlage für Hinweise und Graph. Reihenfolge der Ziele = Reihenfolge im Skript.
   function goal(n, id, name) {
     if (game.goals[id]) err(n, `Ziel doppelt: ${id}`);
-    const g = { open: null, done: null, hints: [] };
+    const g = { open: null, done: null, hints: [], chapter: 0 };
     text(n, `goal.${id}`, name);
     for (const c of n.children) {
       let k;
-      if ((k = c.text.match(/^open when (.+)$/))) g.open = cond(c, k[1]);
+      if ((k = c.text.match(/^chapter (\d)$/))) g.chapter = +k[1];
+      else if ((k = c.text.match(/^open when (.+)$/))) g.open = cond(c, k[1]);
       else if ((k = c.text.match(/^done when (.+)$/))) g.done = cond(c, k[1]);
       else if (c.text === 'hints:') {
         for (const h of c.children) {
@@ -210,7 +220,7 @@ export function compile(files) {
       else if ((m = t.match(/^walk ((?:\d+,\d+ ?)+)$/))) sc.walk = m[1].trim().split(' ').map(pt);
       else if ((m = t.match(/^depth (\d+) ([\d.]+) (\d+) ([\d.]+)$/))) sc.depth = m.slice(1).map(Number);
       else if ((m = t.match(new RegExp(`^entry (${ID}) (\\d+,\\d+)$`)))) sc.entries[m[1]] = pt(m[2]);
-      else if ((m = t.match(/^layer ([a-z0-9_-]+) when (.+?)(?: front (\d+))?$/))) sc.layers.push({ art: m[1], when: cond(c, m[2]), front: m[3] ? +m[3] : null });
+      else if ((m = t.match(/^layer ([a-z0-9_-]+)(?: when (.+?))?(?: front (\d+))?$/))) sc.layers.push({ art: m[1], when: m[2] ? cond(c, m[2]) : null, front: m[3] ? +m[3] : null });
       else if (t === 'on enter:') sc.onEnter = handler(c);
       else if ((m = t.match(new RegExp(`^(spot|exit) (${ID}) ${STR.source} at (\\d+,\\d+) size (\\d+,\\d+) stand (\\d+,\\d+)(?: to (${ID})\\.(${ID}))?$`)))) {
         const [, kind, sid, sname, at, size, stand, toS, toE] = m;
@@ -243,6 +253,7 @@ export function compile(files) {
     const { n, kind, id } = r;
     if (kind === 'item' && !game.items[id]) err(n, `Unbekannter Gegenstand: ${id}`);
     if (kind === 'dialog' && !game.dialogs[id]) err(n, `Unbekannter Dialog: ${id}`);
+    if (kind === 'plant' && !game.plants[id]) err(n, `Unbekannte Pflanze: ${id}`);
     if (kind === 'entry') {
       const [s, e] = id.split('.');
       if (!game.scenes[s]) err(n, `Unbekannte Szene: ${s}`);

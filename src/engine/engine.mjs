@@ -7,7 +7,7 @@ export function newState(game) {
   const s = {
     v: SAVE_VERSION, scene: game.start.scene, pos: [...game.scenes[game.start.scene].entries[game.start.entry]],
     flags: {}, inv: [], planters: {}, used: {}, dialog: null, nights: 0, finished: false, n: 0, entered: false,
-    hints: {}, hintCount: 0,
+    hints: {}, hintCount: 0, chapter: 0, book: [], hintLog: {},
   };
   return s;
 }
@@ -22,12 +22,15 @@ export function test(game, s, c) {
   if (!c) return true;
   switch (c.t) {
     case 'and': return c.a.every(x => test(game, s, x));
+    case 'or': return c.a.some(x => test(game, s, x));
     case 'not': return !test(game, s, c.c);
     case 'flag': return !!s.flags[c.f];
     case 'has': return s.inv.includes(c.item);
     case 'planted': return !!s.planters[c.p];
     case 'watered': return (s.planters[c.p]?.water ?? 0) >= 1;
     case 'stage': return (s.planters[c.p]?.stage ?? -1) >= c.n;
+    case 'holds': return s.planters[c.p]?.plant === c.plant;
+    case 'chapter': return (s.chapter ?? 0) >= c.n;
   }
   throw new Error(`Unbekannte Bedingung ${c.t}`);
 }
@@ -41,7 +44,7 @@ export function itemIcon(game, s, id) {
 
 // Ziele, die noch nicht erledigt und schon erreichbar sind (Reihenfolge wie im Skript)
 export function openGoals(game, s) {
-  return Object.entries(game.goals ?? {}).filter(([, g]) => !test(game, s, g.done) && test(game, s, g.open)).map(([id]) => id);
+  return Object.entries(game.goals ?? {}).filter(([, g]) => (g.chapter ?? 0) <= (s.chapter ?? 0) && !test(game, s, g.done) && test(game, s, g.open)).map(([id]) => id);
 }
 export function doneGoals(game, s) {
   return Object.entries(game.goals ?? {}).filter(([, g]) => test(game, s, g.done)).map(([id]) => id);
@@ -106,6 +109,8 @@ function op(game, s, ev, st) {
     case 'clear': delete s.flags[st.f]; return null;
     case 'take':
       if (!s.inv.includes(st.item)) { s.inv.push(st.item); ev.push({ t: 'take', item: st.item }); }
+      // Pflanzgut: Eintrag ins Pflanzenbuch
+      for (const [pid, pl] of Object.entries(game.plants)) if (pl.seed === st.item && !s.book.includes(pid)) { s.book.push(pid); ev.push({ t: 'book', plant: pid }); }
       return null;
     case 'drop':
       if (s.inv.includes(st.item)) { s.inv = s.inv.filter(i => i !== st.item); ev.push({ t: 'drop', item: st.item }); }
@@ -113,6 +118,12 @@ function op(game, s, ev, st) {
     case 'plant': plant(game, s, ev, st.seed, st.p); return null;
     case 'water': water(game, s, ev, st.p); return null;
     case 'night': night(game, s, ev); return null;
+    case 'grow': grow(game, s, ev, st.p); return null;
+    case 'chapter':
+      s.hintLog[s.chapter ?? 0] = s.hintCount;
+      s.chapter = st.n; s.hintCount = 0;
+      ev.push({ t: 'chapter', n: st.n });
+      return null;
     case 'finish': s.finished = true; s.dialog = null; ev.push({ t: 'finish' }); return 'stop';
     case 'go': return { go: st };
     case 'dialog': return { dialog: st.dialog };
@@ -151,6 +162,26 @@ function water(game, s, ev, p) {
   if (pt.water === 1) exec(game, s, ev, game.plants[pt.plant].onWater);
 }
 
+// Sofort um 1 Stufe wachsen (Zeitlampe)
+function grow(game, s, ev, p) {
+  const pt = s.planters[p];
+  if (!pt || pt.stage >= game.plants[pt.plant].stages) return;
+  pt.stage++;
+  ev.push({ t: 'grow', p, stage: pt.stage });
+}
+
+// Ausgraben: Pflanzgut zurück ins Gepäck, die Stufe geht verloren
+function dig(game, s, ev, p) {
+  const pt = s.planters[p];
+  if (!pt || game.plants[pt.plant].fixed) { pick(game, s, ev, 'nope'); return; }
+  delete s.planters[p];
+  const seed = game.plants[pt.plant].seed;
+  s.inv.push(seed);
+  ev.push({ t: 'dig', p, plant: pt.plant });
+  ev.push({ t: 'take', item: seed });
+  if (game.lines.dig) pick(game, s, ev, 'dig');
+}
+
 // Nacht: Pflanzen wachsen um eine Stufe, wenn Licht, Wasser und Wärme reichen.
 // Sonst schmollen sie. Danach trocknet die Erde.
 function night(game, s, ev) {
@@ -159,7 +190,8 @@ function night(game, s, ev) {
   for (const [p, pt] of Object.entries(s.planters)) {
     const pl = game.plants[pt.plant], env = planterOf(game, p);
     const have = { water: pt.water, light: env.light, heat: env.heat };
-    const ok = ['water', 'light', 'heat'].every(k => have[k] >= pl.needs[k]);
+    // fixed: wächst in jeder Nacht (der Sämling, spiel.md Kapitel 5)
+    const ok = pl.fixed || ['water', 'light', 'heat'].every(k => have[k] >= pl.needs[k]);
     if (ok && pt.stage < pl.stages) { pt.stage++; ev.push({ t: 'grow', p, stage: pt.stage }); }
     else if (!ok) ev.push({ t: 'sulk', p, missing: ['water', 'light', 'heat'].filter(k => have[k] < pl.needs[k]) });
     pt.water = 0;
@@ -296,6 +328,7 @@ export function step(game, state, action) {
         if (sp.useItem[item]) run(game, s, ev, sp.useItem[item]);
         else if (sp.planter && Object.values(game.plants).some(p => p.seed === item)) plant(game, s, ev, item, pref);
         else if (sp.planter && game.items[item].waters) water(game, s, ev, pref);
+        else if (sp.planter && game.items[item].digs) dig(game, s, ev, pref);
         else pick(game, s, ev, 'nope');
       }
       break;

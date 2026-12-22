@@ -48,7 +48,9 @@ item ausweis "Besucherausweis"
 plant saemling "Sämling"
   seed samen
   needs water 1
-  stages 2
+  stages 3
+  fixed
+  book "Der Samen aus der Kiste. Warm, schwer und ungeduldig. Er wächst jede Nacht, egal was passiert." #book.saemling
   on plant:
     mika "Rein mit dir. Wachse ordentlich, ich hab keine Ahnung von Pflanzen." #pl.saem.plant
   on water:

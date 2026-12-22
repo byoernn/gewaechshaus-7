@@ -1,6 +1,6 @@
 # Dokumentation
 
-Stand: 22.12.2026 · Status: Design abgenommen (M0), Prototyp abgenommen (M1), Werkzeuge abgenommen (M2). Nächster Meilenstein: M3 Prolog und Kapitel 1
+Stand: 22.12.2026 · Status: Design abgenommen (M0), Prototyp abgenommen (M1), Werkzeuge abgenommen (M2). Probefassung mit Prolog und Kapitel 1 abgenommen (M3). Nächster Meilenstein: M4 Kapitel 2
 
 Bisheriger Arbeitstitel: Pflanzen-Adventure.
 
@@ -10,6 +10,7 @@ Bisheriger Arbeitstitel: Pflanzen-Adventure.
 | [architektur.md](architektur.md) | Architektur nach arc42 |
 | [rankenskript.md](rankenskript.md) | Referenz der Skriptsprache, Stand M2 |
 | [graph.md](graph.md) | Rätselgraph, erzeugt mit `npm run graph` |
+| [spieltest.md](spieltest.md) | Ablauf und Fragen für den ersten Spieltest |
 | [lizenzen.md](lizenzen.md) | Lizenzen aller Fremddateien (Schrift) |
 | [stil/](stil/) | Stilproben A Herbarium (gewählt), B Flach, C Tusche |
 | [schreibregeln.md](schreibregeln.md) | Verweis auf die Schreibregeln in `truegames-core` |
@@ -40,6 +41,7 @@ Quellen (abgerufen 22.12.2026): [itch.io wurzelwerkteam](https://wurzelwerkteam.
 - Katalog: neue Kategorie `abenteuer`, eingetragen in `truegames-catalog` am 22.12.2026. Bis zum Eintrag des Spiels zeigt die App sie leer.
 - Ablage: eigenes Repo `gewaechshaus-7`, privat.
 - Figuren und Namen gegen bekannte Werke geprüft, Ergebnis und Regeln in `spiel.md`, Kapitel 14.
+- M3 abgenommen am 22.12.2026: Prolog und Kapitel 1, Pflanzenbuch, Klänge, `truegames.progress` v1.
 - M2 abgenommen am 22.12.2026: Hinweise, Löser, Rätselgraph, Wegfindung, Spielstand, Entwickleransicht.
 - M1 abgenommen: Grafik der beiden Szenen, Gliederpuppe Mika und Bedienung. Knopf „Benutzen“ in der Gegenstandsansicht und Ziehen auf Mika bestätigt (`spiel.md`, Kapitel 8).
 - Bestätigt: Enden und Pflanzen (`spiel.md` 4 und 5), Rankenskript (`spiel.md` 10), Entscheidungen P1 bis P6 (`architektur.md` 9).
@@ -47,6 +49,6 @@ Quellen (abgerufen 22.12.2026): [itch.io wurzelwerkteam](https://wurzelwerkteam.
 ## Offene Punkte
 
 - [ ] Name: DPMA, EUIPO und Play Store auf „Gewächshaus 7“ und „Greenhouse 7“ prüfen (Inhaber).
-- [ ] Eine CC0-Musikschleife zur Probe auswählen (Risiko in `architektur.md`, Kapitel 11). Noch nicht erledigt.
-- [ ] Format `truegames.progress` v1 in `truegames-catalog` veröffentlichen. Erst dann schreibt das Spiel den Fortschritt (P23).
+- [ ] Musik: Quelle entscheiden (Inhaber). Möglich: CC0-Schleifen aus Sammlungen wie entschieden, oder eigene Musik, die das Spiel im Browser erzeugt wie die Klänge (P25).
+- [ ] Ersten Spieltest durchführen ([spieltest.md](spieltest.md)).
 

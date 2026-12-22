@@ -27,31 +27,25 @@ test('Löser: Prolog ist lösbar und hat keine Sackgassen', () => {
   assert.ok(r.solvable);
   assert.equal(r.deadEnds.length, 0);
   assert.ok(r.path.length >= 10);
-  // Jedes Ende: Sämling ist auf Stufe 1 gewachsen
-  for (const f of r.finals) assert.equal(f.planters.topf.stage, 1);
+  // Jedes Ende (nach Kapitel 1): Sämling hat 2 Nächte hinter sich, mit Zeitlampe 3 Stufen
+  for (const f of r.finals) assert.ok(f.planters.topf.stage >= 2);
 });
 
 test('Pflanze schmollt ohne Wasser und wächst mit Wasser', () => {
-  let s = start();
-  s.inv.push('samen', 'topf');
-  ({ s } = run(s, { t: 'combine', a: 'samen', b: 'topf' }));
-  assert.equal(s.planters.topf.plant, 'saemling');
-  // Nacht direkt auslösen: über eine Hilfsszene ist es einfacher, die Funktion über das Tor zu prüfen
-  const dry = structuredClone(s);
-  Object.assign(dry.flags, { gate_open: true });
-  dry.scene = 'tor';
-  // Ohne Wasser lässt das Skript Mika nicht durch das Tor
-  let r = step(game, dry, { t: 'use', spot: 'tor' });
-  assert.equal(r.state.finished, false);
-  s.inv.push('thermoskanne');
-  ({ s } = run(s, { t: 'combine', a: 'thermoskanne', b: 'topf' }));
-  assert.equal(s.planters.topf.water, 1);
-  s.scene = 'tor'; s.flags.gate_open = true;
-  r = step(game, s, { t: 'use', spot: 'tor' });
-  assert.ok(r.events.some(e => e.t === 'night'));
-  assert.ok(r.events.some(e => e.t === 'grow' && e.stage === 1));
-  assert.equal(r.state.planters.topf.water, 0, 'Erde trocknet über Nacht');
-  assert.ok(r.state.finished);
+  const night = (flagsWater) => {
+    let s = start();
+    s.scene = 'hof'; s.inv.push('sporen', 'thermoskanne');
+    ({ s } = run(s, { t: 'useItem', item: 'sporen', spot: 'ritze' }));
+    assert.equal(s.planters['hof.ritze'].plant, 'brummbovist');
+    for (let i = 0; i < flagsWater; i++) ({ s } = run(s, { t: 'useItem', item: 'thermoskanne', spot: 'ritze' }));
+    return step(game, s, { t: 'use', spot: 'gaeste' });
+  };
+  let r = night(1);
+  assert.ok(r.events.some(e => e.t === 'sulk' && e.p === 'hof.ritze' && e.missing.includes('water')));
+  r = night(2);
+  assert.ok(r.events.some(e => e.t === 'grow' && e.p === 'hof.ritze' && e.stage === 1));
+  assert.equal(r.state.planters['hof.ritze'].water, 0, 'Erde trocknet über Nacht');
+  assert.equal(r.state.chapter, 1);
 });
 
 test('Zu viel Wasser: Mika gießt nicht über Stufe 2', () => {
@@ -117,10 +111,11 @@ test('Hinweise: Stufen 1 bis 4, danach bleibt Stufe 4', () => {
   let s = start();
   Object.assign(s.flags, { sporn_called: true, knows_kalle: true, tor_seen: true, gate_open: true, entered_station: true });
   s.inv.push('funkgeraet');
-  // Nur das Ziel „kiste“ ist offen: weg, pfoertner und station sind erledigt
+  // Nur das Ziel „kiste“ ist offen: weg, pfoertner und station sind erledigt (gaeste hier ausgeblendet)
+  const g = structuredClone(game); delete g.goals.gaeste;
   const call = st => {
-    let r = step(game, st, { t: 'useInv', item: 'funkgeraet' });
-    r = step(game, r.state, { t: 'choose', id: 'fm.c2' });
+    let r = step(g, st, { t: 'useInv', item: 'funkgeraet' });
+    r = step(g, r.state, { t: 'choose', id: 'fm.c2' });
     return r;
   };
   const levels = [];
@@ -158,6 +153,6 @@ test('Löser: Ausweichweg, Ziele, Hinweise, Abdeckung der Texte', async () => {
   assert.deepEqual(r.neverOpen, []);
   assert.equal(r.noHint.length, 0);
   assert.deepEqual(r.undone, []);
-  const cov = coverage(game); r.shown.forEach(id => cov.add(id));
+  const cov = coverage(game, { starts: r.all, walks: 1500, len: 80 }); r.shown.forEach(id => cov.add(id));
   assert.deepEqual(unusedTexts(game, texts, cov), []);
 });

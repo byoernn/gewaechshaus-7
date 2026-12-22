@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720"><defs><filter id="tex" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .23 0 0 0 0 .18 0 0 0 0 .12 .55 0 0 0 -.18" result="n"/><feComposite in="n" in2="SourceAlpha" operator="in" result="nc"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="nc"/></feMerge></filter></defs>
+<g filter="url(#tex)"><g transform="translate(4 5)" opacity=".24"><ellipse cx="300" cy="400" rx="20" ry="12" fill="#3a2e22"/></g>
+<ellipse cx="300" cy="400" rx="20" ry="12" fill="#d8c9a4"/>
+<ellipse cx="296" cy="397" rx="6" ry="3" fill="#f7f4ea" opacity="0.6"/>
+<g transform="translate(4 5)" opacity=".24"><ellipse cx="330" cy="420" rx="16" ry="9.600000000000001" fill="#3a2e22"/></g>
+<ellipse cx="330" cy="420" rx="16" ry="9.600000000000001" fill="#d8c9a4"/>
+<ellipse cx="326.8" cy="417.6" rx="4.800000000000001" ry="2.4000000000000004" fill="#f7f4ea" opacity="0.6"/>
+<g transform="translate(4 5)" opacity=".24"><ellipse cx="316" cy="380" rx="14" ry="8.399999999999999" fill="#3a2e22"/></g>
+<ellipse cx="316" cy="380" rx="14" ry="8.399999999999999" fill="#d8c9a4"/>
+<ellipse cx="313.2" cy="377.9" rx="4.199999999999999" ry="2.0999999999999996" fill="#f7f4ea" opacity="0.6"/>
+<g transform="translate(4 5)" opacity=".24"><ellipse cx="350" cy="396" rx="18" ry="10.8" fill="#3a2e22"/></g>
+<ellipse cx="350" cy="396" rx="18" ry="10.8" fill="#d8c9a4"/>
+<ellipse cx="346.4" cy="393.3" rx="5.4" ry="2.7" fill="#f7f4ea" opacity="0.6"/></g>
+</svg>

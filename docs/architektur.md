@@ -50,19 +50,19 @@ Nicht Teil des Systems: Server-Logik, Anmeldung, `truegames-core`, `truegames-id
 
 ## 5. Bausteinsicht
 
-| Baustein | Ordner | Aufgabe | Stand M2 |
+| Baustein | Ordner | Aufgabe | Stand M3 |
 | --- | --- | --- | --- |
-| Skript | `script/` | `.rk`-Dateien, eine pro Szene oder Dialog, nach Kapiteln geordnet | Prolog: `script/prolog/` |
+| Skript | `script/` | `.rk`-Dateien, eine pro Szene oder Dialog, nach Kapiteln geordnet | `script/prolog/`, `script/station/` (Hof), `script/kapitel1/` |
 | Übersetzer | `tools/rk/` | Parser, Prüfungen, Ausgabe `game.json` und `de.json`, Vergabe fehlender Text-IDs | Syntax in [rankenskript.md](rankenskript.md); erzeugt `src/gen/`; `ids.mjs` vergibt Text-IDs |
-| Löser | `tools/solve/` | Breitensuche über Zustände, Berichte zu Sackgassen, Ausweichwegen, Enden | Lösbarkeit, Sackgassen, Ausweichweg ohne Wachstum, Ziele, Hinweise, Texte ohne Auftritt; erkennt Textschalter |
+| Löser | `tools/solve/` | Breitensuche über Zustände, Berichte zu Sackgassen, Ausweichwegen, Enden | Lösbarkeit, Sackgassen, Ausweichweg ohne Wachstum, Ziele, Hinweise, Texte ohne Auftritt; erkennt Textschalter; schneidet an Kapitelgrenzen (P24) |
 | Graph | `tools/graph/` | Zeichnet den Rätselgraphen als Mermaid aus `game.json` | aus den Zuständen des Lösers, Ausgabe `docs/graph.md` |
-| Interpreter | `src/engine/` | `step(state, action)`, Bedingungen, Wachstum, Ziele, Hinweise | vorhanden |
+| Interpreter | `src/engine/` | `step(state, action)`, Bedingungen, Wachstum, Ziele, Hinweise | vorhanden, dazu Kapitel, Zeitlampe (`grow`), Ausgraben, Pflanzenbuch |
 | Darstellung | `src/render/` | Canvas 2D, Szenenebenen, Gliederpuppen, Wachstums-Morph, Partikel | Szenen, Ebenen (auch vor Mika), Gliederpuppe, Hotspot-Anzeige, Ansicht der Lauffläche; ohne Morph und Partikel |
 | Eingabe | `src/input/` | Pointer Events, Tippen, langes Drücken, Ziehen, Tastatur | Tippen, Doppeltippen, langes Drücken, Rechtsklick, Leertaste; Ziehen in `src/main.mjs` |
 | Wegfindung | `src/walk/` | Laufflächen als Polygone, kürzester Weg (A* auf Sichtgraph) | kürzester Weg (Dijkstra) auf dem Sichtgraphen der inneren Ecken |
-| Oberfläche | `src/ui/`, `src/main.mjs` | Textfeld, Auswahlknöpfe, Inventarleiste, Menü, Pflanzenbuch, Protokoll | einklappbare Leiste, Entwickleransicht (`?dev`, `src/ui/dev.mjs`); ohne Pflanzenbuch, Protokoll, Einstellungen |
-| Ton | `src/audio/` | Web Audio: Musikschleifen, Klänge, Silbenlaute | fehlt |
-| Speicher | `src/save/` | Speicherplätze, Migration, Export und Import, `truegames.progress` | Migration (`migrate.mjs`), Meta (`meta.mjs`); ohne `truegames.progress` |
+| Oberfläche | `src/ui/`, `src/main.mjs` | Textfeld, Auswahlknöpfe, Inventarleiste, Menü, Pflanzenbuch, Protokoll | einklappbare Leiste, Entwickleransicht (`?dev`, `src/ui/dev.mjs`), Pflanzenbuch, Protokoll, Titelkarte je Kapitel, Schalter für Ton; ohne weitere Einstellungen |
+| Ton | `src/audio/` | Web Audio: Musikschleifen, Klänge, Silbenlaute | Silbenlaute je Figur und Klänge, im Browser erzeugt (P25); Musik fehlt |
+| Speicher | `src/save/` | Speicherplätze, Migration, Export und Import, `truegames.progress` | Migration (`migrate.mjs`), Meta (`meta.mjs`), `truegames.progress` v1 (`progress.mjs`) |
 | Texte | `src/i18n/` | `de.json` (erzeugt), `en.json` (übersetzt), `ui.de.json` (Oberfläche) | nur Deutsch |
 | Grafik | `tools/art/` | Bibliothek Herbarium und alle Zeichnungen als Code; erzeugt `public/art/` | vorhanden |
 | Stilproben | `tools/stilproben/` | Erzeugt die Probebilder in `docs/stil/` | vorhanden |
@@ -141,7 +141,9 @@ Daten des Spielstands: siehe [spiel.md](spiel.md), Kapitel 10.
 | P20 | 22.12.2026 | Schrift Caveat (OFL) lokal; in SVG-Grafiken eingebettet | SVG als Bild darf keine fremden Dateien laden | Text als Pfade (später möglich, siehe Kapitel 11) |
 | P21 | 22.12.2026 | Der Rätselgraph entsteht aus den Zuständen des Lösers, nicht aus Angaben im Skript | Graph und Spiel können nicht auseinanderlaufen | Abhängigkeiten von Hand (`after`) |
 | P22 | 22.12.2026 | Hinweistexte gelten als erreichbar, wenn ihr Ziel irgendwann offen ist; andere Texte prüfen feste Zufallsläufe | Die Breitensuche fasst zweite Besuche zusammen und sieht spätere Stufen nicht | Volle Suche mit allen Textschaltern: zu viele Zustände |
-| P23 | 22.12.2026 | `truegames.progress` erst schreiben, wenn das Format v1 im Katalog liegt | Die App liest den Schlüssel; ein geratenes Format kann sie stören | Vorläufiges eigenes Format |
+| P23 | 22.12.2026 | `truegames.progress` erst schreiben, wenn das Format v1 im Katalog liegt. Erledigt: Format in `truegames-catalog` auf `main` (Commit a8fbcef); Schreiber `src/save/progress.mjs` | Die App liest den Schlüssel; ein geratenes Format kann sie stören | Vorläufiges eigenes Format |
+| P24 | 22.12.2026 | Der Löser sucht ab jedem Kapitelbeginn nur von einem Zustand aus weiter. Freiwilliges Pflanzgut und die Schaufel zählen nicht zum Zustand; Pflanzen an Szenen-Pflanzstellen prüfen Zufallsläufe. | Kapitel 1 hatte sonst über 60.000 Zustände und 45 s Laufzeit, jetzt rund 4.500 und gut 1 s. Ein Kapitel nimmt nach Regel 7 nur Gegenstände und Pflanzen mit. | Volle Suche über alle Kapitel |
+| P25 | 22.12.2026 | Silbenlaute und Klänge erzeugt der Browser (Web Audio), keine Audiodateien | Eigene Arbeit, keine Lizenzfragen, kein Download | CC0-Klänge aus Sammlungen |
 
 ## 10. Qualitätsanforderungen
 
@@ -160,14 +162,14 @@ Alle Tests: [spiel.md](spiel.md), Kapitel 12.
 | --- | --- |
 | Grafikaufwand sprengt den Plan | M1 misst den Aufwand an 2 Szenen; schlichter Herbarium-Stil; Gliederpuppen statt Einzelbilder |
 | SVG-Grafik von Claude wirkt zu einfach oder uneinheitlich | Probe A als Vorlage; gemeinsame Bausteine (Paletten, Papiermuster, Figurenteile) in einer SVG-Bibliothek; Inhaber nimmt jede Szene ab |
-| Zustandsraum zu groß für den Löser | Löser arbeitet pro Kapitel; Positionen und reine Texte zählen nicht zum Zustand |
+| Zustandsraum zu groß für den Löser | Löser schneidet an Kapitelgrenzen; Positionen, reine Texte, freiwilliges Pflanzgut und Kalles Auswahl zählen nicht zum Zustand (P24) |
 | Humor wirkt in der Übersetzung nicht | Wortwitze je Sprache neu schreiben statt übersetzen; Spieltest auf Englisch |
 | Nähe zu bekannten Adventures in Figuren oder Witzen | Prüfung jeder Figur und jedes Ortes vor M3 gegen bekannte Werke; nur eigene Namen |
 | Name ist schon vergeben | Prüfung in DPMA, EUIPO und Play Store vor M0 |
-| CC0-Musik passt nicht zum Ton des Spiels | Früh in M1 eine Schleife pro Haus auswählen; Lizenzliste ab dem ersten Klang |
+| CC0-Musik passt nicht zum Ton des Spiels | Noch offen: Entscheidung des Inhabers zur Musik (docs/README.md) |
 | Geschichte ist lang, Motivation sinkt | Kapitel einzeln fertigstellen und spieltesten |
 | Die Schrift steckt in jeder SVG mit Text (je rund 68 KB) | M2: Text beim Bau in Pfade umwandeln oder Beschriftungen auf Canvas zeichnen |
-| Inventarleiste verdeckt den unteren Rand der Szene | Leiste wird durchscheinend, wenn Mika dahinter steht, und lässt sich einklappen |
+| Inventarleiste verdeckt den unteren Rand der Szene | Leiste wird durchscheinend, wenn Mika dahinter steht, und lässt sich einklappen. Hotspots und Ausgänge nicht in die linke untere Ecke legen (in M3 an Sonnenbeet und Ausgang von Haus 1 gefunden) |
 
 ## 12. Glossar
 
@@ -208,3 +210,7 @@ Alle Tests: [spiel.md](spiel.md), Kapitel 12.
 | Ersatzzeile | Allgemeine Antwort, wenn eine Aktion nichts bewirkt, zum Beispiel „Das klappt so nicht.“ |
 | Entwickleransicht | Tafel mit `?dev` in der Adresse: Szene springen, Merker und Gegenstände setzen, Lauffläche zeigen |
 | Rätselgraph | Bild der Ziele und ihrer Reihenfolge, erzeugt in `docs/graph.md` |
+| Kapitelgrenze | Übergang zum nächsten Kapitel mit `chapter N`. Danach zählen nur Gegenstände und Pflanzen aus dem alten Kapitel. |
+| Pflanzenbuch | Ansicht im Menü mit allen Pflanzen, deren Pflanzgut Mika gefunden hat |
+| Silbenlaut | Kurzer Ton je Buchstabe im Textfeld, eigene Tonhöhe je Figur |
+| Probefassung | Spielbarer Stand nach M3: Prolog und Kapitel 1 |

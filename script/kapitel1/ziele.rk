@@ -1,0 +1,37 @@
+# Ziele von Kapitel 1 und letztes Ziel des Prologs
+
+goal gaeste "Schlafen gehen"
+  open when entered_station
+  done when chapter >= 1
+  hints:
+    1 "Du bist drin? Dann ab ins Bett, es war ein langer Tag." #h.gaeste.1
+    2 "Gernot hat dir doch ein Zimmer gezeigt. Paragraf 7 oder so." #h.gaeste.2
+    3 "Das Gästezimmer ist im Pförtnerhaus, die Tür links im Hof." #h.gaeste.3
+    4 "Tipp im Hof auf die Tür „Gäste“ ganz links." #h.gaeste.4
+
+goal strom "Strom wieder anschalten"
+  chapter 1
+  done when strom
+  hints:
+    1 "Ohne Strom kein Funkraum. Wo würdest du in einer Station Strom suchen?" #h.strom.1
+    2 "Im Sicherungskasten in Haus 2 fehlt was. Und Gernot hebt wichtige Sachen gern gut auf." #h.strom.2
+    3 "Die Hauptsicherung liegt im Saatgutschrank in Haus 1. Der ist aber zugefroren. Was Warmes hilft." #h.strom.3
+    4 "Gieß Tee aus der Thermoskanne auf den Saatgutschrank, nimm die Sicherung und setz sie in Haus 2 in den Kasten." #h.strom.4
+
+goal gernot "Gernot überzeugen"
+  chapter 1
+  done when staff
+  hints:
+    1 "Gernot lässt nur Personal in den Funkraum. Frag ihn doch mal, wie man Personal wird." #h.gernot.1
+    2 "Ein Formular braucht einen Stift. Und eine Pflanze, die du selbst gezogen hast. Hast du eine?" #h.gernot.2
+    3 "In Haus 2 liegt ein Bleistift bei den Pflanzschildern. Und dein Keimling im Topf ist der Nachweis." #h.gernot.3
+    4 "Hol dir bei Gernot das Formular, zieh den Bleistift drauf und gib Gernot das ausgefüllte Formular." #h.gernot.4
+
+goal funkraum "Mit Sporn im Funkraum sprechen"
+  chapter 1
+  done when chapter >= 2
+  hints:
+    1 "Sporn wollte dich am großen Funkgerät sprechen. Was fehlt dir noch dafür?" #h.funkraum.1
+    2 "Der Kartenleser am Funkraum braucht Strom und einen Dienstausweis." #h.funkraum.2
+    3 "Mit Strom und Ausweis geht die Tür auf. Drinnen wartet das große Funkgerät." #h.funkraum.3
+    4 "Benutze im Funkraum das große Funkgerät. Wenn du fertig bist, sag Sporn, dass du schlafen gehst." #h.funkraum.4

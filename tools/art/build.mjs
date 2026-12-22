@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as S from './scenes.mjs';
+import * as K from './kapitel1.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const out = path.join(root, 'public/art');
@@ -17,6 +18,16 @@ total += write('hang-kiste-offen.svg', S.hangKisteOffen().svg({ texture: 'clip' 
 total += write('tor.svg', S.tor().svg({ title: 'Pförtnerhaus' }));
 total += write('tor-zu.svg', S.torZu().svg({ texture: 'clip' }));
 total += write('tor-offen.svg', S.torOffen().svg({ texture: 'clip' }));
+
+// Hof und Kapitel 1: Szenen mit Titel, Ebenen (Name in Kleinbuchstaben mit Bindestrich)
+const kebab = n => n.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+const SCENES1 = { hof: 'Hof', haus1: 'Haus 1', haus2: 'Haus 2', funkraum: 'Funkraum' };
+for (const [name, fn] of Object.entries(K)) {
+  if (typeof fn !== 'function') continue;
+  if (SCENES1[name]) total += write(`${name}.svg`, fn().svg({ title: SCENES1[name] }));
+  else total += write(`${kebab(name)}.svg`, fn().svg({ texture: 'clip' }));
+}
+for (const [name, fn] of Object.entries(K.ICONS1)) total += write(`items/${name}.svg`, fn().svg({ texture: 'clip', scale: 1 }));
 
 const parts = [];
 for (const name of S.MIKA_ORDER) {

@@ -6,12 +6,21 @@ Ein Pfeil von A nach B heißt: B ist in keinem erreichbaren Zustand ohne A erled
 
 ```mermaid
 flowchart TD
+  gaeste["Schlafen gehen"]
+  strom["Strom wieder anschalten"]
+  gernot["Gernot überzeugen"]
+  funkraum["Mit Sporn im Funkraum sprechen"]
   kiste["Die Kiste öffnen"]
   saat["Den Samen einpflanzen"]
   giessen["Den Samen gießen"]
   pfoertner["Am Pförtner vorbeikommen"]
   station["In die Station gehen"]
   weg["Den Weg zur Station finden"]
+  station --> gaeste
+  gaeste --> strom
+  gaeste --> gernot
+  strom --> funkraum
+  gernot --> funkraum
   kiste --> saat
   saat --> giessen
   weg --> pfoertner

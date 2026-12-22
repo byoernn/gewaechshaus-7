@@ -1,4 +1,4 @@
-# Rankenskript: Referenz (Stand M2)
+# Rankenskript: Referenz (Stand M3)
 
 Stand: 22.12.2026 · Gilt für den Übersetzer in `tools/rk/compile.mjs`.
 
@@ -20,6 +20,7 @@ Dieses Dokument beschreibt den Teil des Rankenskripts, den der Übersetzer heute
 | `start SZENE.EINGANG` | Startpunkt des Spiels |
 | `lines NAME` | Liste von Ersatzzeilen. Pflicht: `nope`, `nolook`, `occupied`, `wet`; mit Zielen auch `nohint` |
 | `goal ID "Name"` | Ziel mit Hinweisen von Kalle |
+| `chapter N "Titel"` | Titel von Kapitel N für die Titelkarte (0 = Prolog) |
 | `item ID "Name"` | Gegenstand |
 | `plant ID "Name"` | Pflanze |
 | `combine A B:` | Was passiert, wenn man A und B kombiniert (Reihenfolge egal) |
@@ -33,6 +34,7 @@ item topf "Anzuchttopf"
   icon topf            # Symbol in public/art/items/ (Standard: die ID)
   planter light 1 heat 1   # tragbare Pflanzstelle
   waters               # dieser Gegenstand gießt
+  digs                 # dieser Gegenstand gräbt aus (Schaufel)
   look:
     mika "…" #id
   use:                 # Knopf „Benutzen“ in der Ansicht, oder auf Mika ziehen
@@ -47,7 +49,9 @@ Eine tragbare Pflanzstelle zeigt im Inventar das Symbol `ICON-sSTUFE`, sobald et
 plant saemling "Sämling"
   seed samen               # Pflanzgut
   needs water 1            # Bedingungen, je 0 bis 2 (water, light, heat)
-  stages 2                 # höchste Stufe
+  stages 3                 # höchste Stufe
+  fixed                    # wächst jede Nacht ohne Bedingung, kann nicht ausgegraben werden
+  book "Text" #book.saemling   # Eintrag im Pflanzenbuch
   on plant:
     mika "…" #id
   on water:
@@ -138,8 +142,10 @@ dialog gernot_tor
 | `goto ID` | Im Dialog: zu einem anderen Dialog wechseln |
 | `go SZENE.EINGANG` | Szene wechseln |
 | `night` | Nacht: Pflanzen wachsen oder schmollen, die Erde trocknet |
+| `grow STELLE` | Pflanze wächst sofort um 1 Stufe (Zeitlampe) |
+| `chapter N` | Kapitel N beginnt: Titelkarte, Hinweiszähler für das neue Kapitel |
 | `hint` | Hinweis von Kalle (siehe `goal`) |
-| `finish` | Ende (im Prototyp: Ende des Prototyps) |
+| `finish` | Ende (in der Probefassung: Ende von Kapitel 1) |
 | `again` | In einer Auswahl: Auswahl erneut zeigen |
 | `end` | Dialog beenden |
 
@@ -150,26 +156,33 @@ dialog gernot_tor
 | `MERKER` | der Merker gesetzt ist |
 | `not X` | X nicht gilt |
 | `X and Y` | beide gelten |
+| `X or Y` | mindestens eine gilt (`and` bindet stärker) |
 | `has ID` | der Gegenstand im Inventar ist |
 | `planted STELLE` | in der Pflanzstelle etwas wächst |
 | `watered STELLE` | der Wasserstand mindestens 1 ist |
 | `stage STELLE >= N` | die Pflanze mindestens Stufe N hat |
+| `holds STELLE PFLANZE` | genau diese Pflanze in der Stelle wächst |
+| `chapter >= N` | das Spiel mindestens in Kapitel N ist |
 
 ## Feste Regeln der Engine
 
 - Gegenstand auf Pflanzstelle: Ist er Pflanzgut, pflanzt Mika. Gießt er, gießt Mika. Sonst kommt eine Zeile aus `nope`.
 - Pflanzgut auf belegte Stelle: Zeile aus `occupied`. Gießen bei Wasserstand 2: Zeile aus `wet`.
 - Nacht: Eine Pflanze wächst um 1 Stufe, wenn Wasser, Licht und Wärme jeweils mindestens den Bedarf erreichen. Sonst schmollt sie. Danach ist der Wasserstand 0.
+- Gegenstand mit `digs` auf Pflanzstelle: Mika gräbt aus. Das Pflanzgut kommt zurück ins Gepäck, die Stufe geht verloren. Pflanzen mit `fixed` gräbt sie nicht aus.
+- Nimmt Mika Pflanzgut, kommt die Pflanze ins Pflanzenbuch.
+- Ein Ziel mit `chapter N` gibt erst ab Kapitel N Hinweise.
 - Ersatzzeilen wechseln der Reihe nach. Es gibt keinen Zufall.
+- `layer ART` ohne `when` ist immer sichtbar.
 
 ## Abweichungen vom Beispiel in spiel.md
 
-| Beispiel in spiel.md | M1 |
+| Beispiel in spiel.md | Stand M3 |
 | --- | --- |
 | `art gh1.svg`, `walk gh1.walk` | `art gh1` ohne Endung, Lauffläche als Punktliste direkt im Skript |
 | `spot … at X,Y size B,H` | zusätzlich `stand X,Y` (Standpunkt) |
 | `exit yard "Zum Hof" at 40,500 to …` | `exit` braucht `size` und `stand` wie ein Hotspot |
-| `music` | noch nicht umgesetzt (M3, mit der ersten CC0-Schleife) |
+| `music` | noch nicht umgesetzt: wartet auf die Entscheidung zur Musik (docs/README.md) |
 | `goal … via plant …`, `via alt …` | noch nicht umgesetzt: Der Löser prüft den Ausweichweg für das ganze Spiel ohne Wachstum (M3: je Ziel) |
 | `hint goal` im Hotspot | ersetzt durch die Anweisung `hint` und `open when` im Ziel |
 | fehlende Text-IDs vergibt `tools/rk-ids` | Werkzeug heißt `tools/rk/ids.mjs`; der Übersetzer meldet fehlende IDs als Fehler |

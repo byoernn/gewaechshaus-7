@@ -16,7 +16,7 @@ export function el(tag, attrs = {}, ...kids) {
 let sayState = null;
 export const sayActive = () => !!sayState;
 
-export function say(who, text, { choice = false, cps = 55 } = {}) {
+export function say(who, text, { choice = false, cps = 55, onChar = null } = {}) {
   const box = $('say');
   box.hidden = false;
   box.classList.toggle('choice', choice);
@@ -29,7 +29,8 @@ export function say(who, text, { choice = false, cps = 55 } = {}) {
     const step = now => {
       if (sayState !== st) return;
       if (st.full) return;
-      const n = cps >= 999 ? text.length : Math.floor((now - st.t0) / 1000 * cps);
+      const n = Math.min(text.length, cps >= 999 ? text.length : Math.floor((now - st.t0) / 1000 * cps));
+      if (onChar) for (let i = out.textContent.length; i < n; i++) onChar(text[i]);
       out.textContent = text.slice(0, n);
       if (n >= text.length) st.full = true; else requestAnimationFrame(step);
     };

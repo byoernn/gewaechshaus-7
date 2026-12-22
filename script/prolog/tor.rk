@@ -62,10 +62,6 @@ scene tor "Pförtnerhaus"
           else:
             mika "Na dann. Auf in die Station." #tor.to.los
             set entered_station
-            night
-            sporn "Kilo-Lima? Sind Sie drin? Gut. Schlafen Sie. Morgen beginnt die Arbeit." #tor.nacht1
-            mika "Und der Samen?" #tor.nacht2
-            sporn "Schauen Sie morgen früh in den Topf. Gute Nacht." #tor.nacht3
-            finish
+            go hof.vom_tor
 
   exit zurueck "Zurück zum Hang" at 0,460 size 140,250 stand 50,652 to hang.from_tor

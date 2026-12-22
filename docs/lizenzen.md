@@ -2,7 +2,7 @@
 
 Das Spiel verwendet nur Dateien mit freier Lizenz (CC0 oder SIL Open Font License). CC BY ist ausgeschlossen. Ein Test (`test/assets.test.mjs`) prüft, dass jede Datei in `public/fonts/`, `public/audio/` und `public/vendor/` hier steht.
 
-Grafiken, Texte und Code sind eigene Arbeit des Projekts.
+Grafiken, Texte, Code, Silbenlaute und Klänge sind eigene Arbeit des Projekts. Die Klänge erzeugt der Browser zur Laufzeit (`src/audio/sound.mjs`), es gibt keine Audiodateien.
 
 | Datei | Werk | Urheber | Lizenz | Quelle |
 | --- | --- | --- | --- | --- |

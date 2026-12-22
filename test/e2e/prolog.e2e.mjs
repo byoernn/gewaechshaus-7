@@ -169,19 +169,91 @@ try {
   check((await state()).planters.topf.water === 1, 'Topf gegossen');
 
   st = await useSpot('tor');
+  check((await state()).scene === 'hof', 'Mika ist im Hof');
+  await shot('hof');
+  st = await useSpot('gaeste');
   check(st.card, 'Nacht-Karte erscheint');
   await page.waitForTimeout(700);
   await shot('nacht');
   check((await state()).planters.topf.stage === 1, 'Sämling ist über Nacht gewachsen');
   await page.locator('#card button').click();
   st = await settle();
-  check(st.card && (await state()).finished, 'Ende des Prototyps erreicht');
-  await page.waitForTimeout(700);
+  check(st.card && (await page.locator('#card h2').textContent()) === 'Anzucht', 'Titelkarte Kapitel 1');
+  await page.locator('#card button').click();
+  st = await settle();
+  check((await state()).chapter === 1, 'Kapitel 1 beginnt');
+
+  // Kapitel 1: Strom
+  await useSpot('haus1');
+  check((await state()).scene === 'haus1', 'In Haus 1');
+  await drag('thermoskanne', { spot: 'schrank' });
+  check((await state()).flags.schrank_open, 'Tee taut den Schrank auf');
+  await useSpot('schrank'); await useSpot('schrank'); await useSpot('werkbank');
+  check(await has('sicherung') && await has('leiterling_samen') && await has('schaufel'), 'Sicherung, Samen und Schaufel');
+  await shot('haus1');
+  await useSpot('hof'); await useSpot('haus2');
+  await useSpot('pilz'); await useSpot('korb'); await useSpot('schilder');
+  check(await has('sporen') && await has('knolle') && await has('bleistift'), 'Sporen, Knolle und Bleistift');
+  await drag('sicherung', { spot: 'kasten' });
+  check((await state()).flags.strom, 'Strom ist an');
+  await shot('haus2');
+  await useSpot('hof');
+
+  // Gernot überzeugen
+  st = await useSpot('gernot');
+  st = await choose('Ich muss in den Funkraum');
+  st = await choose('Wie wird man Personal');
+  st = await choose('Ich muss weiter');
+  check(await has('formular'), 'Formular von Gernot');
+  await drag('formular', { item: 'bleistift' });
+  check(await has('formular_voll'), 'Formular ausgefüllt');
+  await drag('formular_voll', { spot: 'gernot' });
+  check((await state()).flags.staff && await has('dienstausweis'), 'Dienstausweis erhalten');
+
+  // Pflanzen für Kapitel 2, Batterie und Zeitlampe
+  await drag('leiterling_samen', { spot: 'gitter' });
+  await drag('thermoskanne', { spot: 'gitter' });
+  await drag('sporen', { spot: 'ritze' });
+  await drag('thermoskanne', { spot: 'ritze' });
+  await drag('thermoskanne', { spot: 'ritze' });
+  await drag('knolle', { spot: 'beet' });
+  const pl = (await state()).planters;
+  check(pl['hof.gitter']?.plant === 'leiterling' && pl['hof.ritze']?.water === 2 && pl['hof.beet']?.plant === 'duftfahne', 'Drei Pflanzen im Hof');
+  await drag('zange', { spot: 'wetter' });
+  check(await has('batterie'), 'Batterie aus der Wetterstation');
+  await shot('hof-gepflanzt');
+  await useSpot('haus1');
+  await drag('batterie', { spot: 'zeitlampe' });
+  await drag('topf', { spot: 'zeitlampe' });
+  check((await state()).planters.topf.stage === 2, 'Zeitlampe lässt den Sämling wachsen');
+  await useSpot('hof');
+
+  // Funkraum und Ende von Kapitel 1
+  await drag('dienstausweis', { spot: 'funktuer' });
+  check((await state()).scene === 'funkraum', 'Im Funkraum');
+  st = await useSpot('geraet');
+  st = await choose('Was steht morgen an');
+  await shot('funkraum');
+  st = await choose('Ich gehe schlafen');
+  check(st.card, 'Nacht nach Kapitel 1');
+  const grown = (await state()).planters;
+  check(grown['hof.gitter'].stage === 1 && grown['hof.ritze'].stage === 1 && grown['hof.beet'].stage === 1, 'Alle drei Pflanzen gewachsen');
+  await page.locator('#card button').click();
+  st = await settle();
+  check(st.card && (await page.locator('#card h2').textContent()) === 'Wasser', 'Titelkarte Kapitel 2');
+  await page.locator('#card button').click();
+  st = await settle();
+  check(st.card && (await state()).finished, 'Ende der Probefassung erreicht');
+  await page.waitForTimeout(500);
   await shot('ende');
 
   const auto = await page.evaluate(() => JSON.parse(localStorage.getItem('gw7.v1.slot.auto')));
-  check(auto && auto.v === 1 && auto.scene === 'tor', 'Automatischer Spielstand liegt vor');
+  check(auto && auto.v === 1 && auto.chapter === 2 && auto.book.length === 4, 'Automatischer Spielstand liegt vor');
   check(JSON.stringify(auto).length < 20480, 'Spielstand kleiner als 20 KB');
+  const prog = await page.evaluate(() => localStorage.getItem('truegames.progress'));
+  const pj = JSON.parse(prog ?? 'null');
+  check(pj?.v === 1 && pj.achievements.find(x => x.id === 'kapitel_1')?.unlockedAt, 'truegames.progress mit Erfolg kapitel_1');
+  (await import('node:fs')).writeFileSync(`${outDir}progress${mobile ? '-mobil' : ''}.json`, prog);
   // Neu laden und Platz 1 laden
   await page.reload();
   await page.waitForSelector('#card:not([hidden]) button');

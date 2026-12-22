@@ -7,7 +7,9 @@ import { SaveStore, MemoryStorage, toSave, fromSave, checksum, SLOTS } from './s
 import * as ui from './ui/dom.mjs';
 import { asset, loadText } from './assets.mjs';
 import { readMeta, updateMeta, writeMeta } from './save/meta.mjs';
+import { buildProgress, writeProgress } from './save/progress.mjs';
 import { openDev } from './ui/dev.mjs';
+import * as sound from './audio/sound.mjs';
 
 const $ = id => document.getElementById(id);
 const el = ui.el;
@@ -46,6 +48,9 @@ const minHit = () => 44 / k;   // 44 CSS-Pixel in Szenen-Pixeln
 const itemName = id => t(`item.${id}`);
 // Leiste einklappbar (Einstellung bleibt gespeichert)
 let invCollapsed = !!store.settings().invCollapsed;
+// Ton: Einstellung lesen, Freigabe beim ersten Tippen oder Tastendruck
+sound.setEnabled(store.settings().sound !== false);
+for (const evName of ['pointerdown', 'keydown']) addEventListener(evName, () => sound.unlock(), { capture: true });
 function renderInv(highlight) {
   const bar = $('inv');
   if (highlight) invCollapsed = false;
@@ -164,11 +169,24 @@ async function play(events, { run = false } = {}) {
         if (sp) { const cx = sp.rect[0] + sp.rect[2] / 2; if (Math.abs(cx - stage.mika.x) > 20) stage.mika.face = cx < stage.mika.x ? -1 : 1; }
         break;
       }
-      case 'say': apply(); await ui.say(ev.choice ? t('name.mika') : t(`name.${ev.who}`), t(ev.id), { choice: ev.choice }); break;
-      case 'take': apply(); renderInv(ev.item); break;
-      case 'drop': case 'plant': case 'water': apply(); renderInv(); break;
+      case 'say': {
+        apply();
+        const who = ev.choice ? t('name.mika') : t(`name.${ev.who}`);
+        logLine(who, t(ev.id));
+        await ui.say(who, t(ev.id), { choice: ev.choice, onChar: ch => sound.blip(ev.choice ? 'mika' : ev.who, ch) });
+        break;
+      }
+      case 'chapter': apply(); ui.hideSay(); sound.sfx.chapter(); await chapterCard(ev.n); break;
+      case 'book': ui.toast(t('ui.book.new', { plant: t(`plant.${ev.plant}`) }), 2200); break;
+      case 'grow': apply(); renderInv(); sound.sfx.grow(); break;
+      case 'dig': apply(); renderInv(); break;
+      case 'take': apply(); renderInv(ev.item); sound.sfx.take(); break;
+      case 'drop': apply(); renderInv(); break;
+      case 'plant': case 'water': apply(); renderInv(); sound.sfx[ev.t](); break;
+      case 'goal': sound.sfx.goal(); break;
       case 'scene': {
         apply(); ui.hideSay();
+        sound.sfx.scene();
         await stage.fadeTo(1);
         await stage.setScene(ev.scene, game.scenes[ev.scene].entries[ev.entry], state);
         await stage.fadeTo(0);
@@ -178,6 +196,7 @@ async function play(events, { run = false } = {}) {
         apply(); ui.hideSay();
         const rest = [];
         while (events[i + 1] && (events[i + 1].t === 'grow' || events[i + 1].t === 'sulk')) rest.push(events[++i]);
+        sound.sfx.night();
         await nightCard(ev.n, rest);
         break;
       }
@@ -191,7 +210,7 @@ async function play(events, { run = false } = {}) {
         break;
       }
       case 'dialogEnd': ui.hideSay(); break;
-      case 'finish': apply(); ui.hideSay(); await endCard(); break;
+      case 'finish': apply(); ui.hideSay(); autosave(); await endCard(); break;
     }
   }
   apply();
@@ -212,6 +231,17 @@ function nightCard(n, results) {
   });
 }
 
+// Gesprächsprotokoll: die letzten 50 Zeilen (spiel.md, Kapitel 7)
+const log = [];
+function logLine(who, text) { log.push({ who, text }); if (log.length > 50) log.shift(); }
+
+function chapterCard(n) {
+  return new Promise(done => {
+    const close = ui.card(el('p', { class: 'kicker' }, n === 0 ? t('ui.prolog') : t('ui.chapter', { n })), el('h2', {}, t(`chapter.${n}`)),
+      el('button', { type: 'button', class: 'btn', onclick: () => { close(); done(); } }, t('ui.continue')));
+  });
+}
+
 function endCard() {
   return new Promise(() => {
     const close = ui.card(el('h2', {}, t('ui.end.title')), el('p', {}, t('ui.end.text')),
@@ -228,7 +258,9 @@ function autosave() {
   if (!state || state.dialog) return;
   try {
     store.write('auto', makeSave());
-    writeMeta(storage, updateMeta(readMeta(storage), state, { playtime: playtime() }));
+    const meta = updateMeta(readMeta(storage), state, { playtime: playtime(), game });
+    writeMeta(storage, meta);
+    writeProgress(storage, buildProgress(meta, state, game));
     needsSave = false;
   } catch (e) { console.warn(e); }
 }
@@ -272,7 +304,18 @@ function menu(start = 'main') {
         btn(t('ui.save'), saveView, ''),
         btn(t('ui.load'), loadView),
         btn(t('ui.new'), () => ask(t('ui.new.confirm'), () => { p.close(); $('card').hidden = true; newGame(); }, main))),
-      el('div', { class: 'row' }, btn(t('ui.data'), dataView), btn(t('ui.info'), infoView)));
+      el('div', { class: 'row' }, btn(t('ui.book'), bookView), btn(t('ui.log'), logView)),
+      el('div', { class: 'row' }, btn(t('ui.data'), dataView), btn(t('ui.info'), infoView),
+        btn(sound.isEnabled() ? t('ui.sound.on') : t('ui.sound.off'), () => { sound.setEnabled(!sound.isEnabled()); store.saveSettings({ ...store.settings(), sound: sound.isEnabled() }); main(); })));
+    // Pflanzenbuch: jede Pflanze, deren Pflanzgut Mika gefunden hat
+    const bookView = () => p.set(el('h2', {}, t('ui.book')),
+      ...(state?.book?.length ? state.book.map(id => el('div', { class: 'book' },
+        el('img', { src: asset(`art/items/${game.items[game.plants[id].seed].icon}.svg`), alt: '', width: 64, height: 64 }),
+        el('div', {}, el('h3', {}, t(`plant.${id}`)), el('p', {}, game.plants[id].book ? t(game.plants[id].book) : '')))) : [el('p', {}, t('ui.book.empty'))]),
+      el('div', { class: 'row' }, btn(t('ui.back'), main)));
+    const logView = () => p.set(el('h2', {}, t('ui.log')),
+      el('div', { class: 'log' }, ...(log.length ? log.map(l => el('p', {}, el('b', {}, l.who + ': '), l.text)) : [el('p', {}, t('ui.log.empty'))])),
+      el('div', { class: 'row' }, btn(t('ui.back'), main)));
     const saveView = () => {
       if (!state || state.dialog || busy) { ui.toast(t('ui.saveBlocked')); return; }
       p.set(el('h2', {}, t('ui.save')), ...['1', '2', '3'].map(slot => {

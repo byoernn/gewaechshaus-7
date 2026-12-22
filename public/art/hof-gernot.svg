@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720"><defs><filter id="tex" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .23 0 0 0 0 .18 0 0 0 0 .12 .55 0 0 0 -.18" result="n"/><feComposite in="n" in2="SourceAlpha" operator="in" result="nc"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="nc"/></feMerge></filter></defs>
+<g filter="url(#tex)"><ellipse cx="230" cy="640" rx="46" ry="10" fill="#3a2e22" opacity="0.25"/>
+<path d="M280,636 L260,470" fill="none" stroke="#8a5a3b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(4 5)" opacity=".24"><polygon points="265.6,621 298.7,617.9 293.6,642.8 267.7,643.8" fill="#3a2e22"/></g>
+<polygon points="263,620 300.7,617.3 292,643 266.7,643.5" fill="#d9a441"/>
+<rect x="200" y="606" width="60" height="30" rx="8" fill="#56635c"/>
+<ellipse cx="212" cy="634" rx="9" ry="9" fill="#2b2a28"/>
+<ellipse cx="248" cy="634" rx="9" ry="9" fill="#2b2a28"/>
+<g transform="translate(4 5)" opacity=".24"><rect x="196" y="510" width="68" height="98" rx="12" fill="#3a2e22"/></g>
+<rect x="196" y="510" width="68" height="98" rx="12" fill="#c9cfc4"/>
+<rect x="208" y="530" width="44" height="30" rx="4" fill="#56635c"/>
+<ellipse cx="220" cy="545" rx="4" ry="4" fill="#ffd36b"/>
+<ellipse cx="236" cy="545" rx="4" ry="4" fill="#b8423b"/>
+<path d="M260,530 L276,560 L270,500" fill="none" stroke="#56635c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M200,530 L182,566" fill="none" stroke="#56635c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(4 5)" opacity=".24"><rect x="198" y="444" width="64" height="58" rx="16" fill="#3a2e22"/></g>
+<rect x="198" y="444" width="64" height="58" rx="16" fill="#c9cfc4"/>
+<rect x="206" y="458" width="48" height="26" rx="10" fill="#24302b"/>
+<path d="M214,468 L226,473 M234,473 L246,468" fill="none" stroke="#ffd36b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="194.8,447 230.6,448.5 266.6,446.6 260.3,426.5 229.9,427.4 200.8,428.1" fill="#3f5e4c"/>
+<rect x="190" y="444" width="44" height="7" fill="#3f5e4c"/>
+<path d="M252,428 L260,408" fill="none" stroke="#2b2a28" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="261" cy="406" rx="4" ry="4" fill="#b8423b"/></g>
+</svg>

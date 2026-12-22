@@ -1,0 +1,80 @@
+# Dialoge von Kapitel 1 (und Gernot im Hof ab dem Prolog)
+
+dialog gernot_hof
+  gernot "Bitte?" #gh.0
+  choose:
+    - once if not chapter >= 1: "Wo kann ich schlafen?" #gh.c1
+      gernot "Gästezimmer, gleich links. Nachtruhe ab 22 Uhr. Paragraf 9." #gh.c1a
+      again
+    - once if chapter >= 1: "Ich muss in den Funkraum." #gh.c2
+      gernot "Der Funkraum ist nur für Personal. Paragraf 60." #gh.c2a
+      mika "Dann werde ich eben Personal." #gh.c2b
+      set knows_p60
+      again
+    - if knows_p60 and not got_formular and not staff: "Wie wird man Personal?" #gh.c3
+      gernot "Paragraf 77: Formular A-77, ausgefüllt. Dazu ein Nachweis gärtnerischer Eignung." #gh.c3a
+      mika "Und was ist ein Nachweis gärtnerischer Eignung?" #gh.c3b
+      gernot "Eine selbst gezogene Pflanze. Lebend. Hier ist das Formular." #gh.c3c
+      set got_formular
+      take formular
+      again
+    - if has formular_voll: "Hier ist mein Formular." #gh.c4
+      goto gernot_formular
+    - once "Was ist in Haus 7?" #gh.c5
+      gernot "Haus 7 ist gesperrt. Paragraf 399." #gh.c5a
+      mika "Und warum?" #gh.c5b
+      gernot "Fragen zu Haus 7 sind ebenfalls gesperrt. Paragraf 400." #gh.c5c
+      again
+    - once if chapter >= 1: "Kennen Sie Dr. Sporn?" #gh.c6
+      gernot "Dr. Sporn hat nach 22 Uhr gegossen. Paragraf 212. Sie hat Hausverbot." #gh.c6a
+      mika "Wegen Gießen?" #gh.c6b
+      gernot "Regeln sind Regeln. Sonst wären es Vorschläge." #gh.c6c
+      again
+    - "Ich muss weiter." #gh.c9
+      gernot "Bitte die Tür leise schließen. Auch wenn keine da ist." #gh.c9a
+      end
+
+dialog gernot_formular
+  gernot "Formular A-77. Ausgefüllt. In Druckschrift. Fast." #gf.1
+  # Der Sämling wächst immer (fixed), nach der ersten Nacht ist er mindestens ein Keimling
+  gernot "Und der Nachweis gärtnerischer Eignung?" #gf.2
+  mika "Hier. Selbst gezogen. Er raschelt, wenn man ihn lobt." #gf.3
+  gernot "Eignung festgestellt. Bitte Besucherausweis abgeben. Hier ist Ihr Dienstausweis." #gf.4
+  drop formular_voll
+  drop ausweis
+  take dienstausweis
+  set staff
+  gernot "Willkommen im Personal, Hilfsgärtnerin Lorbeer. Paragraf 1 gilt jetzt auch für Sie. Besonders." #gf.5
+  end
+
+dialog sporn_funkraum
+  set funk_sporn
+  sporn "Kilo-Lima! Endlich klar. Sie sind im Funkraum. Gut gemacht." #sf.1
+  mika "Ich bin jetzt sogar Personal. Mit Ausweis." #sf.2
+  sporn "Gernot hat Sie eingestellt? Erstaunlich. Mich hat er rausgeworfen." #sf.3
+  choose:
+    - once "Warum hat er Sie rausgeworfen?" #sf.c1
+      sporn "Paragraf 212. Ich habe nach 22 Uhr gegossen. Es war ... dringend." #sf.c1a
+      mika "Was war in Haus 7 so dringend?" #sf.c1b
+      sporn "Die Bodenwerte! Die Bodenwerte waren sehr ... interessant. Reden wir über morgen." #sf.c1c
+      again
+    - once "Was ist mit dem Samen?" #sf.c2
+      sporn "Er keimt? Wunderbar. Halten Sie ihn warm. Und reden Sie mit ihm. Er hört zu." #sf.c2a
+      mika "Er summt sogar." #sf.c2b
+      sporn "Schon? Das ... ist früh. Sehr früh." #sf.c2c
+      again
+    - once "Was steht morgen an?" #sf.c3
+      sporn "Die Zisterne ist leer. Ohne Wasser verdorrt die Station. Morgen geht es ums Wasser." #sf.c3a
+      sporn "Pflanzen Sie heute, was Sie gefunden haben. Was heute in die Erde kommt, hilft morgen." #sf.c3b
+      if has leiterling_samen or has sporen or has knolle:
+        sporn "Sie haben noch Pflanzgut dabei. Die Beete sehen traurig aus." #sf.c3c
+      again
+    - "Ich gehe schlafen." #sf.c4
+      sporn "Gute Nacht, Kilo-Lima. Ende." #sf.c4a
+      night
+      chapter 2
+      mika "Ein neuer Tag. Und im Hof riecht es nach Abenteuer. Oder nach nassem Pilz." #sf.c4b
+      finish
+    - "Ich habe noch etwas zu erledigen." #sf.c5
+      sporn "Melden Sie sich, wenn Sie fertig sind. Ich bin hier. Ich bin immer hier." #sf.c5a
+      end

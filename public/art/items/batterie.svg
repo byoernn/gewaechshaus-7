@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100"><defs><filter id="tex" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .23 0 0 0 0 .18 0 0 0 0 .12 .55 0 0 0 -.18" result="n"/><feComposite in="n" in2="SourceAlpha" operator="in" result="nc"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="nc"/></feMerge></filter></defs>
+<g filter="url(#tex)"><g transform="translate(3 3)" opacity=".24"><rect x="30" y="22" width="40" height="66" rx="4" fill="#3a2e22"/></g>
+<rect x="30" y="22" width="40" height="66" rx="4" fill="#3d5c4a"/>
+<rect x="42" y="14" width="16" height="10" fill="#7d8b86"/>
+<rect x="30" y="46" width="40" height="18" fill="#d9a441"/></g>
+</svg>

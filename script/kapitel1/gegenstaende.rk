@@ -1,0 +1,75 @@
+# Gegenstände und Pflanzen von Kapitel 1
+
+item sicherung "Hauptsicherung"
+  look:
+    mika "Die Hauptsicherung für Haus 2. Schwer, gelb und furchtbar wichtig." #k1.it.sich
+
+item leiterling_samen "Leiterling-Samen"
+  look:
+    mika "„Leiterling. Rankt an Wänden hoch und bildet Sprossen wie eine Leiter. Licht 1, Wasser 1.“" #k1.it.leiter
+
+item sporen "Brummbovist-Sporen"
+  look:
+    mika "„Brummbovist. Liebt Dunkel und viel Wasser. Quillt in Ritzen auf, bis Mauern nachgeben.“" #k1.it.sporen
+
+item knolle "Duftfahne-Knolle"
+  look:
+    mika "„Duftfahne. Braucht volle Sonne und Wärme. Ihr Duft lockt Tiere von weit her.“" #k1.it.knolle
+
+item bleistift "Bleistift"
+  look:
+    mika "Ein Bleistift mit Bissspuren. Nicht von mir. Diesmal." #k1.it.stift
+
+item formular "Formular A-77"
+  look:
+    mika "„Antrag auf Aufnahme ins Personal. Bitte in Druckschrift.“ Drei Seiten. Für eine Hilfsgärtnerin." #k1.it.form
+
+item formular_voll "Ausgefülltes Formular"
+  look:
+    mika "Formular A-77, ausgefüllt. Unter „Erfahrung mit Pflanzen“ steht: „Lerne gerade.“ Ehrlich währt am längsten." #k1.it.formv
+
+item dienstausweis "Dienstausweis"
+  look:
+    mika "„Mika Lorbeer. Hilfsgärtnerin. Gültig bis auf Widerruf.“ Mit Foto. Woher hat Gernot ein Foto?" #k1.it.dienst
+
+item batterie "Batterie"
+  look:
+    mika "Eine Batterie aus der Wetterstation. Sie ist noch voll. Das Wetter war wohl lange langweilig." #k1.it.batt
+
+item schaufel "Pflanzschaufel"
+  digs
+  look:
+    mika "Eine kleine Schaufel. Damit grabe ich Pflanzgut wieder aus, wenn es am falschen Ort steckt." #k1.it.schaufel
+
+plant leiterling "Leiterling"
+  seed leiterling_samen
+  needs light 1 water 1
+  book "Rankt an Wänden und Gittern hoch und bildet Sprossen wie eine Leiter. Braucht Licht 1 und Wasser 1." #book.leiterling
+  on plant:
+    mika "Samen rein, Erde drauf, Schild dran. Wachse hoch, kleiner Leiterling." #k1.pl.leiter
+  on water:
+    mika "Ein Schluck Wasser für den Leiterling." #k1.pl.leiterw
+
+plant brummbovist "Brummbovist"
+  seed sporen
+  needs water 2
+  book "Pilz für dunkle, nasse Ritzen. Quillt auf, bis Mauern nachgeben. Braucht kein Licht, aber Wasser 2." #book.brummbovist
+  on plant:
+    mika "Sporen hinein. Ein leises Brummen antwortet. Ich nehme das als Danke." #k1.pl.bovist
+  on water:
+    mika "Wasser für den Brummbovist. Er will noch mehr, sagt sein Brummen." #k1.pl.bovistw
+
+plant duftfahne "Duftfahne"
+  seed knolle
+  needs light 2 heat 1
+  book "Blüht in voller Sonne und Wärme. Ihr Duft lockt Tiere von weit her an. Braucht Licht 2 und Wärme 1." #book.duftfahne
+  on plant:
+    mika "Knolle ins Beet. Sie riecht schon jetzt ein bisschen nach Sommer." #k1.pl.duft
+  on water:
+    mika "Ein wenig Wasser schadet auch der Duftfahne nicht." #k1.pl.duftw
+
+combine formular bleistift:
+  drop formular
+  drop bleistift
+  take formular_voll
+  mika "Name, Anschrift, Schuhgröße, Lieblingspflanze. Lieblingspflanze? „Noch offen.“ Fertig." #k1.cb.form

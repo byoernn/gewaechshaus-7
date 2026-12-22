@@ -145,6 +145,38 @@ flowchart TD
 
 Die genaue Rätselliste je Kapitel entsteht in Meilenstein M3 bis M6 im Skript. Das Werkzeug `tools/graph` zeichnet den Abhängigkeitsgraphen dann aus dem Skript (Kapitel 9). Dieses Diagramm ist der Plan, das Skript ist die Wahrheit.
 
+### Rätselliste Prolog und Kapitel 1 (Entwurf M3, 22.12.2026)
+
+**Prolog, Rest.** Das Tor führt in den Hof (S3). Gernot fegt dort und weist Mika nach Paragraf 7 das Gästezimmer zu. Mika stellt den Topf auf die Fensterbank. Es folgt die Nacht, dann beginnt Kapitel 1.
+
+**Kapitel 1: Anzucht.** Am Morgen ist der Sämling ein Keimling und raschelt. Sporn meldet sich schwach über das Handfunkgerät: Für ein klares Gespräch braucht Mika das große Funkgerät im Funkraum. Der Funkraum braucht Strom und einen Dienstausweis.
+
+| Ziel | Lösung | Szenen |
+| --- | --- | --- |
+| Strom wieder anschalten | Der Saatgutschrank in Haus 1 ist zugefroren. Warmer Tee aus der Thermoskanne taut ihn auf. Darin liegt die Hauptsicherung. Mika setzt sie in den Sicherungskasten in Haus 2. | Haus 1, Haus 2 |
+| Gernot überzeugen | Gernot lässt nur Personal in den Funkraum (Paragraf 60). Personal wird man nach Paragraf 77: Formular A-77 ausfüllen und eine selbst gezogene Pflanze vorzeigen. Das Formular gibt Gernot. Den Bleistift findet Mika in Haus 2 bei den Pflanzschildern. Ausgefülltes Formular und Topf mit Keimling zeigen, Besucherausweis abgeben: Mika bekommt den Dienstausweis. | Hof, Haus 2 |
+| Den Funkraum öffnen | Erst wenn Strom und Dienstausweis da sind, öffnet der Kartenleser die Tür. Am großen Funkgerät spricht Sporn klar. Sie erklärt die leere Zisterne (Kapitel 2) und erinnert an leere Pflanzstellen. Danach kommt die Nacht. | Hof, Funkraum |
+
+Die 3 Ziele sind teilweise unabhängig: Strom und Gernot in beliebiger Reihenfolge, der Funkraum zuletzt.
+
+**Pflanzen für Kapitel 2 (freiwillig).** Kapitel 1 verteilt 3 Pflanzgut-Stücke. Die richtigen Pflanzstellen liegen im Hof. Das Pflanzenbuch nennt die Wirkung, die Bedingungen und einen Hinweis auf den Ort.
+
+| Pflanzgut | Fundort | Richtige Pflanzstelle | Wirkung in Kapitel 2 |
+| --- | --- | --- | --- |
+| Leiterling-Samen | Saatgutschrank, Haus 1 | Rankgitter an Haus 4 (Licht 1) | Leiter aufs Dach von Haus 4 |
+| Brummbovist-Sporen | Pilzpolster an der nassen Wand, Haus 2 | Mauerritze unter dem tropfenden Rohr (Licht 0) | sprengt die Mauer zum Pilzkeller |
+| Duftfahne-Knolle | Korb unter der Kletterwand, Haus 2 | Sonnenbeet am Erdloch (Licht 2, Wärme 1) | lockt Frau Pfiff an |
+
+Die Beete in Haus 1 (Licht 1, Wärme 1) nehmen jedes Pflanzgut an. Dort wächst eine Pflanze, nützt aber am falschen Ort nichts. Mit der Schaufel aus Haus 1 gräbt Mika Pflanzgut wieder aus.
+
+**Nebenrätsel: Zeitlampe.** Die Zeitlampe in Haus 1 braucht Strom und eine Batterie. Die Batterie steckt in der Wetterstation im Hof. Die Klappe öffnet Mika mit der Zange. Stellt sie den Topf unter die Zeitlampe, wächst der Sämling sofort um 1 Stufe und summt eine Melodie. Die Zeitlampe zählt als einer der Wachstumswege für den Erfolg `gruener_daumen` (Kapitel 11).
+
+**Nachtruhe im Prolog.** Am Abend des Prologs sind die Gewächshäuser zu (Gernot, Paragraf 12). So beginnt jedes Rätsel von Kapitel 1 erst am Morgen.
+
+**Der Sämling** wächst jede Nacht, auch ohne Wasser (`fixed`). Das Gießen im Prolog gehört zur Geschichte. Darum braucht er keinen Ausweichweg.
+
+**Ende der Probefassung.** Nach der Nacht von Kapitel 1 zeigt das Spiel die Titelkarte von Kapitel 2 und den Hinweis „Fortsetzung folgt“, bis M4 fertig ist.
+
 ### Regeln für Rätsel
 
 1. Jedes Rätsel hat einen Grund in der Geschichte. Mika weiß immer, was sie gerade will.
@@ -514,7 +546,7 @@ Das Spiel speichert lokal im `localStorage`. Ein Spielstand ist kleiner als 20 K
 
 ### Fortschritt für die TrueGames-App (`truegames.progress` v1)
 
-Das Spiel schreibt `localStorage['truegames.progress']` im Format v1 nach den Regeln in `truegames-catalog` (`docs/progress.md`, `schema/progress.v1.schema.json`, `tools/check-progress.mjs`). Es nutzt kein `xp` und kein `level`, nur Erfolge und Zahlen.
+Das Spiel schreibt `localStorage['truegames.progress']` im Format v1 nach den Regeln in `truegames-catalog` (`docs/progress.md`, Prüfung mit `tools/check-progress.mjs`). Das Format liegt dort seit dem 22.12.2026 auf `main` (Commit a8fbcef). Gebaut in `src/save/progress.mjs`, eine Datei aus dem Browser-Durchlauf besteht die Prüfung. Es nutzt kein `xp` und kein `level`, nur Erfolge und Zahlen.
 
 | Erfolg (`id`) | Deutsch | Englisch |
 | --- | --- | --- |
@@ -536,7 +568,7 @@ Das Spiel schreibt `localStorage['truegames.progress']` im Format v1 nach den Re
 | `pflanzen` | Gezogene Pflanzen / Plants grown |
 | `spielzeit_h` | Spielzeit in Stunden / Hours played |
 
-Das Spiel schreibt die Datei bei jedem Speichern neu. Den Zeitpunkt des ersten Erreichens merkt es sich in `gw7.v1.meta`.
+Das Spiel schreibt die Datei bei jedem automatischen Speichern neu. `raetsel_prozent` bezieht sich auf die Ziele der fertigen Kapitel. Ein Kapitel gilt als abgeschlossen, wenn das nächste beginnt. Den Zeitpunkt des ersten Erreichens merkt es sich in `gw7.v1.meta`.
 
 ### Katalog-Eintrag (Entwurf)
 
@@ -573,8 +605,8 @@ Das Spiel schreibt die Datei bei jedem Speichern neu. Den Zeitpunkt des ersten E
 
 1. **M0** Design abgenommen. Erledigt am 22.12.2026. Die Prüfung des Namens in den Markenregistern läuft parallel.
 2. **M1** Prototyp im Stil Herbarium (Probebilder erledigt am 22.12.2026): Prolog mit 2 Szenen als Prototyp: Laufen, Hotspots, Inventar, ein Dialog, eine Pflanze über eine Nacht. Misst den echten Aufwand pro Szene. **Gebaut und abgenommen am 22.12.2026.** Ergebnis: Kapitel 9 (Messung), Syntax: [rankenskript.md](rankenskript.md).
-3. **M2** Werkzeuge: Rankenskript-Übersetzer, Löser, Graph-Zeichner, Hinweissystem, Spielstand, Entwickleransicht (Merker setzen, Szene springen). **Gebaut und abgenommen am 22.12.2026.** Dazu Wegfindung, Ebenen vor Mika und einklappbare Inventarleiste. Offen: Schreiber für `truegames.progress`, weil das Format v1 im Katalog noch fehlt.
-4. **M3** Prolog und Kapitel 1 vollständig, mit Grafik, Musik und Tests. Erster Spieltest.
+3. **M2** Werkzeuge: Rankenskript-Übersetzer, Löser, Graph-Zeichner, Hinweissystem, Spielstand, Entwickleransicht (Merker setzen, Szene springen). **Gebaut und abgenommen am 22.12.2026.** Dazu Wegfindung, Ebenen vor Mika und einklappbare Inventarleiste. Der Schreiber für `truegames.progress` folgte in M3.
+4. **M3** Prolog und Kapitel 1 vollständig, mit Grafik, Musik und Tests. Erster Spieltest. **Gebaut und abgenommen am 22.12.2026.** Fertig: 4 neue Szenen (Hof, Haus 1, Haus 2, Funkraum), Rätsel nach der Rätselliste in Kapitel 4, Pflanzenbuch, Protokoll, Silbenlaute und Klänge, Tests bis zum Ende von Kapitel 1. Offen: Musik (Entscheidung des Inhabers) und der Spieltest selbst ([spieltest.md](spieltest.md)).
 5. **M4** Kapitel 2.
 6. **M5** Kapitel 3.
 7. **M6** Kapitel 4 und alle Enden. Ganze Geschichte auf Deutsch spielbar.
