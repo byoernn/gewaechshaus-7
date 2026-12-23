@@ -4,6 +4,21 @@ export const LONG_MS = 400;
 const MOVE_TOL = 12;   // CSS-Pixel, ab hier ist es kein Tippen mehr
 const DOUBLE_MS = 320;
 
+// Geisterklick: Auf Touch-Geräten kommt der click erst nach pointerup. Öffnet pointerdown oder pointerup
+// eine Tafel, Karte oder Auswahl, trifft dieser click schon das neue Element. Er zählt deshalb nur,
+// wenn auch der Finger auf diesem Element aufgesetzt hat. Tastatur und Skript (detail 0) bleiben unberührt.
+export function guardGhostClicks(win = window) {
+  let down = null;
+  win.addEventListener('pointerdown', e => { down = e.target; }, true);
+  win.addEventListener('click', e => {
+    const d = down;
+    down = null;
+    if (!e.detail || !d || e.target.contains(d) || d.contains(e.target)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }, true);
+}
+
 export function attachPointer(el, toLogical, h) {
   let down = null, lastTap = 0;
 

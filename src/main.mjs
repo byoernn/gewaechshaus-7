@@ -1,9 +1,9 @@
 // Einstieg: lädt Skript, Texte und Grafik, verbindet Engine, Darstellung, Eingabe und Oberfläche.
 import { newState, begin, step, itemIcon, visibleOptions, findSpot } from './engine/engine.mjs';
 import { Stage, W, H } from './render/stage.mjs';
-import { attachPointer } from './input/pointer.mjs';
+import { attachPointer, guardGhostClicks } from './input/pointer.mjs';
 import { makeT } from './i18n/i18n.mjs';
-import { SaveStore, MemoryStorage, toSave, fromSave, checksum, SLOTS, resumable } from './save/save.mjs';
+import { SaveStore, MemoryStorage, toSave, fromSave, checksum, SLOTS, BACKUP, resumable } from './save/save.mjs';
 import * as ui from './ui/dom.mjs';
 import { asset, loadText } from './assets.mjs';
 import { readMeta, updateMeta, writeMeta } from './save/meta.mjs';
@@ -51,6 +51,7 @@ let storage;
 try { localStorage.setItem('gw7.v1.test', '1'); localStorage.removeItem('gw7.v1.test'); storage = localStorage; }
 catch { storage = new MemoryStorage(); }
 const store = new SaveStore(storage);
+guardGhostClicks();
 
 // Schildtexte der Grafik: deutsches Wort → Wort der gewählten Sprache
 const signs = LANG === 'de' ? null : new Map(Object.keys(uiDe).filter(k => k.startsWith('sign.')).map(k => [uiDe[k], t(k)]));
@@ -316,7 +317,7 @@ function endCard() {
       e ? el('p', {}, t('ui.end.count', { n: readMeta(storage).endings.length })) : null,
       el('div', {},
         e && k4 ? el('button', { type: 'button', class: 'btn', onclick: async () => { close(); await loadSave(k4); } }, t('ui.end.again')) : null,
-        el('button', { type: 'button', class: 'btn', onclick: () => { close(); newGame(); } }, t('ui.new'))));
+        el('button', { type: 'button', class: 'btn', onclick: () => askNewGame(close) }, t('ui.new'))));
   });
 }
 
@@ -342,6 +343,8 @@ addEventListener('visibilitychange', () => { if (document.visibilityState === 'h
 
 async function loadSave(save) {
   const r = fromSave(save, game, { script: SCRIPT });
+  // Die Endkarte beendet ihre Aktion nie: hier freigeben, sonst reagiert das Spiel danach nicht
+  busy = 0; walkOnly = false;
   state = r.state; playBase = r.playtime; playStart = performance.now();
   music.setScene(state.scene);
   await stage.setScene(state.scene, state.pos, state);
@@ -350,7 +353,23 @@ async function loadSave(save) {
   if (state.finished) endCard();
 }
 
+// Rückfrage in der Tafel, wenn ein automatischer Stand ersetzt würde
+function askNewGame(start) {
+  const go = () => { start(); newGame(); };
+  if (!store.read('auto')) { go(); return; }
+  openPanel(p => p.set(el('p', {}, t('ui.new.confirm')), el('div', { class: 'row' },
+    el('button', { type: 'button', class: 'btn main', onclick: () => { p.close(); go(); } }, t('ui.yes')),
+    el('button', { type: 'button', class: 'btn', onclick: p.close }, t('ui.no')))));
+}
+
+// Laufendes Spiel speichern und als Sicherung ablegen
+function backupGame() {
+  if (state && !state.finished && !busy) autosave();
+  try { store.backupAuto(); } catch (e) { console.warn(e); }
+}
+
 async function newGame() {
+  backupGame();
   state = newState(game); playBase = 0; playStart = performance.now();
   music.setScene(state.scene);
   await stage.setScene(state.scene, state.pos, state);
@@ -362,7 +381,7 @@ async function newGame() {
 }
 
 function slotLabel(slot, save) {
-  const name = slot === 'auto' ? t('ui.slot.auto') : t('ui.slot', { n: slot });
+  const name = slot === 'auto' ? t('ui.slot.auto') : slot === BACKUP ? t('ui.slot.backup') : t('ui.slot', { n: slot });
   if (!save) return [name, t('ui.slot.empty')];
   const d = new Date(save.savedAt);
   return [name, `${t(`scene.${save.scene}`) ?? save.scene} · ${d.toLocaleDateString(LANG === 'en' ? 'en-GB' : 'de-DE')} ${d.toLocaleTimeString(LANG === 'en' ? 'en-GB' : 'de-DE', { hour: '2-digit', minute: '2-digit' })} · ${Math.round(save.playtime / 60)} min`];
@@ -413,7 +432,7 @@ function menu(start = 'main') {
         return el('div', { class: 'slot' }, btn(name, () => { store.write(slot, makeSave()); ui.toast(t('ui.saved')); saveView(); }, 'main'), el('span', { class: 'meta' }, meta));
       }), el('div', { class: 'row' }, btn(t('ui.back'), main)));
     };
-    const loadView = () => p.set(el('h2', {}, t('ui.load')), ...SLOTS.map(slot => {
+    const loadView = () => p.set(el('h2', {}, t('ui.load')), ...[...SLOTS, ...(store.read(BACKUP) ? [BACKUP] : [])].map(slot => {
       const save = store.read(slot);
       const [name, meta] = slotLabel(slot, save);
       const b = btn(name, async () => { p.close(); $('card').hidden = true; await loadSave(save); ui.toast(t('ui.loaded')); }, 'main');
@@ -426,10 +445,25 @@ function menu(start = 'main') {
         if (!f) return;
         try {
           const save = JSON.parse(f.data);
-          fromSave(save, game);
-          store.write('1', save);
-          p.close(); $('card').hidden = true; await loadSave(save); ui.toast(t('ui.loaded'));
+          fromSave(save, game, { script: SCRIPT });
+          importView(save);
         } catch { ui.toast(t('ui.import.bad'), 2600); }
+      };
+      // Platz wählen; ein belegter Platz wird erst nach einer Rückfrage überschrieben
+      const importView = save => {
+        const put = async slot => {
+          try {
+            backupGame();
+            store.write(slot, save);
+            await loadSave(save);
+            p.close(); $('card').hidden = !state.finished; ui.toast(t('ui.loaded'));
+          } catch (e) { console.warn(e); ui.toast(t('ui.import.fail'), 2600); }
+        };
+        p.set(el('h2', {}, t('ui.import.slot')), ...['1', '2', '3'].map(slot => {
+          const old = store.read(slot);
+          const [name, meta] = slotLabel(slot, old);
+          return el('div', { class: 'slot' }, btn(name, () => old ? ask(t('ui.import.confirm', { n: slot }), () => put(slot), () => importView(save)) : put(slot), 'main'), el('span', { class: 'meta' }, meta));
+        }), el('div', { class: 'row' }, btn(t('ui.back'), dataView)));
       };
       p.set(el('h2', {}, t('ui.data')),
         el('div', { class: 'row' },
@@ -441,7 +475,12 @@ function menu(start = 'main') {
             else if (r !== 'download' && r !== 'cancelled') ui.toast(t('ui.export.fail'), 2600);
           }),
           btn(t('ui.import'), importSave)),
-        el('div', { class: 'row' }, btn(t('ui.clear'), () => ask(t('ui.clear.confirm'), () => { store.clearAll(); ui.toast(t('ui.cleared')); dataView(); }, dataView))),
+        el('div', { class: 'row' }, btn(t('ui.clear'), () => ask(t('ui.clear.confirm'), () => {
+          // Zustand verwerfen und neu laden, sonst legt das automatische Speichern die Daten wieder an
+          state = null; diag.stop(); store.clearAll();
+          p.set(el('p', {}, t('ui.cleared')));
+          setTimeout(() => location.reload(), 900);
+        }, dataView))),
         el('div', { class: 'row' }, btn(t('ui.back'), main)));
     };
     const infoView = () => p.set(el('h2', {}, t('ui.info')),
@@ -464,9 +503,12 @@ function titleCard() {
     el('p', {}, t('ui.title.sub')),
     el('p', {}, el('small', {}, t('ui.title.hint'))),
     el('div', {},
-      auto && (!auto.finished || resumable(auto, game)) ? el('button', { type: 'button', class: 'btn', onclick: async () => { close(); try { await loadSave(auto); } catch { newGame(); } } }, t('ui.continue')) : null,
+      auto && (!auto.finished || resumable(auto, game)) ? el('button', { type: 'button', class: 'btn', onclick: async () => {
+        // Nicht lesbar: melden und auf dem Titel bleiben, den Stand nicht überschreiben
+        try { await loadSave(auto); close(); } catch (e) { console.warn(e); ui.toast(t('ui.load.bad'), 2600); }
+      } }, t('ui.continue')) : null,
       ' ',
-      el('button', { type: 'button', class: 'btn', onclick: () => { close(); newGame(); } }, t('ui.new')),
+      el('button', { type: 'button', class: 'btn', onclick: () => askNewGame(close) }, t('ui.new')),
       ' ',
       el('button', { type: 'button', class: 'btn', onclick: () => menu('load') }, t('ui.load'))));
 }

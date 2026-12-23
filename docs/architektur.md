@@ -217,6 +217,8 @@ Alle Tests: [spiel.md](spiel.md), Kapitel 12.
 | Löser | Werkzeug, das alle Wege durch das Spiel sucht |
 | Gliederpuppe | Figur aus Papierteilen, die Code bewegt |
 | Speicherplatz | Ein Spielstand; es gibt 3 von Hand und 1 automatischen |
+| Sicherung (Spielstand) | Kopie des automatischen Spielstands. Entsteht vor einem neuen Spiel und vor einem Import, steht unter „Laden“ |
+| Geisterklick | Klick, den der Browser nach einer Touch-Geste nachreicht und der ein inzwischen geöffnetes Element trifft. `guardGhostClicks()` verwirft ihn |
 | Ebene | Bild über dem Hintergrund einer Szene, das nur bei einer Bedingung erscheint, zum Beispiel die offene Kiste |
 | Standpunkt | Punkt in der Lauffläche, zu dem Mika vor einer Aktion an einem Hotspot geht |
 | Eingang | Benannter Punkt einer Szene, an dem Mika nach einem Szenenwechsel steht |

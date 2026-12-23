@@ -1,7 +1,7 @@
 // Service Worker: Offline-Betrieb (docs/betrieb.md). Cache-first für eigene Dateien, Version im Namen.
 // tools/assemble.mjs füllt FILES in dist/sw.js. Im Entwicklungsserver bleibt die Liste leer;
 // dann greift der Service Worker nicht ein, damit geänderte Dateien sofort ankommen.
-const CACHE = 'gw7-v0.8.1';
+const CACHE = 'gw7-v0.8.2';
 const FILES = [];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

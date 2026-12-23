@@ -1,6 +1,6 @@
 {
   "name": "gewaechshaus-7",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "private": true,
   "description": "Gewächshaus 7: Point-and-Click-Adventure mit Pflanzen",
   "type": "module",
@@ -14,6 +14,8 @@
     "dev": "npm run build && node tools/serve.mjs",
     "test": "node --test \"test/*.test.mjs\"",
     "e2e": "node test/e2e/prolog.e2e.mjs",
+    "e2e:maus": "node test/e2e/prolog.e2e.mjs --maus --port=8076",
+    "e2e:daten": "node test/e2e/daten.e2e.mjs",
     "graph": "node tools/graph/graph.mjs",
     "solve": "node tools/solve/solve.mjs",
     "e2e:en": "node test/e2e/prolog.e2e.mjs --en",

@@ -2,9 +2,12 @@
 // storage ist austauschbar, damit Tests ohne Browser laufen.
 import { SAVE_VERSION } from '../engine/engine.mjs';
 import { migrate } from './migrate.mjs';
+import { PROGRESS_KEY } from './progress.mjs';
 
 export const PREFIX = 'gw7.v1.';
 export const SLOTS = ['auto', '1', '2', '3'];
+// Sicherung des automatischen Stands vor einem neuen Spiel oder Import
+export const BACKUP = 'backup';
 const MAX_BYTES = 20 * 1024;
 
 // Kurze Prüfsumme (FNV-1a) über das übersetzte Skript
@@ -59,14 +62,23 @@ export class SaveStore {
   read(slot) {
     try { return JSON.parse(this.st.getItem(PREFIX + 'slot.' + slot) ?? 'null'); } catch { return null; }
   }
+  // Automatischen Stand sichern, bevor ein anderes Spiel ihn ersetzt. Ein Stand ganz am Anfang
+  // (Prolog, leeres Gepäck) verdrängt keine vorhandene Sicherung.
+  backupAuto() {
+    const auto = this.read('auto');
+    if (!auto || (!auto.chapter && !auto.inventory?.length)) return false;
+    this.write(BACKUP, auto);
+    return true;
+  }
   list() { return SLOTS.map(slot => ({ slot, save: this.read(slot) })); }
   remove(slot) { this.st.removeItem(PREFIX + 'slot.' + slot); }
   settings() { try { return JSON.parse(this.st.getItem(PREFIX + 'settings') ?? '{}'); } catch { return {}; } }
   saveSettings(s) { this.st.setItem(PREFIX + 'settings', JSON.stringify(s)); }
+  // Alles, was das Spiel gespeichert hat, auch die Kopie des Fortschritts für die TrueGames-App
   clearAll() {
     const keys = [];
     for (let i = 0; i < this.st.length; i++) { const k = this.st.key(i); if (k.startsWith(PREFIX)) keys.push(k); }
-    keys.forEach(k => this.st.removeItem(k));
+    [...keys, PROGRESS_KEY].forEach(k => this.st.removeItem(k));
   }
 }
 

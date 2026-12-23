@@ -607,6 +607,8 @@ Das Spiel speichert lokal im `localStorage`. Ein Spielstand ist kleiner als 20 K
 | `gw7.v1.settings` | Sprache, Textgröße, Textgeschwindigkeit, Lautstärke, Aktion bestätigen |
 | `gw7.v1.slot.auto` | Automatischer Spielstand, nach jedem Szenenwechsel und jedem gelösten Rätsel |
 | `gw7.v1.slot.1` … `gw7.v1.slot.3` | 3 Speicherplätze von Hand |
+| `gw7.v1.slot.kapitel4` | Stand vom Beginn von Kapitel 4 für „Anderes Ende ansehen“ |
+| `gw7.v1.slot.backup` | Sicherung des automatischen Spielstands vor einem neuen Spiel oder einem Import |
 | `gw7.v1.meta` | Gefundene Enden, Erfolge mit Zeitpunkt, Hinweiszähler, gesamte Spielzeit |
 | `truegames.progress` | Fortschritt für die TrueGames-App (Kapitel 11) |
 
@@ -630,8 +632,10 @@ Das Spiel speichert lokal im `localStorage`. Ein Spielstand ist kleiner als 20 K
 ```
 
 - Wenn sich das Skript ändert, prüft das Spiel beim Laden die Prüfsumme. Eine Migrationstabelle benennt alte Merker und Gegenstände um. Unbekannte Merker ignoriert das Spiel.
-- Man kann einen Spielstand als Datei exportieren und importieren (Menü „Daten“). So kann man das Gerät wechseln, ohne Server.
-- „Daten löschen“ unter Info löscht alle Schlüssel mit dem Präfix.
+- Man kann einen Spielstand als Datei exportieren und importieren (Menü „Daten“). So kann man das Gerät wechseln, ohne Server. Beim Import wählt man den Platz. Einen belegten Platz überschreibt das Spiel erst nach einer Rückfrage.
+- „Neues Spiel“ fragt nach, wenn es einen automatischen Spielstand gibt. Der bisherige Stand bleibt als „Sicherung“ und steht unter „Laden“. Ein Stand ganz am Anfang (Prolog, leeres Gepäck) ersetzt keine Sicherung.
+- Kann das Spiel einen Stand nicht lesen, zeigt es eine Meldung und lässt den Stand unverändert.
+- „Alle Daten löschen“ im Menü „Daten“ löscht alle Schlüssel mit dem Präfix, `truegames.progress` und die Einträge der Diagnose. Danach lädt das Spiel neu.
 
 ## 11. Fortschritt und Katalog
 
@@ -684,7 +688,8 @@ Das Spiel schreibt die Datei bei jedem automatischen Speichern neu. `raetsel_pro
 | Spielstand | Migration aller alten Formate; kaputter Spielstand führt zu Meldung, nicht zum Absturz | `node --test` |
 | Lizenzen | jede Ton-, Schrift- und Bilddatei steht in `docs/lizenzen.md` mit CC0 oder eigener Herkunft | `node --test` |
 | Sprachen | gleiche Schlüssel in `de.json` und `en.json`, Zeilenlänge passt ins Textfeld, kein Text im Code | `node --test` |
-| Durchspielen | Der Löserweg läuft als Klickfolge im Browser durch jedes Kapitel, mit Touch-Emulation | Playwright |
+| Durchspielen | Der Löserweg läuft als Klickfolge im Browser durch jedes Kapitel, mit echten Touch-Ereignissen im Handy-Format (`npm run e2e`), dazu mit der Maus (`npm run e2e:maus`) | Playwright |
+| Datenverlust | Rückfragen, Sicherung, Import, Löschen und Endkarte mit Touch (`npm run e2e:daten`) | Playwright |
 | Bedienung | Tippen, langes Drücken, Ziehen aus der Leiste, Querformat-Hinweis, Tastatur | Playwright |
 | Leistung | 60 Bilder pro Sekunde in der größten Szene auf einem Mittelklasse-Handy; Szenenwechsel unter 300 ms | Playwright mit CPU-Drosselung |
 | Fortschritt | `truegames.progress` besteht `tools/check-progress.mjs` | Node |

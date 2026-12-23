@@ -70,6 +70,7 @@ try {
   const savePath = await exp.path();
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#panel button', { hasText: 'Spielstand importieren' }).click()]);
   await chooser.setFiles(savePath);
+  await page.locator('#panel .slot button', { hasText: 'Platz 1' }).click();
   await page.waitForSelector('#panel', { state: 'hidden' });
   check(true, 'Browser: Import über die Dateiauswahl lädt den Spielstand');
   // TrueGames-App ab apiVersion 2: saveFile geht als Nachricht an die App

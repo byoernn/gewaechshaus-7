@@ -1,5 +1,6 @@
 // Ende-zu-Ende-Test: spielt den Prolog im Browser mit echten Gesten durch.
-// Aufruf: node test/e2e/prolog.e2e.mjs [--mobile] [--shots] [--en]
+// Aufruf: node test/e2e/prolog.e2e.mjs [--maus] [--shots] [--en] [--port=8078]
+// Standard ist echter Touch im Handy-Format (Tippen und Ziehen als Touch-Ereignisse), --maus prüft Desktop mit Maus.
 // Braucht Playwright mit Chromium (in der Cloud-Umgebung vorinstalliert).
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -7,7 +8,8 @@ import { start } from '../../tools/serve.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require('playwright');
-const mobile = process.argv.includes('--mobile');
+const mobile = !process.argv.includes('--maus');
+const port = +(process.argv.find(a => a.startsWith('--port='))?.slice(7) ?? 8078);
 const shots = process.argv.includes('--shots');
 const en = process.argv.includes('--en');
 // Knopftexte: im Test deutsch geschrieben, mit --en über die Sprachkataloge übersetzt
@@ -29,16 +31,24 @@ function tx(s) {
 const outDir = new URL('./out/', import.meta.url).pathname;
 fs.mkdirSync(outDir, { recursive: true });
 
-const server = await start(8078);
+const server = await start(port);
 const browser = await chromium.launch();
 const ctx = await browser.newContext(mobile ? { ...devices['iPhone 13 landscape'], locale: en ? 'en-US' : 'de-DE' } : { viewport: { width: 1280, height: 720 }, locale: en ? 'en-US' : 'de-DE' });
 const page = await ctx.newPage();
+// Ein Finger über das Protokoll des Browsers: löst dieselben Ereignisse aus wie echter Touch
+const cdp = mobile ? await ctx.newCDPSession(page) : null;
+const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+let last = [0, 0];
+const press = async (x, y) => { last = [x, y]; if (mobile) await touch('touchStart', x, y); else { await page.mouse.move(x, y); await page.mouse.down(); } };
+const move = async (x, y) => { last = [x, y]; if (mobile) await touch('touchMove', x, y); else await page.mouse.move(x, y); };
+const release = async () => { if (mobile) await touch('touchEnd', ...last); else await page.mouse.up(); };
+const click = loc => mobile ? loc.tap() : loc.click();
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
 let n = 0;
-const shot = async name => { if (shots) await page.screenshot({ path: `${outDir}${String(++n).padStart(2, '0')}-${name}${mobile ? '-mobil' : ''}.png` }); };
+const shot = async name => { if (shots) await page.screenshot({ path: `${outDir}${String(++n).padStart(2, '0')}-${name}${mobile ? '' : '-maus'}.png` }); };
 
 // Szenen-Koordinaten → Bildschirm
 async function toClient(x, y) {
@@ -65,7 +75,7 @@ async function settle(maxLines = 80) {
     if (st.say) {
       if (--maxLines < 0) throw new Error('Zu viele Zeilen');
       const b = await page.locator('#say').boundingBox();
-      if (b) await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+      if (b) { if (mobile) await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); else await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); }
       await page.waitForTimeout(30);
       continue;
     }
@@ -76,13 +86,13 @@ async function settle(maxLines = 80) {
 }
 async function useSpot(id) { const [x, y] = await spotCenter(id); await tap(x, y); return settle(); }
 async function choose(textPart) {
-  await page.locator('#choices button', { hasText: tx(textPart) }).click();
+  await click(page.locator('#choices button', { hasText: tx(textPart) }));
   return settle();
 }
 // Gegenstand aus der Leiste ziehen
 // Gegenstand auf die sichtbare Seite der Leiste holen (höchstens 8 je Seite)
 async function showItem(item) {
-  for (let i = 0; i < 4 && !(await page.locator(`#inv .item[data-item="${item}"]`).count()); i++) await page.locator('#inv .pager').click();
+  for (let i = 0; i < 4 && !(await page.locator(`#inv .item[data-item="${item}"]`).count()); i++) await click(page.locator('#inv .pager'));
 }
 async function drag(item, target) {
   await showItem(item);
@@ -95,23 +105,22 @@ async function drag(item, target) {
   let tx, ty;
   if (target.item) { const b = await page.locator(`#inv .item[data-item="${target.item}"]`).boundingBox(); tx = b.x + b.width / 2; ty = b.y + b.height / 2; }
   else { const [x, y] = await spotCenter(target.spot); [tx, ty] = await toClient(x, y); }
-  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
-  await page.mouse.down();
-  for (let i = 1; i <= 12; i++) await page.mouse.move(from.x + from.width / 2 + (tx - from.x - from.width / 2) * i / 12, from.y + from.height / 2 + (ty - from.y - from.height / 2) * i / 12);
+  await press(from.x + from.width / 2, from.y + from.height / 2);
+  for (let i = 1; i <= 12; i++) await move(from.x + from.width / 2 + (tx - from.x - from.width / 2) * i / 12, from.y + from.height / 2 + (ty - from.y - from.height / 2) * i / 12);
   if (target.shot) await shot(target.shot);
-  await page.mouse.up();
+  await release();
   return settle();
 }
 const has = async item => (await state()).inv.includes(item);
 function check(cond, msg) { if (!cond) throw new Error('Prüfung fehlgeschlagen: ' + msg); console.log('  ✓ ' + msg); }
 
 try {
-  await page.goto('http://127.0.0.1:8078/');
+  await page.goto(`http://127.0.0.1:${port}/`);
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await page.waitForSelector('#card:not([hidden]) button');
   await shot('titel');
-  await page.locator('#card button', { hasText: tx('Neues Spiel') }).click();
+  await click(page.locator('#card button', { hasText: tx('Neues Spiel') }));
   await page.waitForSelector('#say:not([hidden])');
   await page.waitForTimeout(1200);
   await shot('intro');
@@ -120,9 +129,9 @@ try {
 
   // Langes Drücken: alle Hotspots
   const [lx, ly] = await toClient(900, 300);
-  await page.mouse.move(lx, ly); await page.mouse.down(); await page.waitForTimeout(600);
+  await press(lx, ly); await page.waitForTimeout(600);
   await shot('hotspots');
-  await page.mouse.up();
+  await release();
   check(!(await page.evaluate(() => window.gw7.stage.showSpots)), 'Hotspot-Anzeige endet beim Loslassen');
 
   await useSpot('cockpit'); check(await has('funkgeraet'), 'Funkgerät genommen');
@@ -136,10 +145,10 @@ try {
   check(!(await state()).flags.crate_open, 'Kiste bleibt zu, bis Sporn gefunkt hat');
 
   // Funkgerät ansehen und benutzen
-  await showItem('funkgeraet'); await page.locator('#inv .item[data-item="funkgeraet"]').click();
+  await showItem('funkgeraet'); await click(page.locator('#inv .item[data-item="funkgeraet"]'));
   await page.waitForSelector('#panel:not([hidden])');
   await shot('gegenstand');
-  await page.locator('#panel button', { hasText: tx('Benutzen') }).click();
+  await click(page.locator('#panel button', { hasText: tx('Benutzen') }));
   let st = await settle();
   check(st.choices, 'Funkdialog zeigt Auswahl');
   await shot('auswahl');
@@ -150,8 +159,8 @@ try {
   check((await state()).flags.knows_kalle, 'Sporn nennt Kalles Rätseltelefon');
 
   // Hinweis von Kalle: Funkgerät benutzen, Kalle wählen, Ziel wählen
-  await showItem('funkgeraet'); await page.locator('#inv .item[data-item="funkgeraet"]').click();
-  await page.locator('#panel button', { hasText: tx('Benutzen') }).click();
+  await showItem('funkgeraet'); await click(page.locator('#inv .item[data-item="funkgeraet"]'));
+  await click(page.locator('#panel button', { hasText: tx('Benutzen') }));
   st = await settle();
   await choose('Kalles Rätseltelefon');
   check(!!(await page.locator('#choices button', { hasText: tx('Die Kiste öffnen') }).count()), 'Kalle fragt, worum es geht');
@@ -168,9 +177,9 @@ try {
   await shot('tor');
 
   // Speichern über das Menü
-  await page.click('#menuBtn');
-  await page.locator('#panel button', { hasText: tx('Speichern') }).click();
-  await page.locator('#panel .slot button', { hasText: tx('Platz 1') }).click();
+  await click(page.locator('#menuBtn'));
+  await click(page.locator('#panel button', { hasText: tx('Speichern') }));
+  await click(page.locator('#panel .slot button', { hasText: tx('Platz 1') }));
   await shot('speichern');
   await page.keyboard.press('Escape');
   check(await page.evaluate(() => !!localStorage.getItem('gw7.v1.slot.1')), 'Platz 1 gespeichert');
@@ -203,10 +212,10 @@ try {
   await page.waitForTimeout(700);
   await shot('nacht');
   check((await state()).planters.topf.stage === 1, 'Sämling ist über Nacht gewachsen');
-  await page.locator('#card button').click();
+  await click(page.locator('#card button'));
   st = await settle();
   check(st.card && (await page.locator('#card h2').textContent()) === L('Anzucht'), 'Titelkarte Kapitel 1');
-  await page.locator('#card button').click();
+  await click(page.locator('#card button'));
   st = await settle();
   check((await state()).chapter === 1, 'Kapitel 1 beginnt');
 
@@ -265,10 +274,10 @@ try {
   check(st.card, 'Nacht nach Kapitel 1');
   const grown = (await state()).planters;
   check(grown['hof.gitter'].stage === 1 && grown['hof.ritze'].stage === 1 && grown['hof.beet'].stage === 1, 'Alle drei Pflanzen gewachsen');
-  await page.locator('#card button').click();
+  await click(page.locator('#card button'));
   st = await settle();
   check(st.card && (await page.locator('#card h2').textContent()) === L('Wasser'), 'Titelkarte Kapitel 2');
-  await page.locator('#card button').click();
+  await click(page.locator('#card button'));
   st = await settle();
   check((await state()).chapter === 2 && !(await state()).finished, 'Kapitel 2 beginnt');
 
@@ -328,10 +337,10 @@ try {
   st = await choose('Alles erledigt');
   st = await choose('Ich gehe schlafen');
   check(st.card, 'Nacht nach Kapitel 2');
-  await page.locator('#card button').click();
+  await click(page.locator('#card button'));
   st = await settle();
   check(st.card && (await page.locator('#card h2').textContent()) === L('Wurzeln'), 'Titelkarte Kapitel 3');
-  await page.locator('#card button').click();
+  await click(page.locator('#card button'));
   st = await settle();
   check((await state()).chapter === 3 && !(await state()).finished, 'Kapitel 3 beginnt');
 
@@ -379,10 +388,10 @@ try {
   check(st.card, 'Nacht nach Kapitel 3');
   const grown3 = (await state()).planters;
   check(grown3['haus5.wuestenbeet']?.stage === 1 && grown3['bergstation.felsbeet']?.stage === 1, 'Funkenkraut und Seilgras gewachsen');
-  await page.locator('#card button').click();
+  await click(page.locator('#card button'));
   st = await settle();
   check(st.card && (await page.locator('#card h2').textContent()) === L('Haus 7'), 'Titelkarte Kapitel 4');
-  await page.locator('#card button').click();
+  await click(page.locator('#card button'));
   st = await settle();
   check((await state()).chapter === 4 && !(await state()).finished, 'Kapitel 4 beginnt');
 
@@ -390,14 +399,14 @@ try {
   {
     const n = (await state()).inv.length;
     check(n > 8 && (await page.locator('#inv .item').count()) <= 8, `Leiste zeigt höchstens 8 von ${n} Gegenständen`);
-    while ((await page.locator('#inv .pager').textContent()).trim().startsWith('1/') === false) await page.locator('#inv .pager').click();
+    while ((await page.locator('#inv .pager').textContent()).trim().startsWith('1/') === false) await click(page.locator('#inv .pager'));
     const first = await page.locator('#inv .item').first().getAttribute('data-item');
     const a = await page.locator('#inv .item').first().boundingBox(), p = await page.locator('#inv .pager').boundingBox();
-    await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await page.mouse.down();
-    for (let i = 1; i <= 8; i++) await page.mouse.move(a.x + a.width / 2 + (p.x + p.width / 2 - a.x - a.width / 2) * i / 8, a.y + a.height / 2);
+    await press(a.x + a.width / 2, a.y + a.height / 2);
+    for (let i = 1; i <= 8; i++) await move(a.x + a.width / 2 + (p.x + p.width / 2 - a.x - a.width / 2) * i / 8, a.y + a.height / 2);
     await page.waitForTimeout(700);
     const label = (await page.locator('#inv .pager').textContent()).trim();
-    await page.mouse.move(640, 200); await page.mouse.up(); await settle();
+    await move(...await toClient(640, 200)); await release(); await settle();
     check(label.startsWith('2/') && (await has(first)), 'Ziehen über den Blätterknopf zeigt Seite 2');
   }
 
@@ -441,7 +450,7 @@ try {
   const meta = await page.evaluate(() => JSON.parse(localStorage.getItem('gw7.v1.meta')));
   check(meta.endings.includes('abflug') && meta.achievements.ende_abflug && meta.achievements.paragraf_412, 'Ende und Paragraf 412 im Fortschritt');
   // Anderes Ende ansehen: zurück an den Beginn von Kapitel 4
-  await page.locator('#card button', { hasText: tx('Anderes Ende') }).click();
+  await click(page.locator('#card button', { hasText: tx('Anderes Ende') }));
   await page.waitForTimeout(600);
   const again = await state();
   check(again.chapter === 4 && !again.finished && !again.flags.siegel_weg, 'Anderes Ende: Beginn von Kapitel 4');
@@ -455,19 +464,19 @@ try {
   const prog = await page.evaluate(() => localStorage.getItem('truegames.progress'));
   const pj = JSON.parse(prog ?? 'null');
   check(pj?.v === 1 && pj.achievements.find(x => x.id === 'kapitel_4')?.unlockedAt && pj.achievements.find(x => x.id === 'ende_abflug')?.unlockedAt, 'truegames.progress mit kapitel_4 und ende_abflug');
-  (await import('node:fs')).writeFileSync(`${outDir}progress${mobile ? '-mobil' : ''}.json`, prog);
+  (await import('node:fs')).writeFileSync(`${outDir}progress${mobile ? '' : '-maus'}.json`, prog);
   // Neu laden und Platz 1 laden
   await page.reload();
   await page.waitForSelector('#card:not([hidden]) button');
-  await page.locator('#card button', { hasText: tx('Laden') }).click();
-  await page.locator('#panel .slot button', { hasText: tx('Platz 1') }).click();
+  await click(page.locator('#card button', { hasText: tx('Laden') }));
+  await click(page.locator('#panel .slot button', { hasText: tx('Platz 1') }));
   await page.waitForTimeout(300);
   const loaded = await state();
   check(loaded.scene === 'tor' && loaded.inv.includes('samen') && !loaded.flags.gate_open, 'Platz 1 lädt den Stand vor Gernot');
   check(errors.length === 0, `keine Fehler in der Konsole ${errors.join(' | ')}`);
-  console.log(`E2E${mobile ? ' (mobil)' : ''}: bestanden`);
+  console.log(`E2E${mobile ? ' (Touch)' : ' (Maus)'}: bestanden`);
 } catch (e) {
-  await page.screenshot({ path: `${outDir}fehler${mobile ? '-mobil' : ''}.png` });
+  await page.screenshot({ path: `${outDir}fehler${mobile ? '' : '-maus'}.png` });
   console.error(e.message, errors);
   process.exitCode = 1;
 } finally {

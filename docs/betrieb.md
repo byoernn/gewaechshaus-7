@@ -1,6 +1,6 @@
 # Betrieb
 
-Stand: 23.12.2026, Version 0.8.1. Dieses Dokument beschreibt Zusammenbau, Hosting, Offline-Betrieb und Diagnose. Deploy und jede Änderung an Cloudflare nur auf ausdrückliche Anweisung des Inhabers.
+Stand: 23.12.2026, Version 0.8.2. Dieses Dokument beschreibt Zusammenbau, Hosting, Offline-Betrieb und Diagnose. Deploy und jede Änderung an Cloudflare nur auf ausdrückliche Anweisung des Inhabers.
 
 ## 1. Überblick
 

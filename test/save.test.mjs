@@ -35,9 +35,10 @@ test('Unbekannte Gegenstände fallen beim Laden weg, falsches Format wird abgele
   assert.throws(() => fromSave({ ...save, scene: 'mond' }, game));
 });
 
-test('Speicherplätze und „Daten löschen“ betreffen nur das Präfix gw7.v1.', () => {
+test('„Daten löschen“ entfernt alle Daten des Spiels, auch truegames.progress, sonst nichts', () => {
   const st = new MemoryStorage();
   st.setItem('truegames.progress', '{}');
+  st.setItem('fremd', 'x');
   const store = new SaveStore(st);
   const save = toSave(begin(game, newState(game)).state, { script: 'x' });
   store.write('1', save); store.write('auto', save);
@@ -45,7 +46,20 @@ test('Speicherplätze und „Daten löschen“ betreffen nur das Präfix gw7.v1.
   assert.ok(st.getItem(PREFIX + 'slot.1'));
   store.clearAll();
   assert.equal(store.list().filter(x => x.save).length, 0);
-  assert.equal(st.getItem('truegames.progress'), '{}');
+  assert.equal(st.getItem('truegames.progress'), null);
+  assert.equal(st.getItem('fremd'), 'x');
+  assert.equal(st.length, 1);
+});
+
+test('Sicherung: behält den alten Stand, ein Stand am Anfang verdrängt sie nicht', () => {
+  const store = new SaveStore(new MemoryStorage());
+  assert.equal(store.backupAuto(), false);
+  const fresh = toSave(begin(game, newState(game)).state, { script: 'x' });
+  store.write('auto', { ...fresh, chapter: 3 });
+  assert.equal(store.backupAuto(), true);
+  store.write('auto', fresh);
+  assert.equal(store.backupAuto(), false);
+  assert.equal(store.read('backup').chapter, 3);
 });
 
 test('Migration benennt Merker, Gegenstände und Szenen um', async () => {

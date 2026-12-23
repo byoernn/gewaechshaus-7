@@ -1,5 +1,15 @@
 # Änderungen
 
+## 0.8.2 – 23.12.2026
+
+- Touch: Die Ansicht eines Gegenstands bleibt nach dem Antippen offen. Vorher schloss derselbe Fingertipp sie sofort wieder.
+- „Neues Spiel“ fragt auf dem Titel und auf der Endkarte nach, wenn es einen automatischen Spielstand gibt. Der bisherige Stand bleibt als „Sicherung“ unter „Laden“.
+- Import: Man wählt den Platz. Ein belegter Platz wird erst nach einer Rückfrage überschrieben.
+- „Weiter“ mit einem nicht lesbaren Spielstand zeigt eine Meldung. Vorher begann ein neues Spiel und überschrieb den Stand.
+- „Alle Daten löschen“ entfernt auch `truegames.progress` und die Einträge der Diagnose. Danach lädt das Spiel neu, damit das automatische Speichern nichts wieder anlegt.
+- „Anderes Ende ansehen“: Das Spiel reagiert danach wieder auf Eingaben.
+- Tests im Browser laufen mit echtem Touch, dazu neu `npm run e2e:daten`.
+
 ## 0.8.1 – 23.12.2026
 
 - Export und Import der Spielstände über `saveFile` und `openFile` aus truegames-core 0.8.0 (E23). In der TrueGames-App ab Version 0.7.0 geht der Export an die App statt als Download. Meldung nach dem Speichern in der App.
