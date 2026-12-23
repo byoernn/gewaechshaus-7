@@ -4,7 +4,7 @@ Ein Point-and-Click-Adventure mit Geschichte, Dialogen und Humor, in dem Pflanze
 
 Web-Spiel im Querformat, voll offline (PWA), ohne Werbung, ohne Käufe, ohne Tracking. Deutsch und Englisch. Version: siehe `version.txt`.
 
-Status: Design abgenommen (M0). Prototyp abgenommen (M1). Werkzeuge abgenommen (M2). Probefassung mit Prolog und Kapitel 1 abgenommen (M3). Kapitel 2 abgenommen (M4). Kapitel 3 abgenommen (M5). Kapitel 4 mit 4 Enden abgenommen (M6). Englisch und Barrierefreiheit gebaut (M7, Spieltest offen). Live: https://gewaechshaus-7.byoernn.workers.dev/ (M8: offen sind Test in der App und Eintrag im Katalog).
+Status: Design abgenommen (M0). Prototyp abgenommen (M1). Werkzeuge abgenommen (M2). Probefassung mit Prolog und Kapitel 1 abgenommen (M3). Kapitel 2 abgenommen (M4). Kapitel 3 abgenommen (M5). Kapitel 4 mit 4 Enden abgenommen (M6). Englisch und Barrierefreiheit gebaut (M7, Spieltest offen). Katalogreif und im TrueGames-Katalog (M8, 23.12.2026). Live: https://gewaechshaus-7.byoernn.workers.dev/
 
 ## Prototyp starten
 

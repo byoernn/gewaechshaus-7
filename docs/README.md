@@ -38,7 +38,7 @@ Quellen (abgerufen 22.12.2026): [itch.io wurzelwerkteam](https://wurzelwerkteam.
 - Altersempfehlung: ab 6, eigene Einschätzung nach USK-Kriterien (keine amtliche Prüfung). Der Katalog nennt keine eigene Altersstufe; jedes Spiel nennt seine Empfehlung selbst (Katalogregel, Entscheidung des Inhabers vom 22.12.2026).
 - Spielfigur: fest Mika Lorbeer.
 - Musik und Klänge: aus CC0-Sammlungen, Quellen in `docs/lizenzen.md`.
-- Katalog: neue Kategorie `abenteuer`, eingetragen in `truegames-catalog` am 22.12.2026. Bis zum Eintrag des Spiels zeigt die App sie leer.
+- Katalog: neue Kategorie `abenteuer`, eingetragen in `truegames-catalog` am 22.12.2026. Das Spiel steht seit dem 23.12.2026 im Katalog (PR #7).
 - Ablage: eigenes Repo `gewaechshaus-7`, privat.
 - Figuren und Namen gegen bekannte Werke geprüft, Ergebnis und Regeln in `spiel.md`, Kapitel 14.
 - M6 abgenommen am 22.12.2026: Kapitel 4, 4 Enden, Musik im Browser (P29), Leiste mit Seiten.
@@ -60,6 +60,10 @@ Quellen (abgerufen 22.12.2026): [itch.io wurzelwerkteam](https://wurzelwerkteam.
 - [x] Kern: Diag-Route `handleDiag()` aus `truegames-core/server` (v0.6.1) eingebunden (P33).
 - [x] Erster Deploy nach `https://gewaechshaus-7.byoernn.workers.dev/` (22.12.2026, über Workers Builds, Secret `TG_SALT` gesetzt). Live geprüft: Health, CSP, Offline-Neustart, Diagnose bis zum Collector.
 - [x] Export und Import der Spielstände in der TrueGames-App: `saveFile` und `openFile` aus `truegames-core` v0.8.0 eingebunden (Version 0.8.1). In der App ab TrueGames 0.7.0; Test auf dem Gerät steht aus.
-- [ ] Nach dem Deploy: Test in der TrueGames-App auf Android, Durchspielen für `iapCheckedAt`, dann Eintrag im Katalog aus [katalog/gewaechshaus-7.json](katalog/gewaechshaus-7.json).
+- [x] Eintrag im Katalog: `truegames-catalog`, PR #7, gemergt am 23.12.2026 auf Anweisung des Inhabers (`iapCheckedVersion` v0.8.1, `iapCheckedAt` 2026-12-22).
+- [ ] Test in der TrueGames-App (ab 0.7.0) auf Android, auch Export und Import der Spielstände.
+- [ ] Markenrecherche des Inhabers zum Titel ([katalog/checkliste.md](katalog/checkliste.md)).
+- [ ] Spieltest zu M7 (Englisch, Barrierefreiheit).
+- [ ] Re-Check für den Katalog spätestens 90 Tage nach `iapCheckedAt` und bei jedem Release (`iapCheckedVersion` anheben).
 - [ ] Laufzeit des Lösers beobachten: rund 9 s je Suche, die Tests brauchen rund 80 s.
 

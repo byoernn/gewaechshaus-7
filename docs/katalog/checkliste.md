@@ -1,6 +1,6 @@
 # Kuratierungs-Checkliste für den Katalog
 
-Stand: 23.12.2026, Version 0.8.1. Vorlage: `truegames-catalog/CONTRIBUTING.md`. Der Eintrag im Katalog kommt erst nach dem ersten Deploy, weil er die Adresse braucht. Entwurf des Eintrags: [gewaechshaus-7.json](gewaechshaus-7.json). Bilder: dieser Ordner, Erzeugung mit `node tools/catalog-assets.mjs`.
+Stand: 23.12.2026, Version 0.8.1. Vorlage: `truegames-catalog/CONTRIBUTING.md`. Der Eintrag steht seit dem 23.12.2026 im Katalog (`truegames-catalog`, PR #7). Entwurf des Eintrags: [gewaechshaus-7.json](gewaechshaus-7.json). Bilder: dieser Ordner, Erzeugung mit `node tools/catalog-assets.mjs`.
 
 Zeichen: ✓ geprüft, ○ offen (Grund in der Spalte Nachweis).
 
@@ -36,7 +36,7 @@ Zeichen: ✓ geprüft, ○ offen (Grund in der Spalte Nachweis).
 
 | Punkt | Stand | Nachweis |
 | --- | --- | --- |
-| `iapCheckedAt`, `iapCheckedVersion` | ○ | Durchspielen der veröffentlichten Version durch den Inhaber, dann Datum und `v0.8.1` (oder höher) eintragen (Katalog-PR #7) |
+| `iapCheckedAt`, `iapCheckedVersion` | ✓ | Im Katalog: `2026-12-22`, `v0.8.1` (PR #7, gemergt am 23.12.2026). Re-Check spätestens nach 90 Tagen und bei jedem Release |
 
 ## Bilder
 
