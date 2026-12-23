@@ -20,6 +20,8 @@
  "ui.saved": "Gespeichert.",
  "ui.loaded": "Geladen.",
  "ui.export": "Spielstand exportieren",
+ "ui.export.ok": "Spielstand gespeichert.",
+ "ui.export.fail": "Der Spielstand konnte nicht gespeichert werden.",
  "ui.import": "Spielstand importieren",
  "ui.import.bad": "Die Datei ist kein gültiger Spielstand.",
  "ui.clear": "Alle Daten löschen",

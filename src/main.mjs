@@ -13,6 +13,8 @@ import * as sound from './audio/sound.mjs';
 import * as music from './audio/music.mjs';
 import { VERSION } from './version.mjs';
 import { createDiag } from '../vendor/truegames-core/client/diag.js';
+// Dateien speichern und öffnen, auch in der TrueGames-App (truegames-core, E23)
+import { saveFile, openFile } from '../vendor/truegames-core/client/files.js';
 
 const $ = id => document.getElementById(id);
 const el = ui.el;
@@ -419,25 +421,27 @@ function menu(start = 'main') {
       return el('div', { class: 'slot' }, b, el('span', { class: 'meta' }, meta));
     }), el('div', { class: 'row' }, btn(t('ui.back'), main)));
     const dataView = () => {
-      const file = el('input', { type: 'file', accept: '.json,application/json', hidden: true });
-      file.addEventListener('change', async () => {
+      const importSave = async () => {
+        const f = await openFile({ accept: '.json,application/json', as: 'text' });
+        if (!f) return;
         try {
-          const save = JSON.parse(await file.files[0].text());
+          const save = JSON.parse(f.data);
           fromSave(save, game);
           store.write('1', save);
           p.close(); $('card').hidden = true; await loadSave(save); ui.toast(t('ui.loaded'));
         } catch { ui.toast(t('ui.import.bad'), 2600); }
-      });
+      };
       p.set(el('h2', {}, t('ui.data')),
         el('div', { class: 'row' },
-          btn(t('ui.export'), () => {
+          btn(t('ui.export'), async () => {
             if (!state || state.dialog) { ui.toast(t('ui.saveBlocked')); return; }
-            const a = el('a', { href: URL.createObjectURL(new Blob([JSON.stringify(makeSave(), null, 1)], { type: 'application/json' })), download: 'gewaechshaus-7-spielstand.json' });
-            a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+            const r = await saveFile({ name: 'gewaechshaus-7-spielstand.json', mime: 'application/json', data: JSON.stringify(makeSave(), null, 1) });
+            // 'download' und 'cancelled' brauchen keine Meldung
+            if (r === 'saved' || r === 'sent') ui.toast(t('ui.export.ok'));
+            else if (r !== 'download' && r !== 'cancelled') ui.toast(t('ui.export.fail'), 2600);
           }),
-          btn(t('ui.import'), () => file.click())),
+          btn(t('ui.import'), importSave)),
         el('div', { class: 'row' }, btn(t('ui.clear'), () => ask(t('ui.clear.confirm'), () => { store.clearAll(); ui.toast(t('ui.cleared')); dataView(); }, dataView))),
-        file,
         el('div', { class: 'row' }, btn(t('ui.back'), main)));
     };
     const infoView = () => p.set(el('h2', {}, t('ui.info')),

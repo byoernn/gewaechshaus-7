@@ -20,6 +20,8 @@
  "ui.saved": "Saved.",
  "ui.loaded": "Loaded.",
  "ui.export": "Export save",
+ "ui.export.ok": "Save file stored.",
+ "ui.export.fail": "The save file could not be stored.",
  "ui.import": "Import save",
  "ui.import.bad": "This file is not a valid save.",
  "ui.clear": "Delete all data",

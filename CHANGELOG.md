@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.8.1 – 23.12.2026
+
+- Export und Import der Spielstände über `saveFile` und `openFile` aus truegames-core 0.8.0 (E23). In der TrueGames-App ab Version 0.7.0 geht der Export an die App statt als Download. Meldung nach dem Speichern in der App.
+- Kern auf v0.8.0 angehoben.
+
 ## 0.8.0 – 22.12.2026
 
 Erste Version mit Versionsnummer (Meilenstein M8, in Arbeit). Enthält alles aus M0 bis M7:

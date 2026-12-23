@@ -60,6 +60,35 @@ try {
   check(true, 'Offline: Neustart lädt, ein neues Spiel beginnt');
   await ctx.setOffline(false);
 
+  // Spielstand exportieren und importieren über saveFile/openFile aus dem Kern (E23)
+  // Dialog des Prologs zu Ende klicken: Menü und Export sind während eines Dialogs gesperrt
+  for (let i = 0; i < 40 && await page.locator('#say:not([hidden])').count(); i++) { await page.locator('#say').click().catch(() => {}); await page.waitForTimeout(150); }
+  await page.click('#menuBtn');
+  await page.locator('#panel button', { hasText: 'Daten' }).click();
+  const [exp] = await Promise.all([page.waitForEvent('download'), page.locator('#panel button', { hasText: 'Spielstand exportieren' }).click()]);
+  check(exp.suggestedFilename() === 'gewaechshaus-7-spielstand.json', 'Browser: Export als Download');
+  const savePath = await exp.path();
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#panel button', { hasText: 'Spielstand importieren' }).click()]);
+  await chooser.setFiles(savePath);
+  await page.waitForSelector('#panel', { state: 'hidden' });
+  check(true, 'Browser: Import über die Dateiauswahl lädt den Spielstand');
+  // TrueGames-App ab apiVersion 2: saveFile geht als Nachricht an die App
+  await page.evaluate(() => {
+    window.__sent = [];
+    window.TrueGames = { apiVersion: 2, postMessage(m) {
+      const msg = JSON.parse(m); window.__sent.push(msg);
+      if (msg.type === 'saveFile') setTimeout(() => window.TrueGames.onmessage?.({ data: JSON.stringify({ type: 'saveFileResult', id: msg.id, ok: true }) }), 50);
+    } };
+  });
+  await page.click('#menuBtn');
+  await page.locator('#panel button', { hasText: 'Daten' }).click();
+  await page.locator('#panel button', { hasText: 'Spielstand exportieren' }).click();
+  await page.waitForFunction(() => document.body.textContent.includes('Spielstand gespeichert.'));
+  const appMsg = await page.evaluate(() => window.__sent.find(m => m.type === 'saveFile'));
+  check(appMsg?.mime === 'application/json' && JSON.parse(appMsg.data).v, 'App: Export geht als saveFile an die App, Meldung „gespeichert“');
+  await page.evaluate(() => { delete window.TrueGames; });
+  await page.keyboard.press('Escape');
+
   // Diagnose über ?diag=1
   await page.goto('http://127.0.0.1:8079/?diag=1');
   await page.locator('#panel button', { hasText: 'Ja' }).click();

@@ -1,6 +1,6 @@
 # Betrieb
 
-Stand: 22.12.2026, Version 0.8.0. Dieses Dokument beschreibt Zusammenbau, Hosting, Offline-Betrieb und Diagnose. Deploy und jede Änderung an Cloudflare nur auf ausdrückliche Anweisung des Inhabers.
+Stand: 23.12.2026, Version 0.8.1. Dieses Dokument beschreibt Zusammenbau, Hosting, Offline-Betrieb und Diagnose. Deploy und jede Änderung an Cloudflare nur auf ausdrückliche Anweisung des Inhabers.
 
 ## 1. Überblick
 
@@ -9,14 +9,14 @@ Stand: 22.12.2026, Version 0.8.0. Dieses Dokument beschreibt Zusammenbau, Hostin
 | Worker `gewaechshaus-7` | `src/worker-entry.mjs` (Einstieg), `src/worker.mjs`, `wrangler.toml` | liefert `dist/` aus (Assets) und leitet die Diagnose an `handleDiag()` aus dem Kern weiter |
 | Statische Dateien | `dist/` aus `tools/assemble.mjs` | `public/` als Wurzel, `src/` unter `/src`, Teile des Kerns unter `/vendor/truegames-core` |
 | Service Worker | `public/sw.js` | Offline-Betrieb, Cache `gw7-v<Version>` |
-| Diagnose | Kern `truegames-core` v0.6.1 | `createDiag()` im Browser, Collector `truegames-diag` |
+| Diagnose | Kern `truegames-core` v0.8.0 | `createDiag()` im Browser, Collector `truegames-diag` |
 
 Das Spiel selbst braucht keinen Server. Es gibt keine Datenbank, keine Durable Objects und keine Anmeldung.
 
 ## 2. Zusammenbau
 
 ```
-npm install                 # Kern über den Tag v0.6.1 (package.json)
+npm install                 # Kern über den Tag v0.8.0 (package.json)
 npm run build               # Grafik, Skript, Löser, Rätselgraph
 node tools/assemble.mjs     # dist/ für Cloudflare
 npm run e2e:pwa             # dist/ hinter dem echten Worker testen: CSP, offline, Diagnose
@@ -67,6 +67,11 @@ Die Route ist `handleDiag()` aus `truegames-core/server` (Vertrag: `truegames-co
 - Datenschutztext: Info-Seite (`ui.diag.privacy`), wörtlich aus `truegames-core/docs/diagnose.md`, Kapitel 10.
 - Auswertung durch eine Cloud-Session: Workers Logs von `truegames-diag`, Filter nach der Lauf-ID.
 
-## 7. Versionen
+## 7. Dateien
+
+- Export und Import der Spielstände nutzen `saveFile` und `openFile` aus `truegames-core/client/files.js` (Kern, E23).
+- Im Browser speichert `saveFile` per Download. In der TrueGames-App (ab 0.7.0, `window.TrueGames.apiVersion >= 2`) übergibt es die Datei an die App. Grenze: 5 MB.
+
+## 8. Versionen
 
 Schema aus `truegames-core/docs/versionen.md`: `version.txt`, `CHANGELOG.md`, `src/version.mjs`, Cache-Name in `public/sw.js`, `package.json`. `npm run release:check` prüft alles. Ein Push mit neuer Version in `version.txt` legt per Action Tag und Release an.
