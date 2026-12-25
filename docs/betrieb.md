@@ -54,6 +54,7 @@ Die Route ist `handleDiag()` aus `truegames-core/server` (Vertrag: `truegames-co
 
 - Der Service Worker legt bei der Installation alle Dateien aus `dist/` in den Cache (rund 170 Dateien, unter 2 MB).
 - Danach gilt Cache-first für alle eigenen Dateien. `/api/` geht nie über den Cache.
+- Der Service Worker übernimmt eine Version nur, wenn jede Datei zu ihrem Fingerabdruck passt (gekürzte SHA-256-Prüfsumme, `HASHES` in `dist/sw.js`, geschrieben von `tools/assemble.mjs`). Kurz nach einem Deploy liefert Cloudflare einzelne Dateien noch in der alten Fassung. Dann bleibt die bisherige Version. Regel: `truegames-core/docs/versionen.md`.
 - Eine neue Version hat einen neuen Cache-Namen. Beim Aktivieren löscht der Service Worker alte Caches.
 - Im Entwicklungsserver bleibt die Liste leer. Dann greift der Service Worker nicht ein.
 - `?nosw` in der Adresse schaltet die Registrierung ab (zur Fehlersuche).

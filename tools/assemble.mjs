@@ -4,6 +4,8 @@
 import { cp, rm, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { readFileSync } from 'node:fs';
+import { stamp } from './sw-hashes.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = path.join(root, 'dist');
@@ -32,5 +34,7 @@ const files = (await list(dist)).filter(f => !skip.has(f)).sort();
 const swPath = path.join(dist, 'sw.js');
 const sw = await readFile(swPath, 'utf8');
 if (!sw.includes('const FILES = [];')) throw new Error('sw.js: Platzhalter "const FILES = [];" fehlt');
-await writeFile(swPath, sw.replace('const FILES = [];', `const FILES = ['./', ${files.map(f => JSON.stringify(f)).join(', ')}];`));
+const filled = sw.replace('const FILES = [];', `const FILES = ['./', ${files.map(f => JSON.stringify(f)).join(', ')}];`);
+// Fingerabdrücke zuletzt, wenn alle Dateien feststehen (truegames-core/docs/versionen.md)
+await writeFile(swPath, stamp(filled, f => readFileSync(path.join(dist, f))));
 console.log(`dist/ bereit: ${files.length} Dateien im Offline-Speicher`);
