@@ -27,3 +27,7 @@ Entwickleransicht: `http://127.0.0.1:8077/?dev`
 - Spielbeschreibung: [docs/spiel.md](docs/spiel.md)
 - Architektur: [docs/architektur.md](docs/architektur.md)
 - Betrieb: [docs/betrieb.md](docs/betrieb.md)
+
+## Lizenz
+
+© 2026 byoernn. Der Code und die eigenen Inhalte stehen unter der [GNU General Public License 3.0](LICENSE). Ausgenommen sind fremde Dateien wie die Schriften: siehe [docs/lizenzen.md](docs/lizenzen.md).
