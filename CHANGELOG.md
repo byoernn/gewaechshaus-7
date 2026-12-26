@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.9.0 – 26.12.2026
+
+- Zurück-Taste des Handys: Sie schließt zuerst das Menü oder den angesehenen Gegenstand. Erst in der Szene verlässt sie das Spiel.
+- Sicherer aktualisieren: Das Spiel übernimmt eine neue Version nur, wenn alle Dateien zusammenpassen.
+- Kern auf v0.13.0 angehoben.
+
 ## 0.8.1 – 23.12.2026
 
 - Export und Import der Spielstände über `saveFile` und `openFile` aus truegames-core 0.8.0 (E23). In der TrueGames-App ab Version 0.7.0 geht der Export an die App statt als Download. Meldung nach dem Speichern in der App.

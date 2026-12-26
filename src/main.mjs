@@ -15,6 +15,7 @@ import { VERSION } from './version.mjs';
 import { createDiag } from '../vendor/truegames-core/client/diag.js';
 // Dateien speichern und öffnen, auch in der TrueGames-App (truegames-core, E23)
 import { saveFile, openFile } from '../vendor/truegames-core/client/files.js';
+import { createNavigation } from '../vendor/truegames-core/client/navigation.js';
 
 const $ = id => document.getElementById(id);
 const el = ui.el;
@@ -40,6 +41,9 @@ const openPanel = (build, o = {}) => {
   ui.panel(build, { closeLabel: t('ui.close'), ...o });
   requestAnimationFrame(() => $('panel').querySelector('.btn')?.focus({ preventScroll: true }));
 };
+// Zurück-Taste (truegames-core, docs/architektur.md, Kapitel 8.12): schließt die offene Tafel. In der Szene ist der Stapel leer,
+// dann verlässt „Zurück“ das Spiel. Der Stand ist dort automatisch gesichert.
+createNavigation({ home: '', links: null }).watch($('panel'), { onBack: () => $('panel').querySelector('.close')?.click() });
 document.documentElement.lang = LANG;
 document.title = t('ui.title');
 $('stage').setAttribute('aria-label', t('ui.title'));

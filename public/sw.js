@@ -1,7 +1,7 @@
 // Service Worker: Offline-Betrieb (docs/betrieb.md). Cache-first für eigene Dateien, Version im Namen.
 // tools/assemble.mjs füllt FILES in dist/sw.js. Im Entwicklungsserver bleibt die Liste leer;
 // dann greift der Service Worker nicht ein, damit geänderte Dateien sofort ankommen.
-const CACHE = 'gw7-v0.8.1';
+const CACHE = 'gw7-v0.9.0';
 const FILES = [];
 // Fingerabdrücke der Dateien, tools/assemble.mjs füllt sie in dist/sw.js
 const HASHES = {};

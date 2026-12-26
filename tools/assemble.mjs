@@ -16,7 +16,7 @@ await mkdir(dist);
 await cp(path.join(root, 'public'), dist, { recursive: true });
 // Laufzeit: nur Module und erzeugte Kataloge, ohne Worker und Entwicklerwerkzeuge des Servers
 await cp(path.join(root, 'src'), path.join(dist, 'src'), { recursive: true, filter: f => !/worker(-entry)?\.mjs$/.test(f) });
-for (const part of ['client/diag.js', 'client/files.js', 'shared/diag.js', 'shared/engine.js', 'shared/rng.js', 'shared/names.js']) {
+for (const part of ['client/diag.js', 'client/files.js', 'client/navigation.js', 'shared/diag.js', 'shared/engine.js', 'shared/rng.js', 'shared/names.js']) {
   await cp(path.join(core, part), path.join(dist, 'vendor/truegames-core', part));
 }
 

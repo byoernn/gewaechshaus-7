@@ -63,6 +63,18 @@ try {
   // Spielstand exportieren und importieren über saveFile/openFile aus dem Kern (E23)
   // Dialog des Prologs zu Ende klicken: Menü und Export sind während eines Dialogs gesperrt
   for (let i = 0; i < 40 && await page.locator('#say:not([hidden])').count(); i++) { await page.locator('#say').click().catch(() => {}); await page.waitForTimeout(150); }
+  // Zurück-Taste: schließt die Tafel, in der Szene ist der Verlauf leer
+  const cdp = await ctx.newCDPSession(page);
+  const depth = async () => { await page.waitForTimeout(300); return (await cdp.send('Page.getNavigationHistory')).currentIndex; };
+  const base = await depth();
+  await page.click('#menuBtn');
+  check(await depth() === base + 1, 'Menü liegt im Verlauf');
+  await page.goBack();
+  check(await depth() === base && await page.locator('#panel').isHidden(), 'Zurück schließt das Menü');
+  await page.click('#menuBtn');
+  await page.locator('#panel .close').click();
+  check(await depth() === base, 'Schließen-Knopf räumt den Verlauf auf');
+
   await page.click('#menuBtn');
   await page.locator('#panel button', { hasText: 'Daten' }).click();
   const [exp] = await Promise.all([page.waitForEvent('download'), page.locator('#panel button', { hasText: 'Spielstand exportieren' }).click()]);

@@ -9,7 +9,7 @@ Stand: 23.12.2026, Version 0.8.1. Dieses Dokument beschreibt Zusammenbau, Hostin
 | Worker `gewaechshaus-7` | `src/worker-entry.mjs` (Einstieg), `src/worker.mjs`, `wrangler.toml` | liefert `dist/` aus (Assets) und leitet die Diagnose an `handleDiag()` aus dem Kern weiter |
 | Statische Dateien | `dist/` aus `tools/assemble.mjs` | `public/` als Wurzel, `src/` unter `/src`, Teile des Kerns unter `/vendor/truegames-core` |
 | Service Worker | `public/sw.js` | Offline-Betrieb, Cache `gw7-v<Version>` |
-| Diagnose | Kern `truegames-core` v0.8.0 | `createDiag()` im Browser, Collector `truegames-diag` |
+| Diagnose | Kern `truegames-core` v0.13.0 | `createDiag()` im Browser, Collector `truegames-diag` |
 
 Das Spiel selbst braucht keinen Server. Es gibt keine Datenbank, keine Durable Objects und keine Anmeldung.
 
@@ -70,6 +70,7 @@ Die Route ist `handleDiag()` aus `truegames-core/server` (Vertrag: `truegames-co
 
 ## 7. Dateien
 
+- Die Zurück-Taste schließt die offene Tafel über `createNavigation()` aus `truegames-core/client/navigation.js` (Kern, E28). Test: `npm run e2e:pwa`.
 - Export und Import der Spielstände nutzen `saveFile` und `openFile` aus `truegames-core/client/files.js` (Kern, E23).
 - Im Browser speichert `saveFile` per Download. In der TrueGames-App (ab 0.7.0, `window.TrueGames.apiVersion >= 2`) übergibt es die Datei an die App. Grenze: 5 MB.
 
