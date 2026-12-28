@@ -4,6 +4,8 @@
 import { cp, rm, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { readFileSync } from 'node:fs';
+import { stamp } from './sw-hashes.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = path.join(root, 'dist');
@@ -14,7 +16,7 @@ await mkdir(dist);
 await cp(path.join(root, 'public'), dist, { recursive: true });
 // Laufzeit: nur Module und erzeugte Kataloge, ohne Worker und Entwicklerwerkzeuge des Servers
 await cp(path.join(root, 'src'), path.join(dist, 'src'), { recursive: true, filter: f => !/worker(-entry)?\.mjs$/.test(f) });
-for (const part of ['client/diag.js', 'client/files.js', 'shared/diag.js', 'shared/engine.js', 'shared/rng.js', 'shared/names.js']) {
+for (const part of ['client/diag.js', 'client/files.js', 'client/navigation.js', 'shared/diag.js', 'shared/engine.js', 'shared/rng.js', 'shared/names.js']) {
   await cp(path.join(core, part), path.join(dist, 'vendor/truegames-core', part));
 }
 
@@ -32,5 +34,7 @@ const files = (await list(dist)).filter(f => !skip.has(f)).sort();
 const swPath = path.join(dist, 'sw.js');
 const sw = await readFile(swPath, 'utf8');
 if (!sw.includes('const FILES = [];')) throw new Error('sw.js: Platzhalter "const FILES = [];" fehlt');
-await writeFile(swPath, sw.replace('const FILES = [];', `const FILES = ['./', ${files.map(f => JSON.stringify(f)).join(', ')}];`));
+const filled = sw.replace('const FILES = [];', `const FILES = ['./', ${files.map(f => JSON.stringify(f)).join(', ')}];`);
+// Fingerabdrücke zuletzt, wenn alle Dateien feststehen (truegames-core/docs/versionen.md)
+await writeFile(swPath, stamp(filled, f => readFileSync(path.join(dist, f))));
 console.log(`dist/ bereit: ${files.length} Dateien im Offline-Speicher`);

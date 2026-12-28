@@ -1,6 +1,6 @@
 # Änderungen
 
-## 0.8.2 – 23.12.2026
+## 0.10.0 – 28.12.2026
 
 - Touch: Die Ansicht eines Gegenstands bleibt nach dem Antippen offen. Vorher schloss derselbe Fingertipp sie sofort wieder.
 - „Neues Spiel“ fragt auf dem Titel und auf der Endkarte nach, wenn es einen automatischen Spielstand gibt. Der bisherige Stand bleibt als „Sicherung“ unter „Laden“.
@@ -9,6 +9,19 @@
 - „Alle Daten löschen“ entfernt auch `truegames.progress` und die Einträge der Diagnose. Danach lädt das Spiel neu, damit das automatische Speichern nichts wieder anlegt.
 - „Anderes Ende ansehen“: Das Spiel reagiert danach wieder auf Eingaben.
 - Tests im Browser laufen mit echtem Touch, dazu neu `npm run e2e:daten`.
+## 0.9.2 – 28.12.2026
+
+- Fehler behoben: Direkt nach dem schnellen Ziehen eines Gegenstands oder einem Wisch über die Szene reagierte der nächste Tipp nicht, zum Beispiel auf das Menü.
+
+## 0.9.1 – 28.12.2026
+
+- Kern auf truegames-core 0.14.0 angehoben.
+
+## 0.9.0 – 26.12.2026
+
+- Zurück-Taste des Handys: Sie schließt zuerst das Menü oder den angesehenen Gegenstand. Erst in der Szene verlässt sie das Spiel.
+- Sicherer aktualisieren: Das Spiel übernimmt eine neue Version nur, wenn alle Dateien zusammenpassen.
+- Kern auf v0.13.0 angehoben.
 
 ## 0.8.1 – 23.12.2026
 

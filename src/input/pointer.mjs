@@ -19,8 +19,18 @@ export function guardGhostClicks(win = window) {
   }, true);
 }
 
+/**
+ * Berührungen auf el gehören dem Spiel. Ohne das deutet der Browser einen schnellen Wisch als eigene Geste und
+ * verschluckt den nächsten Tipp, zum Beispiel auf das Menü. touch-action: none reicht nicht.
+ * Folge: Aus Berührungen auf el entsteht kein click mehr. Pointer Events kommen weiter an.
+ */
+export function ownTouch(el) {
+  el.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+}
+
 export function attachPointer(el, toLogical, h) {
   let down = null, lastTap = 0;
+  ownTouch(el);
 
   el.addEventListener('contextmenu', e => e.preventDefault());
 

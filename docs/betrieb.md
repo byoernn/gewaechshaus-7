@@ -1,6 +1,6 @@
 # Betrieb
 
-Stand: 23.12.2026, Version 0.8.2. Dieses Dokument beschreibt Zusammenbau, Hosting, Offline-Betrieb und Diagnose. Deploy und jede Änderung an Cloudflare nur auf ausdrückliche Anweisung des Inhabers.
+Stand: 28.12.2026, Version 0.10.0. Dieses Dokument beschreibt Zusammenbau, Hosting, Offline-Betrieb und Diagnose. Deploy und jede Änderung an Cloudflare nur auf ausdrückliche Anweisung des Inhabers.
 
 ## 1. Überblick
 
@@ -9,7 +9,7 @@ Stand: 23.12.2026, Version 0.8.2. Dieses Dokument beschreibt Zusammenbau, Hostin
 | Worker `gewaechshaus-7` | `src/worker-entry.mjs` (Einstieg), `src/worker.mjs`, `wrangler.toml` | liefert `dist/` aus (Assets) und leitet die Diagnose an `handleDiag()` aus dem Kern weiter |
 | Statische Dateien | `dist/` aus `tools/assemble.mjs` | `public/` als Wurzel, `src/` unter `/src`, Teile des Kerns unter `/vendor/truegames-core` |
 | Service Worker | `public/sw.js` | Offline-Betrieb, Cache `gw7-v<Version>` |
-| Diagnose | Kern `truegames-core` v0.8.0 | `createDiag()` im Browser, Collector `truegames-diag` |
+| Diagnose | Kern `truegames-core` v0.14.0 | `createDiag()` im Browser, Collector `truegames-diag` |
 
 Das Spiel selbst braucht keinen Server. Es gibt keine Datenbank, keine Durable Objects und keine Anmeldung.
 
@@ -54,6 +54,7 @@ Die Route ist `handleDiag()` aus `truegames-core/server` (Vertrag: `truegames-co
 
 - Der Service Worker legt bei der Installation alle Dateien aus `dist/` in den Cache (rund 170 Dateien, unter 2 MB).
 - Danach gilt Cache-first für alle eigenen Dateien. `/api/` geht nie über den Cache.
+- Der Service Worker übernimmt eine Version nur, wenn jede Datei zu ihrem Fingerabdruck passt (gekürzte SHA-256-Prüfsumme, `HASHES` in `dist/sw.js`, geschrieben von `tools/assemble.mjs`). Kurz nach einem Deploy liefert Cloudflare einzelne Dateien noch in der alten Fassung. Dann bleibt die bisherige Version. Regel: `truegames-core/docs/versionen.md`.
 - Eine neue Version hat einen neuen Cache-Namen. Beim Aktivieren löscht der Service Worker alte Caches.
 - Im Entwicklungsserver bleibt die Liste leer. Dann greift der Service Worker nicht ein.
 - `?nosw` in der Adresse schaltet die Registrierung ab (zur Fehlersuche).
@@ -69,6 +70,7 @@ Die Route ist `handleDiag()` aus `truegames-core/server` (Vertrag: `truegames-co
 
 ## 7. Dateien
 
+- Die Zurück-Taste schließt die offene Tafel über `createNavigation()` aus `truegames-core/client/navigation.js` (Kern, E28). Test: `npm run e2e:pwa`.
 - Export und Import der Spielstände nutzen `saveFile` und `openFile` aus `truegames-core/client/files.js` (Kern, E23).
 - Im Browser speichert `saveFile` per Download. In der TrueGames-App (ab 0.7.0, `window.TrueGames.apiVersion >= 2`) übergibt es die Datei an die App. Grenze: 5 MB.
 

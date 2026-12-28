@@ -1,6 +1,6 @@
 # Dokumentation
 
-Stand: 22.12.2026 · Status: Design abgenommen (M0), Prototyp abgenommen (M1), Werkzeuge abgenommen (M2). Probefassung mit Prolog und Kapitel 1 abgenommen (M3). Kapitel 2 abgenommen (M4). Kapitel 3 abgenommen (M5). Kapitel 4 mit 4 Enden abgenommen (M6). Nächster Meilenstein: M7 Englisch, Barrierefreiheit, Feinschliff
+Stand: 25.12.2026 · Status: Design abgenommen (M0), Prototyp abgenommen (M1), Werkzeuge abgenommen (M2). Probefassung mit Prolog und Kapitel 1 abgenommen (M3). Kapitel 2 abgenommen (M4). Kapitel 3 abgenommen (M5). Kapitel 4 mit 4 Enden abgenommen (M6). Englisch und Barrierefreiheit gebaut, Spieltest offen (M7). Katalogreif und seit 23.12.2026 im Katalog (M8)
 
 Bisheriger Arbeitstitel: Pflanzen-Adventure.
 
@@ -61,7 +61,7 @@ Quellen (abgerufen 22.12.2026): [itch.io wurzelwerkteam](https://wurzelwerkteam.
 - [x] Erster Deploy nach `https://gewaechshaus-7.byoernn.workers.dev/` (22.12.2026, über Workers Builds, Secret `TG_SALT` gesetzt). Live geprüft: Health, CSP, Offline-Neustart, Diagnose bis zum Collector.
 - [x] Export und Import der Spielstände in der TrueGames-App: `saveFile` und `openFile` aus `truegames-core` v0.8.0 eingebunden (Version 0.8.1). In der App ab TrueGames 0.7.0; Test auf dem Gerät steht aus.
 - [x] Eintrag im Katalog: `truegames-catalog`, PR #7, gemergt am 23.12.2026 auf Anweisung des Inhabers (`iapCheckedVersion` v0.8.1, `iapCheckedAt` 2026-12-22).
-- [ ] Gegenstand antippen auf echtem Android und iPhone prüfen: Bleibt die Ansicht offen? Bisher nur in Chromium mit Touch getestet (0.8.2).
+- [ ] Gegenstand antippen auf echtem Android und iPhone prüfen: Bleibt die Ansicht offen? Bisher nur in Chromium mit Touch getestet (0.10.0).
 - [ ] Test in der TrueGames-App (ab 0.7.0) auf Android, auch Export und Import der Spielstände.
 - [ ] Markenrecherche des Inhabers zum Titel ([katalog/checkliste.md](katalog/checkliste.md)).
 - [ ] Spieltest zu M7 (Englisch, Barrierefreiheit).

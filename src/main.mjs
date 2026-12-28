@@ -1,7 +1,7 @@
 // Einstieg: lädt Skript, Texte und Grafik, verbindet Engine, Darstellung, Eingabe und Oberfläche.
 import { newState, begin, step, itemIcon, visibleOptions, findSpot } from './engine/engine.mjs';
 import { Stage, W, H } from './render/stage.mjs';
-import { attachPointer, guardGhostClicks } from './input/pointer.mjs';
+import { attachPointer, guardGhostClicks, ownTouch } from './input/pointer.mjs';
 import { makeT } from './i18n/i18n.mjs';
 import { SaveStore, MemoryStorage, toSave, fromSave, checksum, SLOTS, BACKUP, resumable } from './save/save.mjs';
 import * as ui from './ui/dom.mjs';
@@ -15,6 +15,7 @@ import { VERSION } from './version.mjs';
 import { createDiag } from '../vendor/truegames-core/client/diag.js';
 // Dateien speichern und öffnen, auch in der TrueGames-App (truegames-core, E23)
 import { saveFile, openFile } from '../vendor/truegames-core/client/files.js';
+import { createNavigation } from '../vendor/truegames-core/client/navigation.js';
 
 const $ = id => document.getElementById(id);
 const el = ui.el;
@@ -40,6 +41,9 @@ const openPanel = (build, o = {}) => {
   ui.panel(build, { closeLabel: t('ui.close'), ...o });
   requestAnimationFrame(() => $('panel').querySelector('.btn')?.focus({ preventScroll: true }));
 };
+// Zurück-Taste (truegames-core, docs/architektur.md, Kapitel 8.12): schließt die offene Tafel. In der Szene ist der Stapel leer,
+// dann verlässt „Zurück“ das Spiel. Der Stand ist dort automatisch gesichert.
+createNavigation({ home: '', links: null }).watch($('panel'), { onBack: () => $('panel').querySelector('.close')?.click() });
 document.documentElement.lang = LANG;
 document.title = t('ui.title');
 $('stage').setAttribute('aria-label', t('ui.title'));
@@ -127,6 +131,7 @@ function mikaHit(x, y) {
 // Ziehen aus der Leiste: auf Hotspot benutzen, auf Gegenstand kombinieren, auf Mika benutzen
 function attachItem(btn, id) {
   let d = null;
+  ownTouch(btn);
   btn.addEventListener('pointerdown', e => {
     if (e.button !== 0 || busy || state.dialog) return;
     btn.setPointerCapture(e.pointerId);
