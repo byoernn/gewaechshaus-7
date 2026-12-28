@@ -1,4 +1,4 @@
-// Gemeinsame Hilfen der Browser-Tests mit echtem Touch (daten, bedienung, lesbarkeit)
+// Gemeinsame Hilfen der Browser-Tests mit echtem Touch (daten, bedienung, lesbarkeit, leben)
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import { start } from '../../tools/serve.mjs';
@@ -13,15 +13,28 @@ export const save = (o = {}) => ({
   inventory: ['funkgeraet', 'zange'], flags: ['gate_open'], counters: { n: 1, nights: 1, hintCount: 0 }, plants: {}, seen: [], hints: {}, playtime: 5000, finished: false, ...o,
 });
 
+// Sichtbare Texte unter 14 und Knöpfe unter 44 CSS-Pixeln
+export const tooSmall = page => page.evaluate(() => {
+  const k = document.getElementById('stage').getBoundingClientRect().width / 1280, bad = new Set();
+  for (const e of document.querySelectorAll('#stage *')) {
+    const q = e.getBoundingClientRect();
+    if (!q.width || !q.height || getComputedStyle(e).visibility === 'hidden' || e.closest('.sr')) continue;
+    const own = [...e.childNodes].some(c => c.nodeType === 3 && c.textContent.trim());
+    if (own && parseFloat(getComputedStyle(e).fontSize) * k < 13.95) bad.add(`Schrift: ${e.textContent.slice(0, 25)}`);
+    if (e.tagName === 'BUTTON' && Math.min(q.width, q.height) < 43.9) bad.add(`Ziel: ${e.id || e.textContent.slice(0, 25)}`);
+  }
+  return [...bad];
+});
+
 export async function touchRunner(port) {
   const server = await start(port);
   const browser = await chromium.launch();
   const failed = [];
   const check = (ok, msg) => { console.log(`  ${ok ? '✓' : '✗'} ${msg}`); if (!ok) failed.push(msg); };
   // Jeder Abschnitt startet mit frischem Browser-Speicher und den angegebenen Plätzen
-  async function section(name, slots, fn) {
+  async function section(name, slots, fn, options = {}) {
     console.log(name);
-    const ctx = await browser.newContext({ ...devices['iPhone 13 landscape'], locale: 'de-DE' });
+    const ctx = await browser.newContext({ ...devices['iPhone 13 landscape'], locale: 'de-DE', ...options });
     const page = await ctx.newPage();
     page.setDefaultTimeout(4000);
     page.on('pageerror', e => check(false, `${name}: Fehler auf der Seite: ${e.message}`));

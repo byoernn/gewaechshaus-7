@@ -1,6 +1,6 @@
 // Szene, Ebenen und Symbole für Kapitel 4 im Stil Herbarium.
 // Ebenen ohne Schrift halten, sonst wird die Schrift in jede Datei eingebettet.
-import { Art, C, rng } from './herbarium.mjs';
+import { Art, C, rng, layerShadow } from './herbarium.mjs';
 
 const W = 1280, H = 720;
 const layer = seed => new Art(W, H, { seed });
@@ -62,6 +62,34 @@ export function haus2Seil() {
 }
 
 // ---------- Haus 7 ----------
+// Rückwand: Berge hinter blindem Glas, Efeu, altes Regal, Schein von oben
+function haus7Wand(a) {
+  a.poly([[0, 400], [190, 280], [340, 380], [520, 250], [720, 390], [900, 300], [1100, 390], [1280, 300], [1280, 560], [0, 560]], '#a9bfa4', { j: 4, op: .7 });
+  let d = 'M0,300 H1280 M0,440 H1280'; for (let x = 100; x < W; x += 100) d += ` M${x},170 V560`; a.line(d, C.frame, 4, { op: .5 });
+  for (const [x, y] of [[500, 180], [900, 320], [200, 310]]) a.line(`M${x},${y} l22,30 l-10,22 l30,26 M${x + 22},${y + 30} l28,-8`, C.white, 2.5, { op: .8 });
+  layerShadow(a, 170, { dy: 9, n: 3, op: .05 }); layerShadow(a, 560, { dy: -10, n: 4, op: .06 });
+  a.poly([[300, 80], [420, 80], [560, 560], [180, 560]], '#fff4c8', { op: .28 });
+  // Regal mit vergessenen Töpfen
+  a.rect(100, 330, 12, 230, C.wood, { exact: true, sh: true }); a.rect(330, 330, 12, 230, C.wood, { exact: true, sh: true });
+  for (const [y, rot] of [[352, 0], [430, 2], [508, 0]]) a.rect(94, y, 254, 12, C.woodLight, { sh: true, rot, cx: 220, cy: y });
+  for (const [x, y, s, k] of [[134, 352, 1, 0], [186, 352, .8, 1], [262, 352, 1.1, 2], [308, 352, .8, 0], [146, 428, 1, 2], [226, 431, .9, 0], [290, 433, 1, 1], [130, 508, 1.1, 1], [200, 508, .9, 2], [300, 508, 1.1, 0]]) {
+    a.poly([[x - 17 * s, y - 26 * s], [x + 17 * s, y - 26 * s], [x + 12 * s, y], [x - 12 * s, y]], k === 1 ? '#8a9a90' : C.terracotta, { sh: true });
+    if (k !== 1) for (const r of k ? [-60, -20, 20, 60] : [-35, 35]) a.ell(x + r * .22 * s, y - 36 * s, 6 * s, 16 * s, k ? C.leaf : C.leafDark, { rot: r });
+  }
+  // Hängende Ranken und Efeu
+  const r = rng(31);
+  for (const [x, l] of [[88, 150], [158, 90], [232, 140], [330, 110], [700, 150], [760, 90], [1230, 190], [1262, 130]]) { a.line(`M${x},170 C${x - 18},${170 + l * .4} ${x + 18},${170 + l * .7} ${x - 4},${170 + l}`, VINEDARK, 5); for (let y = 14; y < l; y += 20) a.ell(x + (r() - .5) * 26, 170 + y, 14, 8, r() > .5 ? C.leaf : C.leafDark, { rot: r() * 120 - 60, sh: true, shx: 2, shy: 3 }); }
+}
+// Boden: Moos, Farne, Steinplatten, Pfütze
+function haus7Boden(a) {
+  layerShadow(a, 560, { dy: 9 });
+  const r = rng(32);
+  for (const p of [[[90, 600], [230, 592], [250, 632], [80, 640]], [[250, 650], [420, 640], [450, 690], [240, 700]], [[560, 676], [690, 672], [700, 712], [560, 716]]]) a.poly(p, '#8f8064', { op: .8, sh: true, shy: 3, j: 3 });
+  for (let i = 0; i < 9; i++) a.ell(40 + r() * 1200, 580 + r() * 120, 60 + r() * 50, 12 + r() * 8, '#6f9a4e', { op: .45 });
+  a.ell(690, 612, 74, 12, '#8fc3d6', { op: .5 }); a.ell(672, 609, 30, 4, C.white, { op: .4 });
+  for (const [x, y, s] of [[60, 580, 1], [372, 576, 1.1], [1230, 600, 1.2], [700, 580, .8]]) for (let k = -3; k <= 3; k++) { const t = k * .38, l = 62 * s; a.path(`M${x},${y} Q${(x + Math.sin(t) * l * .5).toFixed(0)},${(y - l * .9).toFixed(0)} ${(x + Math.sin(t) * l * 1.2).toFixed(0)},${(y - Math.cos(t) * l * .75).toFixed(0)} Q${(x + Math.sin(t) * l * .4).toFixed(0)},${(y - l * .55).toFixed(0)} ${x + 7},${y} Z`, k % 2 ? C.leaf : C.leafDark, { sh: true, shx: 2, shy: 3 }); }
+}
+
 export function haus7() {
   const a = new Art(W, H, { seed: 411 });
   a.rect(0, 0, W, H, '#dfe8d8', { exact: true });
@@ -75,10 +103,12 @@ export function haus7() {
   a.poly([[880, 0], [1000, 0], [1160, 560], [760, 560]], '#fff4c8', { op: .25 });
   // Rückwand
   a.poly([[0, 170], [W, 170], [W, 560], [0, 560]], '#c9d6bf', { op: .7 });
+  haus7Wand(a);
   // Boden voller Blätter
   a.poly([[0, 560], [W, 560], [W, H], [0, H]], '#7c6a4c', { j: 2 });
   const r = rng(4);
   for (let i = 0; i < 40; i++) a.ell(r() * W, 570 + r() * 140, 16 + r() * 14, 6 + r() * 5, r() > .5 ? C.leaf : C.leafDark, { op: .5, rot: r() * 180 });
+  haus7Boden(a);
   // Mutterpflanze: Stamm, riesige Blätter, geschlossene Blüten
   a.line('M960,560 C950,460 990,380 960,280 C940,200 980,140 960,90', VINEDARK, 46);
   for (const [x, y, rx, ry, rot] of [[840, 300, 120, 50, -25], [1090, 260, 130, 52, 20], [860, 440, 110, 44, 15], [1080, 420, 120, 46, -15], [950, 150, 100, 40, 0], [1180, 360, 80, 34, 35], [760, 380, 80, 30, -40]]) {

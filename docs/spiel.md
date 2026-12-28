@@ -457,7 +457,10 @@ Die Welt sieht aus wie eine Collage aus einem Herbarium und Notizbuch. Das ist e
 - Szenen bestehen aus flachen Formen wie ausgeschnittenes Papier, in 3 Ebenen (hinten, Mitte, vorn).
 - Leichte Papierstruktur und feine Bleistiftlinien für Details. Beschriftungen in Handschrift wie Etiketten.
 - Jedes Gewächshaus hat eine Palette aus 5 Farben. Pflanzen sind die farbigsten Dinge im Bild.
-- Figuren sind Gliederpuppen aus 6 bis 10 Papierteilen (Kopf, Rumpf, Arme, Beine). Code bewegt die Teile. Es gibt keine Einzelbild-Animation.
+- Figuren sind Gliederpuppen aus 2 bis 6 Papierteilen (Kopf, Rumpf, Arme, Beine). Code bewegt die Teile. Es gibt keine Einzelbild-Animation.
+- Figuren atmen, blinzeln und bewegen beim Sprechen den Mund. Mika greift beim Nehmen, Pflanzen und Gießen. Am Funk hält sie das Gerät ans Ohr, beim Gespräch mit Ottokar den Topf in der Hand.
+- In jeder Szene bewegt sich mindestens ein Detail, zum Beispiel Wolken, Wasser oder Staub im Licht. Kein bewegtes Detail ist für ein Rätsel nötig. Bei „weniger Bewegung“ im Gerät steht alles still.
+- Titel, Nacht, Kapitelkarten und Enden sind Papierbilder über die ganze Bühne. Der Text steht links auf einem Blatt.
 - Gesichter haben wenige Formen: Augen, Brauen, Mund in je 4 bis 6 Varianten. Daraus entstehen die Gefühle.
 - Pflanzen wachsen sichtbar: Jede Stufe ist eine eigene Zeichnung, der Übergang ist eine kurze Morph-Animation.
 - Szenen werden als SVG gezeichnet. Das Spiel zeigt sie scharf in jeder Auflösung.
@@ -698,6 +701,7 @@ Das Spiel schreibt die Datei bei jedem automatischen Speichern neu. `raetsel_pro
 | Durchspielen | Der Löserweg läuft als Klickfolge im Browser durch jedes Kapitel, mit echten Touch-Ereignissen im Handy-Format (`npm run e2e`), dazu mit der Maus (`npm run e2e:maus`) | Playwright |
 | Komfort | Rennen, Lupe, Menü beim Sprechen, Ziehen auf Mika, Kalle, Tonpause mit Touch (`npm run e2e:bedienung`) | Playwright |
 | Lesbarkeit | Schrift ab 14 px, Ziele ab 44 px, Sprechkasten über den Köpfen, Notizzettel, Rückblick, Protokoll bei 844 × 390 und 640 × 360 (`npm run e2e:lesbarkeit`) | Playwright |
+| Leben und Bilder | bewegte Szenen und Figuren, Papierbilder, Stillstand bei „weniger Bewegung“ (`test/leben.test.mjs`, `npm run e2e:leben`) | `node --test`, Playwright |
 | Datenverlust | Rückfragen, Sicherung, Import, Löschen und Endkarte mit Touch (`npm run e2e:daten`) | Playwright |
 | Bedienung | Tippen, langes Drücken, Ziehen aus der Leiste, Querformat-Hinweis, Tastatur | Playwright |
 | Leistung | 60 Bilder pro Sekunde in der größten Szene auf einem Mittelklasse-Handy; Szenenwechsel unter 300 ms | Playwright mit CPU-Drosselung |

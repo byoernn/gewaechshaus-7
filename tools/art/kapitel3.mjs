@@ -1,6 +1,6 @@
 // Szenen, Ebenen und Symbole für Kapitel 3 im Stil Herbarium.
 // Ebenen ohne Schrift halten, sonst wird die Schrift in jede Datei eingebettet.
-import { Art, C, rng } from './herbarium.mjs';
+import { Art, C, rng, layerShadow } from './herbarium.mjs';
 
 const W = 1280, H = 720;
 const layer = seed => new Art(W, H, { seed });
@@ -104,6 +104,37 @@ export function bergstationStollenOffen() {
 export const bergstationMound = () => mound(304, 700, 572);
 
 // ---------- Haus 5: Wüste ----------
+// Wüstenhaus: Sonne und Berge hinter Glas, Sonnensegel, Regale mit Sukkulenten
+function haus5Wand(a) {
+  a.ell(980, 236, 150, 150, '#fff4c8', { op: .5, exact: true }); a.ell(980, 236, 84, 84, '#f7d98a', { op: .8 });
+  a.poly([[0, 420], [170, 300], [300, 380], [470, 260], [650, 390], [820, 320], [1010, 400], [1160, 310], [1280, 370], [1280, 530], [0, 530]], '#dcbf8c', { j: 4, op: .8 });
+  a.poly([[0, 470], [240, 410], [520, 470], [800, 420], [1090, 476], [1280, 430], [1280, 530], [0, 530]], '#cfa873', { j: 4, op: .75 });
+  let d = 'M0,336 H1280'; for (let x = 160; x < W; x += 160) d += ` M${x},140 V520`; a.line(d, C.frame, 5, { op: .55 });
+  // Sonnensegel unter dem Dach
+  for (const [x, w, c] of [[80, 210, '#c97b4a'], [300, 190, '#efe0bd'], [820, 200, '#c97b4a'], [1030, 190, '#efe0bd']]) a.poly([[x, 132], [x + w, 132], [x + w - 14, 164], [x + w * .5, 184], [x + 14, 164]], c, { sh: true });
+  layerShadow(a, 140, { dy: 8, n: 3 });
+  // Regale mit Töpfen
+  const pot = (x, y, s, k) => { a.poly([[x - 17 * s, y - 24 * s], [x + 17 * s, y - 24 * s], [x + 12 * s, y], [x - 12 * s, y]], k % 2 ? C.terracotta : '#b07a52', { sh: true });
+    if (k === 0) a.ell(x, y - 38 * s, 15 * s, 17 * s, CACTUS, { sh: true });
+    if (k === 1) for (const r of [-50, -25, 0, 25, 50]) a.ell(x + r * .3 * s, y - 38 * s, 5 * s, 18 * s, '#7fa06a', { rot: r });
+    if (k === 2) { a.rect(x - 7 * s, y - 62 * s, 14 * s, 40 * s, CACTUS, { rx: 6, sh: true }); a.ell(x, y - 63 * s, 7 * s, 5 * s, '#e06c8a'); }
+    if (k === 3) for (const [dx, dy] of [[-9, -34], [9, -34], [0, -46], [-14, -48], [13, -52]]) a.ell(x + dx * s, y + dy * s, 9 * s, 11 * s, '#6f9a5c', { sh: true, shx: 2, shy: 2 }); };
+  a.rect(80, 330, 180, 12, C.wood, { sh: true }); a.line('M100,342 l16,24 M240,342 l-16,24', C.wood, 5); [[112, 1, 1], [170, 1.1, 0], [226, .9, 2]].forEach(([x, s, k]) => pot(x, 330, s, k));
+  a.rect(860, 372, 230, 12, C.wood, { sh: true }); a.line('M884,384 l16,24 M1066,384 l-16,24', C.wood, 5); [[892, 1, 3], [948, .9, 2], [1004, 1.1, 1], [1060, 1, 0]].forEach(([x, s, k]) => pot(x, 372, s, k));
+  a.line('M470,140 V196 M470,196 a16,20 0 1,0 1,0', C.ink, 2.5); a.poly([[448, 214], [494, 214], [484, 246], [458, 246]], C.terracotta, { sh: true }); for (const [x, l] of [[452, 56], [464, 84], [478, 66], [490, 44]]) { a.line(`M${x},240 q-6,${l / 2} 2,${l}`, '#7fa06a', 4); for (let y = 12; y < l; y += 12) a.ell(x, 242 + y, 6, 5, '#7fa06a'); }
+}
+function haus5Boden(a) {
+  layerShadow(a, 508, { dy: 8, n: 3, op: .05 });
+  // Rippeln im Sand, Steine, Feigenkaktus, Schatten der Kakteen
+  let d = ''; const r = rng(17);
+  for (let i = 0; i < 26; i++) { const x = r() * 1180, y = 552 + r() * 150, w = 60 + r() * 90; d += ` M${x.toFixed(0)},${y.toFixed(0)} q${(w / 4).toFixed(0)},-7 ${(w / 2).toFixed(0)},0 t${(w / 2).toFixed(0)},0`; }
+  a.line(d, '#a98850', 2.5, { op: .45 });
+  a.ell(450, 540, 120, 13, C.shadow, { op: .16, exact: true }); a.ell(1010, 530, 170, 12, C.shadow, { op: .16, exact: true });
+  for (const [x, y, s] of [[640, 516, 1], [676, 522, .6], [1130, 540, .9], [90, 546, .8], [240, 536, .6], [560, 690, 1], [604, 700, .6], [1210, 660, .9]]) a.poly([[x - 26 * s, y], [x - 18 * s, y - 20 * s], [x + 4 * s, y - 26 * s], [x + 24 * s, y - 12 * s], [x + 28 * s, y]], '#a58c66', { sh: true });
+  for (const [x, y, rx, ry, rot] of [[530, 496, 17, 25, 0], [512, 462, 14, 20, -28], [548, 458, 14, 21, 24], [536, 430, 11, 16, 8]]) { a.ell(x, y, rx, ry, '#6b9660', { rot, sh: true }); a.line(`M${x - 5},${y - 6} l0,-3 M${x + 5},${y} l0,-3 M${x},${y + 8} l0,-3`, '#f1e9d6', 1.5); }
+  a.ell(536, 412, 6, 5, '#e06c8a');
+}
+
 export function haus5() {
   const a = new Art(W, H, { seed: 311 });
   a.rect(0, 0, W, H, '#f2e3bf', { exact: true });
@@ -115,9 +146,11 @@ export function haus5() {
   a.poly([[600, 140], [700, 140], [820, 530], [560, 530]], '#fff4c8', { op: .35 });
   // Rückwand aus Glas
   a.poly([[0, 140], [W, 140], [W, 530], [0, 530]], '#ead8ad', { op: .6 });
+  haus5Wand(a);
   // Sanddünen
   a.poly([[0, 530], [300, 500], [640, 520], [960, 490], [1280, 520], [1280, H], [0, H]], SAND, { j: 3 });
   a.poly([[0, 620], [400, 600], [800, 630], [1280, 600], [1280, H], [0, H]], SANDDARK, { op: .5, j: 2 });
+  haus5Boden(a);
   // Großer Kaktus
   a.rect(330, 260, 60, 270, CACTUS, { rx: 28, sh: true });
   a.rect(280, 330, 40, 110, CACTUS, { rx: 18, sh: true }); a.rect(290, 420, 50, 30, CACTUS, { exact: true });

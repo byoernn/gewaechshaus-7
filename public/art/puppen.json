@@ -1,0 +1,164 @@
+{
+ "mika": [
+  {
+   "name": "legL",
+   "file": "art/mika-legL.svg",
+   "x": -50,
+   "y": -172,
+   "w": 56,
+   "h": 178,
+   "pivot": [
+    -16,
+    -164
+   ]
+  },
+  {
+   "name": "legR",
+   "file": "art/mika-legR.svg",
+   "x": -4,
+   "y": -172,
+   "w": 56,
+   "h": 178,
+   "pivot": [
+    16,
+    -164
+   ]
+  },
+  {
+   "name": "armR",
+   "file": "art/mika-armR.svg",
+   "x": 28,
+   "y": -282,
+   "w": 40,
+   "h": 115,
+   "pivot": [
+    43,
+    -272
+   ]
+  },
+  {
+   "name": "body",
+   "file": "art/mika-body.svg",
+   "x": -60,
+   "y": -320,
+   "w": 120,
+   "h": 174,
+   "pivot": [
+    0,
+    -160
+   ]
+  },
+  {
+   "name": "head",
+   "file": "art/mika-head.svg",
+   "x": -40,
+   "y": -384,
+   "w": 80,
+   "h": 88,
+   "pivot": [
+    0,
+    -300
+   ]
+  },
+  {
+   "name": "armL",
+   "file": "art/mika-armL.svg",
+   "x": -66,
+   "y": -280,
+   "w": 38,
+   "h": 121,
+   "pivot": [
+    -44,
+    -270
+   ]
+  }
+ ],
+ "gernot": [
+  {
+   "name": "base",
+   "file": "art/gernot-base.svg",
+   "x": -40,
+   "y": -42,
+   "w": 84,
+   "h": 52,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "armL",
+   "file": "art/gernot-armL.svg",
+   "x": -62,
+   "y": -122,
+   "w": 42,
+   "h": 60,
+   "pivot": [
+    -30,
+    -110
+   ]
+  },
+  {
+   "name": "torso",
+   "file": "art/gernot-torso.svg",
+   "x": -42,
+   "y": -146,
+   "w": 86,
+   "h": 122,
+   "pivot": [
+    0,
+    -32
+   ]
+  },
+  {
+   "name": "besen",
+   "file": "art/gernot-besen.svg",
+   "x": 20,
+   "y": -182,
+   "w": 62,
+   "h": 196,
+   "pivot": [
+    36,
+    -118
+   ]
+  },
+  {
+   "name": "head",
+   "file": "art/gernot-head.svg",
+   "x": -46,
+   "y": -246,
+   "w": 92,
+   "h": 116,
+   "pivot": [
+    0,
+    -138
+   ]
+  }
+ ],
+ "pfiff": [
+  {
+   "name": "body",
+   "file": "art/pfiff-body.svg",
+   "x": -38,
+   "y": -72,
+   "w": 80,
+   "h": 84,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "head",
+   "file": "art/pfiff-head.svg",
+   "x": -28,
+   "y": -102,
+   "w": 60,
+   "h": 54,
+   "pivot": [
+    0,
+    -58
+   ]
+  }
+ ]
+}

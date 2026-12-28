@@ -1,6 +1,7 @@
 // Szenen, Ebenen und Symbole für Hof (Prolog) und Kapitel 1 im Stil Herbarium.
 // Ebenen ohne Schrift halten, sonst wird die Schrift in jede Datei eingebettet.
 import { Art, C, rng } from './herbarium.mjs';
+import { figure } from './figuren.mjs';
 
 const W = 1280, H = 720;
 const layer = seed => new Art(W, H, { seed });
@@ -146,28 +147,7 @@ export function hof() {
 }
 
 // Gernot als ganze Figur mit Besen, steht im Hof
-export function hofGernot() {
-  const a = layer(111);
-  const x = 230, y = 640;
-  a.ell(x, y, 46, 10, C.shadow, { op: .25, exact: true });
-  a.line(`M${x + 50},${y - 4} L${x + 30},${y - 170}`, C.wood, 6);
-  a.poly([[x + 34, y - 20], [x + 70, y - 22], [x + 62, y + 2], [x + 38, y + 4]], C.ochre, { sh: true });
-  a.rect(x - 30, y - 34, 60, 30, C.robotDark, { rx: 8 });
-  a.ell(x - 18, y - 6, 9, 9, C.ink); a.ell(x + 18, y - 6, 9, 9, C.ink);
-  a.rect(x - 34, y - 130, 68, 98, C.robot, { rx: 12, sh: true });
-  a.rect(x - 22, y - 110, 44, 30, C.robotDark, { rx: 4 });
-  a.ell(x - 10, y - 95, 4, 4, C.glow); a.ell(x + 6, y - 95, 4, 4, C.red);
-  a.line(`M${x + 30},${y - 110} L${x + 46},${y - 80} L${x + 40},${y - 140}`, C.robotDark, 7);
-  a.line(`M${x - 30},${y - 110} L${x - 48},${y - 74}`, C.robotDark, 7);
-  a.rect(x - 32, y - 196, 64, 58, C.robot, { rx: 16, sh: true });
-  a.rect(x - 24, y - 182, 48, 26, C.visor, { rx: 10 });
-  a.line(`M${x - 16},${y - 172} L${x - 4},${y - 167} M${x + 4},${y - 167} L${x + 16},${y - 172}`, C.glow, 3.5);
-  a.poly([[x - 36, y - 192], [x + 36, y - 192], [x + 30, y - 212], [x - 30, y - 212]], C.frame);
-  a.rect(x - 40, y - 196, 44, 7, C.frame, { exact: true });
-  a.line(`M${x + 22},${y - 212} L${x + 30},${y - 232}`, C.ink, 2.5);
-  a.ell(x + 31, y - 234, 4, 4, C.red);
-  return a;
-}
+export const hofGernot = () => layer(111).put(figure('gernot'), 'translate(230 640)');
 export function hofWetterOffen() {
   const a = layer(112);
   a.poly([[790, 516], [842, 516], [852, 540], [800, 540]], C.white, { sh: true });

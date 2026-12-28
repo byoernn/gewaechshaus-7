@@ -8,6 +8,8 @@ import * as K from './kapitel1.mjs';
 import * as K2 from './kapitel2.mjs';
 import * as K3 from './kapitel3.mjs';
 import * as K4 from './kapitel4.mjs';
+import { PUPPETS, SPRITES } from './figuren.mjs';
+import * as B from './bilder.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const out = path.join(root, 'public/art');
@@ -55,13 +57,19 @@ for (const [name, fn] of Object.entries(K4)) {
 }
 for (const [name, fn] of Object.entries(K4.ICONS4)) total += write(`items/${name}.svg`, fn().svg({ texture: 'clip', scale: 1 }));
 
-const parts = [];
-for (const name of S.MIKA_ORDER) {
-  const { art, vb, pivot } = S.mikaPart(name);
-  total += write(`mika-${name}.svg`, art.svg({ texture: 'clip', scale: 2 }));
-  parts.push({ name, file: `art/mika-${name}.svg`, x: vb[0], y: vb[1], w: vb[2], h: vb[3], pivot });
+// Gliederpuppen: ein Bild je Teil, dazu die Lage aller Teile in puppen.json
+const puppets = {};
+for (const [who, { parts, order }] of Object.entries(PUPPETS)) {
+  puppets[who] = order.map(name => {
+    const { art, vb, pivot } = S.puppetPart(parts[name]);
+    total += write(`${who}-${name}.svg`, art.svg({ texture: 'clip', scale: 2 }));
+    return { name, file: `art/${who}-${name}.svg`, x: vb[0], y: vb[1], w: vb[2], h: vb[3], pivot };
+  });
 }
-write('mika.json', JSON.stringify({ height: 390, parts }, null, 1));
+write('puppen.json', JSON.stringify(puppets, null, 1));
+for (const [name, fn] of Object.entries(SPRITES)) total += write(`${name}.svg`, fn().svg({ texture: 'clip', scale: 1 }));
+// Papierbilder für Titel, Nacht und Enden
+for (const [name, fn] of Object.entries(B)) total += write(`${kebab(name)}.svg`, fn().svg());
 
 for (const [name, fn] of Object.entries(S.ICONS)) total += write(`items/${name}.svg`, fn().svg({ texture: 'clip', scale: 1 }));
 console.log(`Grafik: ${Math.round(total / 1024)} KB in public/art`);

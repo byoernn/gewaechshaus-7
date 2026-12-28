@@ -5,9 +5,7 @@ const W = 1280, H = 720;
 
 function mountains(a, seedShift = 0) {
   a.rect(0, 0, W, H, C.sky, { exact: true });
-  a.poly([[80, 120], [230, 100], [340, 118], [300, 140], [120, 142]], C.cloud, { sh: true, shy: 3 });
-  a.poly([[700, 80], [880, 64], [1010, 86], [960, 104], [740, 104]], C.cloud, { sh: true, shy: 3 });
-  a.poly([[1050, 170], [1180, 160], [1260, 176], [1200, 192], [1080, 190]], C.cloud, { sh: true, shy: 3 });
+  // Wolken zieht das Spiel selbst (src/render/leben.mjs)
   const s = seedShift;
   a.poly([[0, 360], [140, 230 + s], [230, 290], [380, 150], [520, 270 - s], [640, 200], [790, 300], [930, 190 + s], [1080, 280], [1180, 230], [1280, 270], [1280, 480], [0, 480]], C.mtnFar, { j: 4 });
   a.poly([[380, 150], [418, 183], [404, 180], [392, 192], [380, 182], [368, 193], [352, 175]], C.snow, { j: 1.2 });
@@ -240,14 +238,15 @@ export const MIKA_PARTS = {
     a.line('M0,-266 V-156 M-44,-194 H-10 M10,-194 H44', C.jacketLine, 2);
     a.poly([[-34, -294], [34, -294], [38, -266], [-38, -266]], C.red);
     a.poly([[18, -274], [40, -272], [48, -222], [30, -226]], C.red);
+  } },
+  // Augen und Mund zeichnet das Spiel (src/render/figuren.mjs), damit Mika blinzelt und spricht
+  head: { pivot: [0, -300], draw: a => {
     a.ell(0, -340, 34, 38, C.skin);
     a.path('M-35,-344 Q-36,-384 0,-385 Q37,-384 36,-344 L36,-320 Q28,-344 15,-353 Q-5,-344 -25,-349 L-31,-320 Z', C.hair);
     a.rect(-29, -372, 58, 16, C.metal, { rx: 7 });
     a.ell(-14, -364, 8, 7, C.lens);
     a.ell(14, -364, 8, 7, C.lens);
-    a.ell(-12, -334, 3, 3.5, C.ink);
-    a.ell(12, -334, 3, 3.5, C.ink);
-    a.line('M-19,-344 L-6,-346 M6,-347 L19,-344 M0,-330 l-3,7 h5 M-9,-315 Q2,-310 11,-319', C.ink, 2.2);
+    a.line('M-19,-344 L-6,-346 M6,-347 L19,-344 M0,-330 l-3,7 h5', C.ink, 2.2);
   } },
   armL: { pivot: [-44, -270], draw: a => {
     a.poly([[-52, -274], [-34, -270], [-40, -178], [-60, -180]], C.jacket);
@@ -258,10 +257,10 @@ export const MIKA_PARTS = {
     a.ell(53, -182, 9, 9, C.skin);
   } },
 };
-export const MIKA_ORDER = ['legL', 'legR', 'armR', 'body', 'armL'];
+export const MIKA_ORDER = ['legL', 'legR', 'armR', 'body', 'head', 'armL'];
 
-export function mikaPart(name) {
-  const part = MIKA_PARTS[name];
+export function mikaPart(name) { return puppetPart(MIKA_PARTS[name]); }
+export function puppetPart(part) {
   // Ausschnitt großzügig um das Teil
   const probe = new Art(1, 1, { jitter: 0 });
   part.draw(probe);
@@ -272,7 +271,7 @@ export function mikaPart(name) {
     if (it.k === 'rect') { add(it.x, it.y); add(it.x + it.w, it.y + it.h); }
     if (it.k === 'ell') { add(it.cx - it.rx, it.cy - it.ry); add(it.cx + it.rx, it.cy + it.ry); }
   }
-  const m = 6, vb = [Math.floor(minX - m), Math.floor(minY - m), Math.ceil(maxX - minX + 2 * m), Math.ceil(maxY - minY + 2 * m)];
+  const m = 6, vb = part.vb ?? [Math.floor(minX - m), Math.floor(minY - m), Math.ceil(maxX - minX + 2 * m), Math.ceil(maxY - minY + 2 * m)];
   const a = new Art(vb[2], vb[3], { seed: 51, vb, jitter: .8 });
   part.draw(a);
   return { art: a, vb, pivot: part.pivot };

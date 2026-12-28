@@ -1,10 +1,11 @@
 // Szenen, Ebenen und Symbole für Kapitel 2 im Stil Herbarium.
 // Ebenen ohne Schrift halten, sonst wird die Schrift in jede Datei eingebettet.
-import { Art, C, rng } from './herbarium.mjs';
+import { Art, C, rng, layerShadow } from './herbarium.mjs';
+import { figure } from './figuren.mjs';
 
 const W = 1280, H = 720;
 const layer = seed => new Art(W, H, { seed });
-const WATER = '#8fc3d6', MOSS = '#6f9a4e', FUR = '#9a6b45', FURDARK = '#6e4a2e', VIOLET = '#8a6bb0';
+const WATER = '#8fc3d6', MOSS = '#6f9a4e', VIOLET = '#8a6bb0';
 
 function door(a, x, y, w, h, fill = C.frame) {
   a.rect(x - 8, y - 8, w + 16, h + 8, C.rockDark, { sh: true });
@@ -65,25 +66,45 @@ export function hofDuftfahne() {
   }
   return a;
 }
-export function hofPfiff() {
-  const a = layer(205);
-  const x = 1090, y = 652;
-  a.ell(x, y + 2, 30, 7, C.shadow, { op: .25, exact: true });
-  a.ell(x, y - 30, 26, 34, FUR, { sh: true });
-  a.ell(x, y - 22, 16, 22, '#c9a27c');
-  a.ell(x, y - 74, 20, 18, FUR, { sh: true });
-  a.ell(x - 14, y - 88, 6, 5, FURDARK); a.ell(x + 14, y - 88, 6, 5, FURDARK);
-  a.ell(x, y - 68, 9, 6, '#c9a27c');
-  a.ell(x, y - 71, 3, 2.4, C.ink);
-  a.ell(x - 8, y - 78, 7, 7, C.lens, { op: .5 }); a.ell(x + 8, y - 78, 7, 7, C.lens, { op: .5 });
-  a.line(`M${x - 15},${y - 78} a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0 M${x + 1},${y - 78} a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0 M${x - 1},${y - 78} H${x + 1}`, C.ink, 1.6);
-  a.ell(x - 8, y - 78, 2, 2, C.ink); a.ell(x + 8, y - 78, 2, 2, C.ink);
-  a.line(`M${x - 18},${y - 40} L${x - 8},${y - 28} M${x + 18},${y - 40} L${x + 8},${y - 28}`, FURDARK, 5);
-  a.ell(x - 22, y - 2, 9, 5, FURDARK); a.ell(x + 22, y - 2, 9, 5, FURDARK);
-  return a;
-}
+export const hofPfiff = () => layer(205).put(figure('pfiff'), 'translate(1090 652)');
 
 // ---------- Haus 4: Wasserwerk ----------
+// Wand und Boden im Wasserwerk: Sockelfarbe, Putzflecken, Leitungen, Werkzeugwand, Lampe, Pfützen
+function haus4Wand(a) {
+  a.poly([[0, 420], [W, 416], [W, 540], [0, 540]], '#8fa79b', { op: .75, j: 2 });
+  a.rect(0, 412, W, 7, C.frame, { op: .55 });
+  for (const p of [[[40, 110], [150, 96], [190, 170], [96, 206], [30, 180]], [[540, 210], [604, 196], [612, 300], [560, 330]], [[900, 90], [1010, 84], [1040, 150], [930, 176]], [[1090, 130], [1200, 120], [1230, 200], [1120, 226]]]) a.poly(p, '#b9b19e', { op: .8, j: 3 });
+  a.line('M1100,140 l20,16 l-6,18 l22,14 M60,120 l16,20 l-8,14', '#8f8775', 2, { op: .7 });
+  layerShadow(a, 50, { dy: 9 }); layerShadow(a, 540, { dy: -8, n: 3 });
+  // Leitungen unter der Decke mit Schellen und Druckmessern
+  a.line('M0,96 H620', C.metalDark, 15); a.line('M0,92 H620', C.metal, 6); a.line('M0,128 H250 V262', '#8a6a4a', 11); a.line('M0,125 H246', '#b08a62', 4);
+  for (const x of [70, 200, 340, 480, 600]) a.rect(x, 84, 12, 24, C.ink, { op: .6, exact: true });
+  a.line('M900,150 H1280', C.metalDark, 12); a.line('M900,147 H1280', C.metal, 4); a.line('M1140,150 V240', C.metalDark, 10);
+  for (const [x, y, q] of [[390, 142, -30], [450, 142, 40], [960, 184, 10]]) { a.line(`M${x},${y - 46} V${y - 18}`, C.metalDark, 6); a.ell(x, y, 22, 22, C.metalDark, { sh: true }); a.ell(x, y, 16, 16, C.label); a.line(`M${x},${y} l${(Math.sin(q / 57) * 12).toFixed(1)},${(-Math.cos(q / 57) * 12).toFixed(1)}`, C.red, 2.5); }
+  // Rostfahnen und feuchte Flecken
+  for (const [x, l] of [[206, 60], [486, 80], [606, 50], [1140, 90]]) a.poly([[x - 5, 110], [x + 7, 110], [x + 3, 110 + l], [x - 1, 110 + l]], '#9a6a44', { op: .35 });
+  // Werkzeugwand
+  a.rect(690, 190, 48, 176, C.woodPale, { sh: true }); a.line('M702,210 V262 M702,210 l-6,-8 M702,210 l6,-8', C.metalDark, 5); a.line('M724,206 V270', C.wood, 5); a.rect(714, 200, 20, 14, C.metalDark, { exact: true });
+  a.line('M704,290 a11,11 0 1,0 1,0 M724,292 V340', C.metalDark, 4); a.rect(719, 326, 10, 22, C.red, { exact: true });
+  // Regal mit Kanistern und Gläsern
+  a.rect(884, 330, 100, 10, C.wood, { sh: true }); a.line('M896,340 l14,22 M972,340 l-14,22', C.wood, 4);
+  a.rect(890, 292, 26, 38, '#5d7a6e', { sh: true }); a.rect(897, 284, 12, 9, C.ink, { exact: true }); a.rect(922, 302, 22, 28, C.ochre, { sh: true }); a.rect(950, 296, 26, 34, C.glass, { sh: true, op: .9 }); a.rect(953, 312, 20, 16, WATER, { exact: true });
+  // Plan der Leitungen
+  a.rect(1108, 300, 56, 74, C.label, { sh: true, rot: -2, cx: 1136, cy: 337 }); a.line('M1118,318 H1140 V344 H1154 M1140,330 H1128 V358', '#4d7f95', 2.5); a.ell(1118, 318, 3, 3, C.red); a.ell(1154, 344, 3, 3, C.red);
+  // Hängelampe mit Lichtkegel
+  a.poly([[528, 214], [572, 214], [680, 540], [420, 540]], C.glow, { op: .1 }); a.line('M550,50 V184', C.ink, 3); a.poly([[534, 184], [566, 184], [582, 214], [518, 214]], C.frame, { sh: true }); a.ell(550, 216, 14, 7, C.glow);
+  // Fässer und Schlauch links
+  a.rect(58, 440, 62, 104, '#7a5a44', { sh: true }); a.ell(89, 440, 31, 9, '#94705a'); a.line('M58,470 H120 M58,512 H120', C.metalDark, 4);
+  a.line('M470,540 a34,30 0 1,1 60,-6 a26,22 0 1,1 -48,2', '#4f7360', 8);
+  // Boden: Platten, Gully, Pfützen, Risse
+  layerShadow(a, 540, { dy: 9 });
+  let v = ''; for (let x = -300; x < W + 300; x += 130) v += ` M${(640 + (x - 640) * .72).toFixed(0)},540 L${x},720`; a.line(v, C.ink, 1.5, { op: .13 });
+  for (const p of [[[180, 620], [330, 612], [345, 648], [170, 656]], [[960, 574], [1080, 572], [1096, 606], [968, 610]], [[640, 660], [800, 656], [822, 700], [640, 706]]]) a.poly(p, '#958d7b', { op: .5, j: 3 });
+  a.ell(560, 612, 92, 17, WATER, { op: .55 }); a.ell(536, 608, 40, 6, C.white, { op: .35 }); a.ell(1040, 676, 60, 11, WATER, { op: .4 });
+  a.rect(700, 596, 90, 24, C.ink, { op: .65 }); a.line('M712,598 V618 M726,598 V618 M740,598 V618 M754,598 V618 M768,598 V618', C.metal, 4);
+  a.line('M300,690 l40,-14 l18,10 l46,-16 M900,650 l30,12 l28,-8', C.ink, 2, { op: .25 });
+}
+
 export function haus4() {
   const a = new Art(W, H, { seed: 211 });
   a.rect(0, 0, W, H, '#cbc5b6', { exact: true });
@@ -102,6 +123,7 @@ export function haus4() {
   let fl = '';
   for (let y = 566; y < H; y += 40) fl += ` M0,${y} H1280`;
   a.line(fl, C.ink, 1, { op: .12 });
+  haus4Wand(a);
   // Zisterne
   a.rect(130, 270, 320, 290, C.metal, { sh: true });
   a.ell(290, 560, 160, 26, C.metalDark);

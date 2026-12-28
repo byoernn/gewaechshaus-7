@@ -55,6 +55,11 @@ function fontData() {
   return fontCache;
 }
 
+// Weicher Schatten aus Papierlagen, zum Beispiel wo die Wand auf den Boden trifft. dy < 0: nach oben
+export function layerShadow(a, y, { w = 1280, dy = 14, n = 4, op = .07 } = {}) {
+  for (let i = 1; i <= n; i++) a.rect(0, dy < 0 ? y + dy * i : y, w, Math.abs(dy) * i, C.shadow, { exact: true, op });
+}
+
 export class Art {
   // vb: eigener Ausschnitt [x, y, w, h], zum Beispiel für Teile der Gliederpuppe
   constructor(w, h, { seed = 7, jitter = 1, vb = null } = {}) {
@@ -83,9 +88,14 @@ export class Art {
     return '';
   }
 
-  // texture: true = Papierstruktur über das ganze Bild (Szenen),
-  // 'clip' = Struktur nur auf den Formen (Ebenen, Figuren, Symbole), false = keine
-  svg({ texture = true, title = '', scale = 1 } = {}) {
+  // Fremdes Bild oder Figur einsetzen: gleiche Formen, eigene Lage (transform wie in SVG)
+  put(other, transform = '', { text = true } = {}) {
+    if (!text) other.items = other.items.filter(it => it.k !== 'text');
+    this.usesText ||= other.items.some(it => it.k === 'text') || (text && other.usesText);
+    return this.raw(`<g${transform ? ` transform="${transform}"` : ''}>${other.markup()}</g>`);
+  }
+
+  markup() {
     const out = [];
     for (const it of this.items) {
       if (it.k === 'raw') { out.push(it.markup); continue; }
@@ -101,8 +111,14 @@ export class Art {
       if (it.sh) out.push(`<g transform="translate(${it.shx ?? 4} ${it.shy ?? 5})" opacity=".24">${this.shape(it, C.shadow).replace(/ opacity="[^"]*"/, '')}</g>`);
       out.push(this.shape(it, it.fill));
     }
+    return out.join('\n');
+  }
+
+  // texture: true = Papierstruktur über das ganze Bild (Szenen),
+  // 'clip' = Struktur nur auf den Formen (Ebenen, Figuren, Symbole), false = keine
+  svg({ texture = true, title = '', scale = 1 } = {}) {
     const defs = [];
-    let body = out.join('\n');
+    let body = this.markup();
     if (texture === 'clip') {
       defs.push('<filter id="tex" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .23 0 0 0 0 .18 0 0 0 0 .12 .55 0 0 0 -.18" result="n"/><feComposite in="n" in2="SourceAlpha" operator="in" result="nc"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="nc"/></feMerge></filter>');
       body = `<g filter="url(#tex)">${body}</g>`;

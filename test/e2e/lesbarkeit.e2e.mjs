@@ -1,7 +1,7 @@
 // Ende-zu-Ende-Test der Lesbarkeit auf dem Handy: Schrift ab 14 px, Ziele ab 44 px, Sprechkasten frei von Köpfen,
 // Notizzettel, Rückblick, gespeichertes Protokoll. Aufruf: node test/e2e/lesbarkeit.e2e.mjs
 import fs from 'node:fs';
-import { T, save, touchRunner } from './touch-hilfe.mjs';
+import { T, save, tooSmall, touchRunner } from './touch-hilfe.mjs';
 
 const json = f => JSON.parse(fs.readFileSync(new URL(`../../src/${f}`, import.meta.url), 'utf8'));
 const game = json('gen/game.json'), texts = { de: { ...json('gen/de.json'), ...T }, en: { ...json('i18n/en.json'), ...json('i18n/ui.en.json') } };
@@ -17,19 +17,6 @@ for (const sc of Object.values(game.scenes)) {
 // Alle Auswahlen des Spiels
 const groups = [];
 (function walk(o) { if (o && typeof o === 'object') { if (Array.isArray(o.opts)) groups.push(o.opts.map(x => x.id)); Object.values(o).forEach(walk); } })(game.dialogs);
-
-// Sichtbare Texte unter 14 und Knöpfe unter 44 CSS-Pixeln
-const tooSmall = page => page.evaluate(() => {
-  const k = document.getElementById('stage').getBoundingClientRect().width / 1280, bad = new Set();
-  for (const e of document.querySelectorAll('#stage *')) {
-    const q = e.getBoundingClientRect();
-    if (!q.width || !q.height || getComputedStyle(e).visibility === 'hidden' || e.closest('.sr')) continue;
-    const own = [...e.childNodes].some(c => c.nodeType === 3 && c.textContent.trim());
-    if (own && parseFloat(getComputedStyle(e).fontSize) * k < 13.95) bad.add(`Schrift: ${e.textContent.slice(0, 25)}`);
-    if (e.tagName === 'BUTTON' && Math.min(q.width, q.height) < 43.9) bad.add(`Ziel: ${e.id || e.textContent.slice(0, 25)}`);
-  }
-  return [...bad];
-});
 
 const run = (w, h) => section(`${w} × ${h}`, { auto: old, 1: old }, async t => {
   const { page, card, panel, spot, settle, shown } = t;

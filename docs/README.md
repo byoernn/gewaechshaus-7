@@ -63,6 +63,8 @@ Quellen (abgerufen 22.12.2026): [itch.io wurzelwerkteam](https://wurzelwerkteam.
 - [x] Eintrag im Katalog: `truegames-catalog`, PR #7, gemergt am 23.12.2026 auf Anweisung des Inhabers (`iapCheckedVersion` v0.8.1, `iapCheckedAt` 2026-12-22).
 - [ ] Gegenstand antippen auf echtem Android und iPhone prüfen: Bleibt die Ansicht offen? Bisher nur in Chromium mit Touch getestet (0.10.0).
 - [ ] Lesbarkeit auf einem echten Handy prüfen: Schrift, Sprechkasten oben, Auswahl in 2 Spalten, Rückblick. Bisher nur in Chromium gemessen (0.11.0).
+- [ ] Bewegung auf einem echten Handy prüfen: Läuft alles flüssig, wird das Gerät warm? Im Container kostet ein Bild 2 bis 6 ms (0.12.0).
+- [ ] Bilder im Katalog (`docs/katalog/`) zeigen noch den Stand vor 0.12.0.
 - [ ] Test in der TrueGames-App (ab 0.7.0) auf Android, auch Export und Import der Spielstände.
 - [ ] Markenrecherche des Inhabers zum Titel ([katalog/checkliste.md](katalog/checkliste.md)).
 - [ ] Spieltest zu M7 (Englisch, Barrierefreiheit).

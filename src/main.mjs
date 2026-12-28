@@ -6,6 +6,7 @@ import { makeT } from './i18n/i18n.mjs';
 import { SaveStore, MemoryStorage, toSave, fromSave, checksum, SLOTS, BACKUP, LOG_MAX, resumable } from './save/save.mjs';
 import * as ui from './ui/dom.mjs';
 import { asset, loadText } from './assets.mjs';
+import { drawLife } from './render/leben.mjs';
 import { readMeta, updateMeta, writeMeta } from './save/meta.mjs';
 import { buildProgress, writeProgress } from './save/progress.mjs';
 import { openDev } from './ui/dev.mjs';
@@ -222,7 +223,7 @@ let epoch = 0;
 function resetRun() {
   epoch++;
   busy = 0; walkOnly = false; needsSave = false; pendingK4 = false;
-  ui.cancelTalk(); stage.stopWalk(); hideLens(); select(null);
+  ui.cancelTalk(); stage.stopWalk(); stage.setSpeaker(null); hideLens(); select(null);
 }
 
 async function act(action, { run = false } = {}) {
@@ -237,7 +238,7 @@ async function act(action, { run = false } = {}) {
   state = r.state;
   try { await play(r.events, { run }); }
   finally {
-    if (busy === id) { busy = 0; walkOnly = false; if (needsSave) autosave(); }
+    if (busy === id) { busy = 0; walkOnly = false; stage.setSpeaker(null); if (needsSave) autosave(); }
   }
 }
 
@@ -262,17 +263,18 @@ async function play(events, { run = false } = {}) {
         apply();
         const speaker = ev.choice ? 'mika' : ev.who, who = t(`name.${speaker}`);
         logLine(speaker, ev.id);
+        stage.setSpeaker(speaker);
         announce(`${who}: ${t(ev.id)}`);
-        await live(ui.say(who, t(ev.id), { speaker, cps: SPEEDS[opts().speed ?? 1], onChar: ch => sound.blip(speaker, ch) }));
+        await live(ui.say(who, t(ev.id), { speaker, cps: SPEEDS[opts().speed ?? 1], onChar: ch => { sound.blip(speaker, ch); if (/\S/.test(ch)) stage.voiceOf(speaker); } }));
         break;
       }
       case 'chapter': apply(); ui.hideSay(); sound.sfx.chapter(); await live(chapterCard(ev.n)); if (ev.n === 4) pendingK4 = true; break;
       case 'book': ui.toast(t('ui.book.new', { plant: t(`plant.${ev.plant}`) }), 2200); break;
       case 'grow': apply(); renderInv(); sound.sfx.grow(); break;
-      case 'dig': apply(); renderInv(); break;
-      case 'take': apply(); renderInv(ev.item); sound.sfx.take(); break;
-      case 'drop': apply(); renderInv(); break;
-      case 'plant': case 'water': apply(); renderInv(); sound.sfx[ev.t](); break;
+      case 'dig': stage.reach(); apply(); renderInv(); break;
+      case 'take': stage.reach(); apply(); renderInv(ev.item); sound.sfx.take(); break;
+      case 'drop': stage.reach(); apply(); renderInv(); break;
+      case 'plant': case 'water': stage.reach(); apply(); renderInv(); sound.sfx[ev.t](); break;
       case 'goal': sound.sfx.goal(); break;
       case 'scene': {
         apply(); ui.hideSay();
@@ -309,16 +311,39 @@ async function play(events, { run = false } = {}) {
   ui.hideSay();
 }
 
+// Karte als Papierbild: Bild und bewegte Details füllen die Bühne, der Text steht links auf einem Blatt
+function pictureCard(name, ...kids) {
+  const img = el('img', { class: 'pic', alt: '' }), cv = el('canvas', { class: 'pic', width: 1280, height: 720 });
+  stage.picture(name).then(src => { img.src = src; });
+  const close = ui.card(img, cv, el('div', { class: 'sheet' }, ...kids.filter(k => k != null)));
+  const ctx = cv.getContext('2d'), t0 = performance.now();
+  const frame = now => {
+    if (!cv.isConnected) return;
+    ctx.clearRect(0, 0, 1280, 720);
+    if (img.complete && img.naturalWidth) drawLife(ctx, name, stage.reduced ? 0 : (now - t0) / 1000, { cloud: stage.cloud });
+    if (!stage.reduced) requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+  if (stage.reduced) img.onload = () => requestAnimationFrame(frame);
+  return close;
+}
+
+// Pflanze der Nacht: wächst vor den Augen vom alten zum neuen Bild, eine schmollende lässt den Kopf hängen
+function plantView(r) {
+  const pot = game.items[r.p], view = el('div', { class: `plant ${r.t === 'grow' ? 'grow' : 'sulk'}` });
+  const pic = (icon, cls) => el('img', { src: asset(`art/${icon}.svg`), alt: '', class: cls });
+  if (pot && r.t === 'grow') view.append(pic(`items/${pot.icon}-s0`, 'old'));
+  view.append(pic(pot ? `items/${itemIcon(game, state, r.p)}` : 'spross', 'new'));
+  return view;
+}
+
 function nightCard(n, results) {
   return new Promise(done => {
     const lines = results.map(r => {
       const plant = t(`plant.${state.planters[r.p].plant}`);
       return r.t === 'grow' ? t('ui.night.grow', { plant }) : t('ui.night.sulk', { plant, missing: r.missing.map(m => t(`ui.need.${m}`)).join(', ') });
     });
-    const pots = results.filter(r => game.items[r.p]).map(r => el('img', { src: asset(`art/items/${itemIcon(game, state, r.p)}.svg`), alt: '', width: 160, height: 160 }));
-    const moon = el('div', { class: 'moon' });
-    moon.innerHTML = '<svg viewBox="0 0 120 120" width="120" height="120"><path d="M78 10a52 52 0 1 0 0 100a42 42 0 1 1 0-100z" fill="#f2ead6"/></svg>';
-    const close = ui.card(moon, el('h2', {}, t('ui.night', { n })), ...pots, ...lines.map(l => el('p', {}, l)),
+    const close = pictureCard('bild-nacht', el('h2', {}, t('ui.night', { n })), results.length ? el('div', { class: 'plants' }, ...results.map(plantView)) : null, ...lines.map(l => el('p', {}, l)),
       el('button', { type: 'button', class: 'btn', onclick: () => { close(); done(); } }, t('ui.continue')));
   });
 }
@@ -349,9 +374,10 @@ function recap(save) {
     el('div', { class: 'row' }, el('button', { type: 'button', class: 'btn main', onclick: () => p.close() }, t('ui.recap.go')))));
 }
 
+const CHAPTER_ART = ['hang', 'haus1', 'haus4', 'bergstation', 'bild-titel'];
 function chapterCard(n) {
   return new Promise(done => {
-    const close = ui.card(el('p', { class: 'kicker' }, n === 0 ? t('ui.prolog') : t('ui.chapter', { n })), el('h2', {}, t(`chapter.${n}`)),
+    const close = pictureCard(CHAPTER_ART[n], el('p', { class: 'kicker' }, n === 0 ? t('ui.prolog') : t('ui.chapter', { n })), el('h2', {}, t(`chapter.${n}`)),
       el('button', { type: 'button', class: 'btn', onclick: () => { close(); done(); } }, t('ui.continue')));
   });
 }
@@ -362,7 +388,7 @@ function endCard() {
   return new Promise(() => {
     const e = ENDINGS.find(x => state.flags[`ende_${x}`]);
     const k4 = store.read('kapitel4');
-    const close = ui.card(
+    const close = pictureCard(e ? `bild-ende-${e}` : 'bild-titel',
       e ? el('p', { class: 'kicker' }, t('ui.end.kicker')) : null,
       el('h2', {}, e ? t(`ui.end.${e}`) : t('ui.end.title')),
       el('p', {}, e ? t(`ui.end.${e}.text`) : t('ui.end.text')),
@@ -442,7 +468,7 @@ async function newGame() {
   renderInv();
   const r = begin(game, state);
   state = r.state;
-  try { await play(r.events); } finally { busy = 0; autosave(); }
+  try { await play(r.events); } finally { busy = 0; stage.setSpeaker(null); autosave(); }
 }
 
 function slotLabel(slot, save) {
@@ -569,8 +595,9 @@ function menu(start = 'main') {
 
 function titleCard() {
   const auto = store.read('auto');
-  const close = ui.card(
+  const close = pictureCard('bild-titel',
     el('h2', {}, t('ui.title')),
+    el('p', { class: 'kicker' }, t('ui.title.slogan')),
     el('p', {}, t('ui.title.sub')),
     el('p', {}, el('small', {}, t('ui.title.hint'))),
     el('div', {},
@@ -728,7 +755,7 @@ stage.onFrame = () => {
 
 // ---------- Start ----------
 fit();
-await Promise.all([stage.loadMika(), document.fonts.load('26px Caveat'), stage.prepare(game.start.scene)]);
+await Promise.all([stage.loadPuppets(), document.fonts.load('26px Caveat'), stage.prepare(game.start.scene)]);
 $('loading').style.display = 'none';
 titleCard();
 

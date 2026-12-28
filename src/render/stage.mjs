@@ -1,12 +1,16 @@
 // Canvas-Darstellung: Szenenbild und Ebenen werden einmal pro Szene gerastert,
-// Mika ist eine Gliederpuppe aus 5 Teilen. Logische Größe: 1280 × 720.
-import { test } from '../engine/engine.mjs';
+// Mika, Gernot und Frau Pfiff sind Gliederpuppen (figuren.mjs), bewegte Details stehen in leben.mjs.
+// Logische Größe: 1280 × 720.
+import { itemIcon, test } from '../engine/engine.mjs';
 import { asset, loadText } from '../assets.mjs';
 import { findPath } from '../walk/walk.mjs';
+import { ARM, drawPuppet, pose } from './figuren.mjs';
+import { drawLife } from './leben.mjs';
 
 export const W = 1280, H = 720;
-const MIKA_H = 390;      // Höhe der Puppe bei Maßstab 1
 const SPEED = 330;       // Pixel pro Sekunde bei Maßstab 1
+// Ebenen, die eine Puppe zeigen: wer und wo die Füße stehen
+const ACTORS = { 'hof-gernot': { who: 'gernot', x: 230, y: 640 }, 'hof-pfiff': { who: 'pfiff', x: 1090, y: 652 } };
 
 function loadImage(url) {
   return new Promise((ok, fail) => {
@@ -19,8 +23,8 @@ function loadImage(url) {
 
 // Schilder in der Grafik: in anderer Sprache den Text der SVG-Datei austauschen
 const signed = new Map();
-async function loadArt(url, signs) {
-  if (!signs?.size) return loadImage(url);
+async function artUrl(url, signs) {
+  if (!signs?.size) return asset(url);
   if (!signed.has(url)) {
     signed.set(url, loadText(url).then(svg => {
       if (!svg.includes('<text')) return url;
@@ -28,8 +32,9 @@ async function loadArt(url, signs) {
       return out === svg ? url : `data:image/svg+xml;charset=utf-8,${encodeURIComponent(out)}`;
     }).catch(() => url));
   }
-  return loadImage(await signed.get(url));
+  return signed.get(url);
 }
+const loadArt = async (url, signs) => loadImage(await artUrl(url, signs));
 
 function raster(img, w, h) {
   const c = document.createElement('canvas');
@@ -45,6 +50,7 @@ export class Stage {
     this.scale = 0; this.cache = new Map(); this.sceneId = null; this.state = null;
     this.mika = { x: 0, y: 0, face: 1, walking: false, phase: 0, speed: 1 };
     this.walkJob = null; this.walkGen = 0; this.showSpots = false; this.hover = null; this.dragLabel = null;
+    this.time = 0; this.speaker = null; this.voice = {}; this.arm = 0; this.reachUntil = 0; this.prop = null;
     this.fade = 0; this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.last = performance.now();
     const loop = now => { this.tick(Math.min(.05, (now - this.last) / 1000)); this.last = now; this.draw(); this.onFrame?.(); requestAnimationFrame(loop); };
@@ -70,18 +76,47 @@ export class Stage {
     return this.cache.get(k);
   }
 
-  async loadMika() {
-    const meta = JSON.parse(await loadText(`${this.base}art/mika.json`));
+  // Adresse eines Bildes, Schilder in der Sprache des Spiels (für Karten außerhalb der Bühne)
+  picture(name) { return artUrl(`${this.base}art/${name}.svg`, this.signs); }
+
+  async loadPuppets() {
+    const meta = JSON.parse(await loadText(`${this.base}art/puppen.json`));
     // Teile in doppelter Auflösung rastern, die Puppe wird beim Zeichnen skaliert
-    this.parts = await Promise.all(meta.parts.map(async p => {
-      const img = await loadImage(this.base + p.file);
-      return { ...p, img: raster(img, p.w * 2, p.h * 2) };
-    }));
+    const part = async p => ({ ...p, img: raster(await loadImage(this.base + p.file), p.w * 2, p.h * 2) });
+    const small = async (file, w, h) => raster(await loadImage(`${this.base}art/${file}.svg`), w * 2, h * 2);
+    const [puppets, cloud, funk] = await Promise.all([
+      Promise.all(Object.entries(meta).map(async ([who, parts]) => [who, await Promise.all(parts.map(part))])),
+      small('leben-wolke', 280, 70), small('items/funkgeraet', 100, 100),
+    ]);
+    this.puppets = Object.fromEntries(puppets); this.cloud = cloud; this.funk = funk;
   }
+
+  // ---------- Sprechen und Greifen ----------
+  // Wer gerade eine Zeile hat. Am Funk hält Mika das Gerät ans Ohr, für Ottokar den Topf in der Hand.
+  setSpeaker(who) {
+    this.speaker = who;
+    if (who === 'kalle' || who === 'sporn') this.prop = this.sceneId === 'funkraum' ? null : 'funk';
+    else if (who === 'ottokar') this.prop = this.state?.inv.includes('topf') ? 'topf' : null;
+    else if (who !== 'mika') this.prop = null;
+  }
+  // Ein Laut: Der Mund bewegt sich, solange Laute kommen
+  voiceOf(who) { this.voice[who] = this.time + .17; }
+  reach() { this.reachUntil = this.time + .5; }
+
+  potImage() {
+    const icon = itemIcon(this.game, this.state, 'topf');
+    if (this.pot?.icon !== icon) {
+      const pot = this.pot = { icon, img: this.pot?.img ?? null };
+      loadImage(`${this.base}art/items/${icon}.svg`).then(img => { pot.img = raster(img, 200, 200); }).catch(() => {});
+    }
+    return this.pot.img;
+  }
+
+  face(who) { const talking = this.time < (this.voice[who] ?? 0); return pose(who, this.time, { talking, speaking: this.speaker === who }); }
 
   async prepare(sceneId) {
     const sc = this.game.scenes[sceneId];
-    const [bg, ...layers] = await Promise.all([this.art(sc.art, W, H), ...sc.layers.map(l => this.art(l.art, W, H))]);
+    const [bg, ...layers] = await Promise.all([this.art(sc.art, W, H), ...sc.layers.map(l => (ACTORS[l.art] ? null : this.art(l.art, W, H)))]);
     return { bg, layers };
   }
 
@@ -138,6 +173,9 @@ export class Stage {
   }
 
   tick(dt) {
+    if (!this.reduced) this.time += dt;
+    const want = this.time < this.reachUntil ? ARM.reach : this.prop ? ARM[this.prop] : 0;
+    this.arm = this.reduced ? want : this.arm + (want - this.arm) * Math.min(1, dt * 13);
     const m = this.mika, j = this.walkJob;
     if (j) {
       const dx = j.x - m.x, dy = j.y - m.y, d = Math.hypot(dx, dy);
@@ -162,26 +200,30 @@ export class Stage {
     return best;
   }
 
+  shadow(x, y, rx, ry) { const { ctx } = this; ctx.fillStyle = 'rgba(58,46,34,.22)'; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); }
+
   drawMika() {
-    if (!this.parts) return;
+    if (!this.puppets) return;
     const { ctx } = this, m = this.mika, s = this.depthScale(m.y);
-    const swing = Math.sin(m.phase) * (m.walking ? 1 : 0);
-    const rot = { legL: swing * .32, legR: -swing * .32, armL: -swing * .26, armR: swing * .26, body: 0 };
-    const bob = m.walking ? Math.abs(Math.cos(m.phase)) * -5 : 0;
+    const p = pose('mika', this.time, { walking: m.walking, phase: m.phase, arm: this.arm, talking: this.time < (this.voice.mika ?? 0), speaking: this.speaker === 'mika' });
+    let held = null;
+    if (this.prop === 'funk') held = { img: this.funk, w: 62, h: 62 };
+    if (this.prop === 'topf') { const img = this.potImage(); if (img) held = { img, w: 96, h: 96, grip: .72, tilt: this.time < (this.voice.ottokar ?? 0) ? Math.sin(this.time * 16) * .07 : 0 }; }
     ctx.save();
     ctx.translate(m.x, m.y);
-    // Schatten am Boden
-    ctx.fillStyle = 'rgba(58,46,34,.22)';
-    ctx.beginPath(); ctx.ellipse(0, 0, 52 * s, 11 * s, 0, 0, Math.PI * 2); ctx.fill();
+    this.shadow(0, 0, 52 * s, 11 * s);
     ctx.scale(s * m.face, s);
-    ctx.translate(0, bob);
-    for (const p of this.parts) {
-      ctx.save();
-      const [px, py] = p.pivot;
-      ctx.translate(px, py); ctx.rotate(rot[p.name] ?? 0); ctx.translate(-px, -py);
-      ctx.drawImage(p.img, p.x, p.y, p.w, p.h);
-      ctx.restore();
-    }
+    drawPuppet(ctx, 'mika', this.puppets.mika, p, held);
+    ctx.restore();
+  }
+
+  drawLayer([l, i]) {
+    const { ctx } = this, a = ACTORS[l.art];
+    if (!a) { ctx.drawImage(this.prepared.layers[i], 0, 0, W, H); return; }
+    if (!this.puppets) return;
+    ctx.save(); ctx.translate(a.x, a.y);
+    this.shadow(0, 0, a.who === 'pfiff' ? 30 : 46, a.who === 'pfiff' ? 7 : 10);
+    drawPuppet(ctx, a.who, this.puppets[a.who], this.face(a.who));
     ctx.restore();
   }
 
@@ -220,9 +262,14 @@ export class Stage {
     // Ebenen mit „front Y“ liegen vor Mika, wenn sie weiter hinten steht (kleineres y)
     const vis = sc.layers.map((l, i) => [l, i]).filter(([l]) => this.state && test(this.game, this.state, l.when));
     const inFront = ([l]) => l.front != null && this.mika.y < l.front;
-    for (const e of vis) if (!inFront(e)) ctx.drawImage(this.prepared.layers[e[1]], 0, 0, W, H);
+    const life = { flags: this.state?.flags, cloud: this.cloud, face: w => this.face(w) };
+    // Reihenfolge: Ebenen, bewegte Details, Figuren. So liegt nichts Bewegtes über einer Figur hinter Mika.
+    for (const e of vis) if (!inFront(e) && !ACTORS[e[0].art]) this.drawLayer(e);
+    drawLife(ctx, this.sceneId, this.time, life);
+    for (const e of vis) if (!inFront(e) && ACTORS[e[0].art]) this.drawLayer(e);
     this.drawMika();
-    for (const e of vis) if (inFront(e)) ctx.drawImage(this.prepared.layers[e[1]], 0, 0, W, H);
+    for (const e of vis) if (inFront(e)) this.drawLayer(e);
+    drawLife(ctx, this.sceneId, this.time, life, 'front');
     if (this.debug) this.drawDebug(sc);
     if (this.showSpots) {
       ctx.fillStyle = 'rgba(43,42,40,.18)'; ctx.fillRect(0, 0, W, H);

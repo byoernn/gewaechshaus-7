@@ -1,5 +1,14 @@
 # Änderungen
 
+## 0.12.0 – 28.12.2026
+
+- Figuren leben: Mika, Gernot und Frau Pfiff atmen, blinzeln und sprechen sichtbar. Mika greift, hält am Funk das Gerät ans Ohr und trägt Ottokar beim Gespräch in der Hand. Gernot fegt.
+- Szenen leben: In jeder Szene bewegt sich etwas, zum Beispiel Wolken, Schnee, Rauch, Wasser, Blätter, die Welle am Funkgerät oder eine Eidechse.
+- Haus 4, Haus 5 und Haus 7 sind eingerichtet: Leitungen, Regale, Töpfe, Ranken, Pfützen und Schatten.
+- Titel, Nacht und die 4 Enden sind Papierbilder. Auch die Kapitelkarten zeigen ein Bild. In der Nacht wachsen die Pflanzen vor den Augen.
+- „Weniger Bewegung“ im Gerät hält alles an.
+- Neuer Test im Browser: `npm run e2e:leben`.
+
 ## 0.11.0 – 28.12.2026
 
 - Lesbarkeit: Auf dem Handy ist jeder Text mindestens 14 px und jeder Knopf mindestens 44 px groß. Die Einstellung „Textgröße“ gilt auch für Auswahl, Pflanzenbuch und Protokoll.
