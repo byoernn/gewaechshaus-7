@@ -68,6 +68,7 @@ let k = 1, offX = 0, offY = 0;
 function fit() {
   k = Math.min(innerWidth / W, innerHeight / H);
   offX = (innerWidth - W * k) / 2; offY = (innerHeight - H * k) / 2;
+  $('stage').style.setProperty('--tap', `${Math.ceil(minHit())}px`);
   $('stage').style.transform = `translate(${offX}px, ${offY}px) scale(${k})`;
   stage.resize(k);
 }
@@ -128,6 +129,15 @@ function mikaHit(x, y) {
   return Math.abs(x - m.x) < 60 * s && y < m.y + 10 && y > m.y - 390 * s;
 }
 
+// Steht Mika vor einem Hotspot, gewinnt sie nur bei Gegenständen, die sie selbst benutzen kann (Funkgerät),
+// und nur, wenn der Finger näher an ihr ist als an der Mitte des Hotspots
+function mikaFirst(item, sp, x, y) {
+  if (!sp) return true;
+  if (!game.items[item].use) return false;
+  const m = stage.mika, [rx, ry, rw, rh] = sp.rect;
+  return Math.hypot(x - m.x, y - (m.y - 195 * stage.depthScale(m.y))) <= Math.hypot(x - rx - rw / 2, y - ry - rh / 2);
+}
+
 // Ziehen aus der Leiste: auf Hotspot benutzen, auf Gegenstand kombinieren, auf Mika benutzen
 function attachItem(btn, id) {
   let d = null;
@@ -159,11 +169,12 @@ function attachItem(btn, id) {
       ui.toast(t('ui.drag.combine', { item: itemName(id), target: itemName(under.dataset.item) }), 900);
     } else if (!under) {
       const sp = stage.spotAt(x, y, minHit());
-      if (sp) {
+      const self = mikaHit(x, y) && mikaFirst(id, sp, x, y);
+      if (sp && !self) {
         d.target = { spot: sp.id };
         stage.hover = sp.id;
         stage.dragLabel = t('ui.drag.use', { item: itemName(id), target: t(`spot.${state.scene}.${sp.id}`) });
-      } else if (mikaHit(x, y)) {
+      } else if (self) {
         d.target = { self: true };
         ui.toast(t('ui.drag.self', { item: itemName(id) }), 900);
       }
@@ -205,13 +216,23 @@ function viewItem(id) {
 }
 
 // ---------- Aktionen und Wiedergabe der Ereignisse ----------
+// Lauf der Wiedergabe. Laden oder ein neues Spiel erhöht die Nummer, dann endet die alte Wiedergabe.
+let epoch = 0;
+function resetRun() {
+  epoch++;
+  busy = 0; walkOnly = false; needsSave = false; pendingK4 = false;
+  ui.cancelTalk(); stage.stopWalk(); hideLens(); select(null);
+}
+
 async function act(action, { run = false } = {}) {
   if (!state || state.finished) return;
   if (busy && !walkOnly) return;
   const r = step(game, state, action);
   if (r.events.length === 1 && r.events[0].t === 'error') return;
   const id = ++busy;
+  hideLens();
   walkOnly = r.events.every(e => e.t === 'walk');
+  walkTarget = action.t === 'use' ? action.spot : null;
   state = r.state;
   try { await play(r.events, { run }); }
   finally {
@@ -220,6 +241,9 @@ async function act(action, { run = false } = {}) {
 }
 
 async function play(events, { run = false } = {}) {
+  // Nach jedem Warten: Ist die Wiedergabe veraltet, kommt sie nicht zurück
+  const mine = epoch;
+  const live = async p => { const v = await p; return mine === epoch ? v : new Promise(() => {}); };
   let applied = false;
   const apply = () => { if (!applied) { applied = true; stage.setState(state); renderInv(); } };
   if (events.some(e => e.t === 'scene' || e.t === 'goal' || e.t === 'finish')) needsSave = true;
@@ -227,7 +251,7 @@ async function play(events, { run = false } = {}) {
     const ev = events[i];
     switch (ev.t) {
       case 'walk': {
-        await stage.walkPath(ev.to, { run });
+        await live(stage.walkPath(ev.to, { run }));
         // Am Ziel zum Hotspot drehen
         const sp = ev.spot && findSpot(game, state.scene, ev.spot);
         if (sp) { const cx = sp.rect[0] + sp.rect[2] / 2; if (Math.abs(cx - stage.mika.x) > 20) stage.mika.face = cx < stage.mika.x ? -1 : 1; }
@@ -238,10 +262,10 @@ async function play(events, { run = false } = {}) {
         const who = ev.choice ? t('name.mika') : t(`name.${ev.who}`);
         logLine(who, t(ev.id));
         announce(`${who}: ${t(ev.id)}`);
-        await ui.say(who, t(ev.id), { choice: ev.choice, cps: SPEEDS[opts().speed ?? 1], onChar: ch => sound.blip(ev.choice ? 'mika' : ev.who, ch) });
+        await live(ui.say(who, t(ev.id), { choice: ev.choice, cps: SPEEDS[opts().speed ?? 1], onChar: ch => sound.blip(ev.choice ? 'mika' : ev.who, ch) }));
         break;
       }
-      case 'chapter': apply(); ui.hideSay(); sound.sfx.chapter(); await chapterCard(ev.n); if (ev.n === 4) pendingK4 = true; break;
+      case 'chapter': apply(); ui.hideSay(); sound.sfx.chapter(); await live(chapterCard(ev.n)); if (ev.n === 4) pendingK4 = true; break;
       case 'book': ui.toast(t('ui.book.new', { plant: t(`plant.${ev.plant}`) }), 2200); break;
       case 'grow': apply(); renderInv(); sound.sfx.grow(); break;
       case 'dig': apply(); renderInv(); break;
@@ -252,11 +276,11 @@ async function play(events, { run = false } = {}) {
       case 'scene': {
         apply(); ui.hideSay();
         sound.sfx.scene();
-        await stage.fadeTo(1);
+        await live(stage.fadeTo(1));
         music.setScene(ev.scene);
         announce(t(`scene.${ev.scene}`));
-        await stage.setScene(ev.scene, game.scenes[ev.scene].entries[ev.entry], state);
-        await stage.fadeTo(0);
+        await live(stage.setScene(ev.scene, game.scenes[ev.scene].entries[ev.entry], state));
+        await live(stage.fadeTo(0));
         break;
       }
       case 'night': {
@@ -264,16 +288,16 @@ async function play(events, { run = false } = {}) {
         const rest = [];
         while (events[i + 1] && (events[i + 1].t === 'grow' || events[i + 1].t === 'sulk')) rest.push(events[++i]);
         sound.sfx.night();
-        await nightCard(ev.n, rest);
+        await live(nightCard(ev.n, rest));
         break;
       }
       case 'choices': {
         apply();
-        const id = await ui.choices(ev.opts.map(o => ({ ...o, text: t(o.id) })));
+        const id = await live(ui.choices(ev.opts.map(o => ({ ...o, text: t(o.id) }))));
         const r = step(game, state, { t: 'choose', id });
         state = r.state;
         applied = false;
-        await play(r.events);
+        await live(play(r.events));
         break;
       }
       case 'dialogEnd': ui.hideSay(); break;
@@ -344,15 +368,20 @@ function autosave() {
     needsSave = false;
   } catch (e) { console.warn(e); }
 }
-addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && !busy) autosave(); });
+addEventListener('visibilitychange', () => {
+  const hidden = document.visibilityState === 'hidden';
+  sound.setPaused(hidden);
+  if (hidden && !busy) autosave();
+});
 
 async function loadSave(save) {
   const r = fromSave(save, game, { script: SCRIPT });
-  // Die Endkarte beendet ihre Aktion nie: hier freigeben, sonst reagiert das Spiel danach nicht
-  busy = 0; walkOnly = false;
+  // Laufende Wiedergabe beenden, auch die Endkarte. Sonst reagiert das Spiel danach nicht.
+  resetRun();
   state = r.state; playBase = r.playtime; playStart = performance.now();
   music.setScene(state.scene);
   await stage.setScene(state.scene, state.pos, state);
+  stage.fadeTo(0);
   stage.mika.face = r.facing === 'left' ? -1 : 1;
   renderInv();
   if (state.finished) endCard();
@@ -369,19 +398,24 @@ function askNewGame(start) {
 
 // Laufendes Spiel speichern und als Sicherung ablegen
 function backupGame() {
-  if (state && !state.finished && !busy) autosave();
+  // Auch mitten in einer Zeile: Der Zustand steht schon fest, nur im Dialog speichert autosave() nicht
+  if (state && !state.finished) autosave();
   try { store.backupAuto(); } catch (e) { console.warn(e); }
 }
 
 async function newGame() {
   backupGame();
+  resetRun();
+  const mine = epoch;
+  busy = -1;
   state = newState(game); playBase = 0; playStart = performance.now();
   music.setScene(state.scene);
   await stage.setScene(state.scene, state.pos, state);
+  if (mine !== epoch) return;
+  stage.fadeTo(0);
   renderInv();
   const r = begin(game, state);
   state = r.state;
-  busy = -1;
   try { await play(r.events); } finally { busy = 0; autosave(); }
 }
 
@@ -482,7 +516,7 @@ function menu(start = 'main') {
           btn(t('ui.import'), importSave)),
         el('div', { class: 'row' }, btn(t('ui.clear'), () => ask(t('ui.clear.confirm'), () => {
           // Zustand verwerfen und neu laden, sonst legt das automatische Speichern die Daten wieder an
-          state = null; diag.stop(); store.clearAll();
+          resetRun(); state = null; diag.stop(); store.clearAll();
           p.set(el('p', {}, t('ui.cleared')));
           setTimeout(() => location.reload(), 900);
         }, dataView))),
@@ -521,24 +555,31 @@ function titleCard() {
 // ---------- Eingabe auf der Szene ----------
 $('stage').addEventListener('pointerdown', e => {
   // Während Mika spricht: jedes Tippen zeigt die ganze Zeile oder die nächste
-  if (ui.sayActive() && !e.target.closest('#panel,#menuBtn')) { e.stopPropagation(); e.preventDefault(); ui.advance(); }
+  if (ui.sayActive() && !e.target.closest('#panel,#menuBtn') && !ui.panelOpen()) { e.stopPropagation(); e.preventDefault(); ui.advance(); }
 }, true);
 addEventListener('keydown', e => {
-  if ((e.key === 'Enter' || e.code === 'Space') && ui.sayActive()) { e.preventDefault(); e.stopImmediatePropagation(); ui.advance(); }
+  if ((e.key === 'Enter' || e.code === 'Space') && ui.sayActive() && !ui.panelOpen() && e.target !== $('menuBtn')) { e.preventDefault(); e.stopImmediatePropagation(); ui.advance(); }
   else if (e.key === 'Escape' && !ui.panelOpen() && $('card').hidden) menu();
 }, true);
 
+// Ausgänge und Türen: Hotspots, die in eine andere Szene führen (auch über das Skript)
+const isDoor = sp => sp.kind === 'exit' || /"op":"go"/.test(JSON.stringify(sp.use ?? ''));
+let walkTarget = null;
+
 attachPointer($('cv'), toLogical, {
   tap(x, y, dbl) {
-    if (!state || state.dialog) return;
+    if (!state) return;
     const sp = stage.spotAt(x, y, minHit());
+    // Mika ist unterwegs zu einer Aktion: Sie rennt. Noch einmal auf denselben Ausgang: sofort durchgehen.
+    if (busy && !walkOnly) { stage.hurry({ skip: !!sp && sp.id === walkTarget && isDoor(sp) }); return; }
+    if (state.dialog) return;
     // „Aktion bestätigen“: erstes Tippen wählt, der Haken (oder zweites Tippen) führt aus
     if (opts().confirm && !(sp && pending?.spot === sp.id)) { select(sp ? { spot: sp.id, dbl } : { x, y, dbl }); return; }
     select(null);
     if (sp) act({ t: 'use', spot: sp.id }, { run: dbl || sp.kind === 'exit' && dbl });
     else act({ t: 'walk', x, y }, { run: dbl });
   },
-  longStart(x, y) { if (!state || busy) return; stage.showSpots = true; stage.hover = stage.spotAt(x, y, minHit())?.id ?? null; announceSpot(stage.hover); },
+  longStart(x, y) { if (!state || busy) return; hideLens(); stage.showSpots = true; stage.hover = stage.spotAt(x, y, minHit())?.id ?? null; announceSpot(stage.hover); },
   longMove(x, y) {
     if (!stage.showSpots) return;
     const id = stage.spotAt(x, y, minHit())?.id ?? null;
@@ -561,7 +602,25 @@ $('cv').addEventListener('pointermove', e => {
   stage.hover = stage.spotAt(x, y, 0)?.id ?? null;
   $('cv').style.cursor = stage.hover ? 'pointer' : 'default';
 });
-$('menuBtn').addEventListener('click', () => { if (!ui.sayActive()) menu(); });
+$('menuBtn').addEventListener('click', () => menu());
+// Lupe: alle Stellen zeigen, bis zum nächsten Tipp auf die Lupe oder zur nächsten Aktion, höchstens 6 s
+let lensTimer = 0;
+function hideLens() {
+  if (!lensTimer) return;
+  clearTimeout(lensTimer); lensTimer = 0;
+  stage.showSpots = false;
+  $('lensBtn').setAttribute('aria-pressed', 'false');
+}
+$('lensBtn').setAttribute('aria-label', t('ui.lens'));
+$('lensBtn').setAttribute('aria-pressed', 'false');
+$('lensBtn').addEventListener('click', () => {
+  if (lensTimer) { hideLens(); return; }
+  if (!state || busy) return;
+  stage.showSpots = true;
+  $('lensBtn').setAttribute('aria-pressed', 'true');
+  announce(t('ui.lens.list', { list: game.scenes[state.scene].spots.map(s => t(`spot.${state.scene}.${s.id}`)).join(', ') }));
+  lensTimer = setTimeout(hideLens, 6000);
+});
 let pending = null;
 function select(p) {
   pending = p;

@@ -102,12 +102,26 @@ export class Stage {
   async walkPath(target, opts = {}) {
     const gen = ++this.walkGen;
     const path = findPath(this.game.scenes[this.sceneId].walk, [this.mika.x, this.mika.y], target);
+    this.rush = opts.run ? 'run' : null;
     for (const p of path) {
       if (gen !== this.walkGen) return false;
-      await this.walkTo(p, opts);
+      if (this.rush === 'skip') { [this.mika.x, this.mika.y] = path.at(-1); break; }
+      await this.walkTo(p, { run: this.rush === 'run' });
     }
     return gen === this.walkGen;
   }
+
+  // Laufenden Weg beschleunigen: Mika rennt den Rest oder steht mit skip sofort am Ziel
+  hurry({ skip = false } = {}) {
+    if (!this.walkJob) return false;
+    if (this.rush !== 'skip') this.rush = skip ? 'skip' : 'run';
+    this.mika.speed = 1.9;
+    if (skip) this.walkJob.done();
+    return true;
+  }
+
+  // Weg abbrechen, z. B. wenn ein anderer Spielstand geladen wird. Wer darauf wartet, wartet weiter.
+  stopWalk() { this.walkGen++; this.walkJob = null; this.mika.walking = false; }
 
   walkTo([x, y], { run = false } = {}) {
     this.walkJob?.done();
@@ -169,12 +183,22 @@ export class Stage {
     ctx.restore();
   }
 
-  label(text, x, y, { strong = false, arrow = false } = {}) {
+  // boxes: schon belegte Flächen. Die Beschriftung weicht nach oben oder unten aus.
+  label(text, x, y, { strong = false, arrow = false, boxes = null } = {}) {
     const { ctx } = this;
     ctx.font = `${strong ? 30 : 26}px Caveat, cursive`;
     const w = ctx.measureText(text).width + (arrow ? 44 : 28), h = strong ? 42 : 38;
     x = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, x));
-    y = Math.max(h / 2 + 6, Math.min(H - h / 2 - 6, y));
+    const fit = v => Math.max(h / 2 + 6, Math.min(H - h / 2 - 6, v));
+    y = fit(y);
+    if (boxes) {
+      const free = v => boxes.every(b => Math.abs(b.x - x) >= (b.w + w) / 2 + 4 || Math.abs(b.y - v) >= (b.h + h) / 2 + 4);
+      for (let d = 0; d < 260; d += 7) {
+        const v = [fit(y + d), fit(y - d)].find(free);
+        if (v != null) { y = v; break; }
+      }
+      boxes.push({ x, y, w, h });
+    }
     ctx.fillStyle = 'rgba(58,46,34,.25)';
     ctx.fillRect(x - w / 2 + 3, y - h / 2 + 4, w, h);
     ctx.fillStyle = strong ? '#fff7df' : '#f1e9d6';
@@ -199,12 +223,13 @@ export class Stage {
     if (this.debug) this.drawDebug(sc);
     if (this.showSpots) {
       ctx.fillStyle = 'rgba(43,42,40,.18)'; ctx.fillRect(0, 0, W, H);
+      const boxes = [];
       for (const sp of sc.spots) {
         const [x, y, w, h] = sp.rect;
         const on = this.hover === sp.id;
         ctx.strokeStyle = on ? '#fff7df' : 'rgba(255,247,223,.75)'; ctx.lineWidth = on ? 4 : 2.5; ctx.setLineDash(on ? [] : [10, 7]);
         ctx.strokeRect(x, y, w, h); ctx.setLineDash([]);
-        this.label(this.t(`spot.${this.sceneId}.${sp.id}`), x + w / 2, y + h / 2, { strong: on, arrow: sp.kind === 'exit' });
+        this.label(this.t(`spot.${this.sceneId}.${sp.id}`), x + w / 2, y + h / 2, { strong: on, arrow: sp.kind === 'exit', boxes });
       }
     } else if (this.hover) {
       const sp = sc.spots.find(s => s.id === this.hover);
@@ -231,10 +256,13 @@ export class Stage {
   }
 
   fadeTo(target, ms = 260) {
+    // Eine neue Blende löst die alte ab
+    const gen = this.fadeGen = (this.fadeGen ?? 0) + 1;
     if (this.reduced) { this.fade = target; return Promise.resolve(); }
     const from = this.fade, t0 = performance.now();
     return new Promise(done => {
       const f = now => {
+        if (gen !== this.fadeGen) { done(); return; }
         const p = Math.min(1, (now - t0) / ms);
         this.fade = from + (target - from) * p;
         if (p < 1) requestAnimationFrame(f); else done();

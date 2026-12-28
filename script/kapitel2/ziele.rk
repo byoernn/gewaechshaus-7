@@ -8,6 +8,18 @@ goal wasser "Wasser für die Station"
     2 "Zwei Sachen fehlen: Oben auf dem Dach ist die Rinne zu, unten an der Pumpe fehlt das Handrad." #h.wasser.2
     3 "Das Handrad liegt im Pilzkeller. Aufs Dach kommst du über die Luke im Wasserwerk, mit einer Leiter." #h.wasser.3
     4 "Leiter aus Rohren und Kabelbindern unter die Luke, oben den Schieber mit der Zange öffnen. Gummistiefel zu Gernot, Handrad an die Pumpe." #h.wasser.4
+    1-3 if rinne_offen and has handrad: "Oben ist die Rinne frei, und das Handrad hast du dabei. Jetzt fehlt nur noch die Pumpe." #h.wasser.3a
+    4 if rinne_offen and has handrad: "Zieh das Handrad im Wasserwerk auf die Pumpe." #h.wasser.4a
+    2-3 if rinne_offen: "Die Rinne ist frei. Unten an der Pumpe fehlt noch das Handrad. Such mal im Pilzkeller." #h.wasser.3b
+    4 if rinne_offen and wall_burst: "Geh im Hof durch das Loch in der Mauer, nimm im Pilzkeller das Handrad und zieh es auf die Pumpe." #h.wasser.4b
+    4 if rinne_offen: "Bring Gernot die Gummistiefel aus dem Wasserwerk. Dann hol das Handrad aus dem Pilzkeller und zieh es auf die Pumpe." #h.wasser.4c
+    2-3 if handrad_drauf and holds hof.gitter leiterling and stage hof.gitter >= 1: "Das Handrad sitzt. Oben ist die Rinne noch zu. Und dein Leiterling reicht inzwischen bis zum Dach." #h.wasser.3d
+    4 if handrad_drauf and holds hof.gitter leiterling and stage hof.gitter >= 1: "Klettere im Hof am Leiterling aufs Dach und öffne den Schieber mit der Zange." #h.wasser.4d
+    2-3 if handrad_drauf: "Das Handrad sitzt. Jetzt ist nur noch oben auf dem Dach die Rinne zu." #h.wasser.3e
+    4 if handrad_drauf and leiter_steht: "Steig über die Leiter aufs Dach und zieh die Zange auf den Schieber." #h.wasser.4e
+    4 if handrad_drauf: "Bau aus Rohren und Kabelbindern eine Leiter und stell sie unter die Luke. Oben öffnest du den Schieber mit der Zange." #h.wasser.4f
+    3 if holds hof.gitter leiterling and stage hof.gitter >= 1: "Das Handrad liegt im Pilzkeller. Und aufs Dach? Schau mal, wie lang dein Leiterling geworden ist." #h.wasser.3g
+    4 if holds hof.gitter leiterling and stage hof.gitter >= 1: "Klettere am Leiterling aufs Dach und zieh die Zange auf den Schieber. Danach kommt das Handrad aus dem Pilzkeller an die Pumpe." #h.wasser.4g
 
 goal seilbahn "Die Seilbahn frei machen"
   chapter 2
@@ -17,6 +29,13 @@ goal seilbahn "Die Seilbahn frei machen"
     2 "Die Kurbel ist weg. Irgendwer im Hof sammelt Sachen, die glänzen." #h.seilbahn.2
     3 "Frau Pfiff wohnt im Erdloch am Sonnenbeet. Sie tauscht nur Glitzerndes oder Duftendes." #h.seilbahn.3
     4 "Lass das Bonbonpapier aus dem Pilzkeller am Erdloch knistern, tausche es gegen die Kurbel und steck sie an die Winde." #h.seilbahn.4
+    1-3 if has kurbel: "Die Kurbel hast du schon. Jetzt fehlt nur noch die Winde." #h.seilbahn.3a
+    4 if has kurbel: "Zieh die Kurbel an der Seilbahn auf die Winde." #h.seilbahn.4a
+    2-3 if has bluete: "Deine Blüte riecht man bis ins Tal. Im Erdloch am Sonnenbeet wohnt jemand, der so etwas gern tauscht." #h.seilbahn.3b
+    4 if has bluete: "Zieh die Blüte auf das Erdloch, tausche sie gegen die Kurbel und steck die Kurbel an die Winde." #h.seilbahn.4b
+    2-3 if holds hof.beet duftfahne and stage hof.beet >= 1 and not got_bluete: "Deine Duftfahne im Sonnenbeet blüht. Gleich daneben wohnt jemand mit einer feinen Nase." #h.seilbahn.3c
+    4 if holds hof.beet duftfahne and stage hof.beet >= 1 and not got_bluete: "Pflück die Blüte im Sonnenbeet, tausche sie am Erdloch gegen die Kurbel und steck die Kurbel an die Winde." #h.seilbahn.4c
+    2-3 if has glitzerfolie: "Du hast etwas Glitzerndes dabei. Im Erdloch am Sonnenbeet wohnt jemand, der so etwas gern tauscht." #h.seilbahn.3d
 
 goal ottokar "Dem Sämling einen Namen geben"
   chapter 2
@@ -26,6 +45,8 @@ goal ottokar "Dem Sämling einen Namen geben"
     2 "Er will ihn sich bestimmt selbst aussuchen. Am besten aus einem Buch mit vielen Pflanzennamen." #h.ottokar.2
     3 "Im Funkraum steht ein Saatgutkatalog im Regal." #h.ottokar.3
     4 "Nimm den Saatgutkatalog aus dem Funkraum und zieh ihn auf den Topf." #h.ottokar.4
+    2-3 if has saatgutkatalog: "Du hast doch den Saatgutkatalog dabei. Da stehen lauter Namen drin." #h.ottokar.3a
+    4 if has saatgutkatalog: "Zieh den Saatgutkatalog auf den Topf." #h.ottokar.4a
 
 goal bericht "Sporn berichten"
   chapter 2

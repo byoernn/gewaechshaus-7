@@ -17,6 +17,7 @@
     "e2e": "node test/e2e/prolog.e2e.mjs && node test/e2e/tipp-nach-wisch.e2e.mjs",
     "e2e:maus": "node test/e2e/prolog.e2e.mjs --maus --port=8076",
     "e2e:daten": "node test/e2e/daten.e2e.mjs",
+    "e2e:bedienung": "node test/e2e/bedienung.e2e.mjs",
     "graph": "node tools/graph/graph.mjs",
     "solve": "node tools/solve/solve.mjs",
     "e2e:en": "node test/e2e/prolog.e2e.mjs --en",

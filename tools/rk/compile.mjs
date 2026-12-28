@@ -176,7 +176,7 @@ export function compile(files) {
   // Ziel: Grundlage für Hinweise und Graph. Reihenfolge der Ziele = Reihenfolge im Skript.
   function goal(n, id, name) {
     if (game.goals[id]) err(n, `Ziel doppelt: ${id}`);
-    const g = { open: null, done: null, hints: [], chapter: 0 };
+    const g = { open: null, done: null, hints: [], variants: [], chapter: 0 };
     text(n, `goal.${id}`, name);
     for (const c of n.children) {
       let k;
@@ -185,8 +185,17 @@ export function compile(files) {
       else if ((k = c.text.match(/^done when (.+)$/))) g.done = cond(c, k[1]);
       else if (c.text === 'hints:') {
         for (const h of c.children) {
+          // Fassung für einen bestimmten Stand, z. B. wenn Mika den Gegenstand schon hat: 2-3 if has zange: "Text" #id
+          const vm = h.text.match(new RegExp(`^([1-4])(?:-([1-4]))? if (.+?): ${STR.source} #([a-z0-9_.]+)$`));
+          if (vm) {
+            const from = +vm[1], to = +(vm[2] ?? vm[1]);
+            if (to < from) err(h, 'Hinweisstufen: erst die kleinere, dann die größere');
+            text(h, vm[5], vm[4]);
+            g.variants.push({ from, to, cond: cond(h, vm[3]), id: vm[5] });
+            continue;
+          }
           const hm = h.text.match(new RegExp(`^([1-4]) ${STR.source} #([a-z0-9_.]+)$`));
-          if (!hm) { err(h, 'Hinweis erwartet: STUFE "Text" #id'); continue; }
+          if (!hm) { err(h, 'Hinweis erwartet: STUFE "Text" #id oder STUFE-STUFE if BEDINGUNG: "Text" #id'); continue; }
           if (+hm[1] !== g.hints.length + 1) err(h, `Hinweisstufe ${g.hints.length + 1} erwartet`);
           text(h, hm[3], hm[2]);
           g.hints.push(hm[3]);

@@ -1,7 +1,15 @@
 // Löser: durchsucht alle erreichbaren Spielzustände (Breitensuche über sinnvolle Aktionen).
 // Prüft: Ende erreichbar, keine Sackgassen, kürzester Lösungsweg.
 // Aufruf: node tools/solve/solve.mjs
-import { newState, begin, step, visibleOptions, openGoals, doneGoals } from '../../src/engine/engine.mjs';
+import { newState, begin, step as engineStep, visibleOptions, openGoals, doneGoals, HINT_ENOUGH } from '../../src/engine/engine.mjs';
+
+// „Noch deutlicher?“ ändert nur die Hinweisstufe: Der Löser legt gleich auf
+const step = (game, state, action) => {
+  const r = engineStep(game, state, action);
+  if (!r.state.dialog?.more) return r;
+  const end = engineStep(game, r.state, { t: 'choose', id: HINT_ENOUGH });
+  return { state: end.state, events: [...r.events.filter(e => e.t !== 'choices'), ...end.events] };
+};
 
 // Schalter, die nur den Text ändern (z. B. „Hausordnung gelesen“), gehören nicht zum
 // Spielfortschritt. Größter Fixpunkt: erst alle Schalter annehmen, dann streichen.
@@ -367,7 +375,7 @@ export function plantCoverage(game, starts, all = null) {
 export function unusedTexts(game, texts, shown) {
   const exempt = new Set(Object.values(game.lines).flat().map(l => l.id));
   // Hinweistexte prüft der Löser über „Ziel ist irgendwo offen“
-  for (const g of Object.values(game.goals ?? {})) g.hints.forEach(h => exempt.add(h));
+  for (const g of Object.values(game.goals ?? {})) [...g.hints, ...(g.variants ?? []).map(v => v.id)].forEach(h => exempt.add(h));
   return Object.keys(texts).filter(id => /^[a-z]/.test(id) && !/^(item|plant|scene|spot|goal|book|chapter)\./.test(id) && !exempt.has(id) && !shown.has(id));
 }
 

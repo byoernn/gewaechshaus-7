@@ -8,6 +8,12 @@ goal eis "Das Eis an Haus 7 tauen"
     2 "Etwas Heißes gepflanzt? Oder eine Heizung, die seit Jahren aus ist." #h.eis.2
     3 "Im Wasserwerk sitzt das Ventil für die Heizung von Haus 7. Dafür brauchst du einen Entlüftungsschlüssel." #h.eis.3
     4 "Der Schlüssel hängt am Brett im Pförtnerhaus. Zieh ihn auf das Ventil im Wasserwerk." #h.eis.4
+    1-3 if has funkenbluete: "Du trägst etwas Heißes im Gepäck. Merkst du das gar nicht am Rücken?" #h.eis.3a
+    4 if has funkenbluete: "Zieh die Funkenkraut-Blüte auf Haus 7." #h.eis.4a
+    2-3 if holds haus5.wuestenbeet funkenkraut and stage haus5.wuestenbeet >= 1: "Dein Funkenkraut in Haus 5 blüht. Heißer wird es hier oben nicht." #h.eis.3b
+    4 if holds haus5.wuestenbeet funkenkraut and stage haus5.wuestenbeet >= 1: "Pflück die Blüte vom Funkenkraut in Haus 5 und zieh sie im Hof auf Haus 7." #h.eis.4b
+    2-3 if has entlueftungsschluessel: "Den Entlüftungsschlüssel hast du. Das Ventil dazu sitzt im Wasserwerk." #h.eis.3c
+    4 if has entlueftungsschluessel: "Zieh den Entlüftungsschlüssel im Wasserwerk auf das Ventil." #h.eis.4c
 
 goal siegel "Gernots Siegel lösen"
   chapter 4
@@ -26,6 +32,10 @@ goal segler "Den Segler flugbereit machen"
     2 "Ein zähes Seil. Vielleicht wächst eins. Oder es hängt irgendwo zur Sicherung." #h.segler.2
     3 "Seilgras im Felsbeet an der Bergstation, oder das Seil an der Kletterwand in Haus 2." #h.segler.3
     4 "Hol das Kletterseil in Haus 2 und zieh es am Gletscherhang auf das Cockpit." #h.segler.4
+    1-3 if has seilgras or has kletterseil: "Ein Seil hast du. Jetzt musst du damit nur noch zu deinem Segler." #h.segler.3a
+    4 if has seilgras or has kletterseil: "Geh zum Gletscherhang und zieh das Seil auf das Cockpit." #h.segler.4a
+    2-3 if holds bergstation.felsbeet seilgras and stage bergstation.felsbeet >= 1: "Dein Seilgras an der Bergstation ist reif. Zäher geht es nicht." #h.segler.3b
+    4 if holds bergstation.felsbeet seilgras and stage bergstation.felsbeet >= 1: "Schneide das Seilgras an der Bergstation und zieh es am Gletscherhang auf das Cockpit." #h.segler.4b
 
 goal mutter "Die Mutterpflanze wecken"
   chapter 4
@@ -36,6 +46,10 @@ goal mutter "Die Mutterpflanze wecken"
     2 "Die Ranken mögen Musik. Und die Mutterpflanze mag Geschichten über ihren Samen." #h.mutter.2
     3 "Ottokar kann singen. Und zeig der Mutterpflanze etwas aus deinen Pflanzen. Oder lies ihr vor." #h.mutter.3
     4 "Zieh den Topf auf die Ranken. Dann zieh das Laborbuch auf die Mutterpflanze." #h.mutter.4
+    1-3 if ranken_offen and has echobluete or ranken_offen and has funkenbluete or ranken_offen and has leuchtglas or ranken_offen and has seilgras: "Die Ranken sind weg. Zeig der Mutterpflanze etwas, das du selbst gezogen hast." #h.mutter.3a
+    4 if ranken_offen and has echobluete or ranken_offen and has funkenbluete or ranken_offen and has leuchtglas or ranken_offen and has seilgras: "Zieh etwas Selbstgezogenes aus dem Gepäck auf die Mutterpflanze, zum Beispiel eine Blüte." #h.mutter.4a
+    1-3 if ranken_offen: "Die Ranken sind weg. Die Mutterpflanze mag Geschichten über ihren Samen. Steht nicht etwas im Laborbuch?" #h.mutter.3b
+    4 if ranken_offen: "Zieh das Laborbuch auf die Mutterpflanze." #h.mutter.4b
 
 goal wahl "Entscheiden"
   chapter 4
@@ -46,3 +60,4 @@ goal wahl "Entscheiden"
     2 "Sprich mit der Mutterpflanze. Ottokar übersetzt." #h.wahl.2
     3 "Wenn du heimfliegen willst, braucht dein Segler ein neues Steuerseil." #h.wahl.3
     4 "Benutze die Mutterpflanze und wähle, was du willst." #h.wahl.4
+    3 if segler_ok: "Dein Segler ist startklar. Du kannst fliegen, du kannst bleiben. Hör auf dein Bauchgefühl." #h.wahl.3a

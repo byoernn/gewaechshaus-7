@@ -16,7 +16,7 @@ const en = process.argv.includes('--en');
 const cat = p => JSON.parse(fs.readFileSync(new URL(`../../src/${p}`, import.meta.url), 'utf8'));
 const DE = { ...cat('gen/de.json'), ...cat('i18n/ui.de.json') };
 const EN = en ? { ...cat('i18n/en.json'), ...cat('i18n/ui.en.json') } : {};
-const UI = { 'Neues Spiel': 'ui.new', Benutzen: 'ui.use', Speichern: 'ui.save', Laden: 'ui.load', 'Anderes Ende': 'ui.end.again' };
+const UI = { 'Neues Spiel': 'ui.new', Benutzen: 'ui.use', Speichern: 'ui.save', Laden: 'ui.load', 'Anderes Ende': 'ui.end.again', 'Noch deutlicher': 'ui.hint.more', 'Danke, das reicht': 'ui.hint.enough' };
 // Genauer Text (z. B. Kapiteltitel) in der Testsprache
 const L = s => en ? EN[Object.keys(DE).find(k => DE[k] === s)] : s;
 function tx(s) {
@@ -165,8 +165,11 @@ try {
   await choose('Kalles Rätseltelefon');
   check(!!(await page.locator('#choices button', { hasText: tx('Die Kiste öffnen') }).count()), 'Kalle fragt, worum es geht');
   await shot('kalle');
-  await choose('Die Kiste öffnen');
-  check((await state()).hints.kiste === 1, 'Hinweis Stufe 1 zur Kiste');
+  st = await choose('Die Kiste öffnen');
+  check((await state()).hints.kiste === 1 && st.choices, 'Hinweis Stufe 1 zur Kiste, Kalle bietet mehr an');
+  await choose('Noch deutlicher');
+  check((await state()).hints.kiste === 2, 'Stufe 2 im selben Anruf');
+  await choose('Danke, das reicht');
 
   await drag('zange', { spot: 'kiste', shot: 'ziehen' });
   check(await has('samen') && await has('topf'), 'Kiste offen: Samen und Topf');

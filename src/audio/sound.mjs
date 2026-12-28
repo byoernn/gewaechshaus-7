@@ -1,6 +1,6 @@
 // Töne des Spiels, im Browser erzeugt (WebAudio). Keine Audiodateien, keine fremden Lizenzen.
 // Silbenlaute: jede Figur hat eine eigene Stimme (spiel.md, Kapitel 2). Musik folgt getrennt.
-let ctx = null, master = null, enabled = true;
+let ctx = null, master = null, enabled = true, paused = false;
 
 const VOICES = {
   mika: { f: 330, type: 'triangle', spread: 60 },
@@ -14,9 +14,17 @@ const VOICES = {
 export function setEnabled(on) { enabled = on; if (master) master.gain.value = on ? .5 : 0; }
 export const isEnabled = () => enabled;
 
+// App oder Tab im Hintergrund: Ton anhalten, beim Zurückkommen weiterspielen
+export function setPaused(on) {
+  paused = on;
+  if (ctx) (on ? ctx.suspend() : ctx.resume()).catch(() => {});
+}
+export const isPaused = () => paused;
+
 // Erst nach einer Geste des Nutzers erlaubt der Browser Ton
 export function unlock() {
-  if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+  if (paused) return;
+  if (ctx) { if (ctx.state !== 'running') ctx.resume(); return; }
   const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
   if (!AC) return;
   ctx = new AC();
@@ -26,7 +34,7 @@ export function unlock() {
 }
 
 function tone(f, { type = 'sine', at = 0, dur = .08, vol = .18, to = null } = {}) {
-  if (!ctx || !enabled) return;
+  if (!ctx || !enabled || paused) return;
   const t = ctx.currentTime + at;
   const o = ctx.createOscillator(), g = ctx.createGain();
   o.type = type; o.frequency.setValueAtTime(f, t);
@@ -39,7 +47,7 @@ function tone(f, { type = 'sine', at = 0, dur = .08, vol = .18, to = null } = {}
 }
 
 function noise({ at = 0, dur = .05, vol = .05, freq = 2000 } = {}) {
-  if (!ctx || !enabled) return;
+  if (!ctx || !enabled || paused) return;
   const t = ctx.currentTime + at;
   const len = Math.ceil(ctx.sampleRate * dur), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
   for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;

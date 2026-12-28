@@ -8,6 +8,9 @@ goal archiv "Sporns Laborbuch finden"
     2 "Das Archiv in Haus 6 ist abgeschlossen. Gernot versteckt Schlüssel gern an Orten, die wehtun." #h.archiv.2
     3 "Der Archivschlüssel steckt im großen Kaktus in Haus 5. Mit bloßen Händen geht das nicht." #h.archiv.3
     4 "Zieh die Zange auf den Kaktus in Haus 5, schließ das Archiv auf und lies das Buch auf dem Schreibtisch." #h.archiv.4
+    1-4 if archiv_offen: "Das Archiv in Haus 6 ist offen. Lies das Buch auf dem Schreibtisch." #h.archiv.4a
+    1-3 if has archivschluessel: "Den Archivschlüssel hast du. Jetzt fehlt nur noch die Tür dazu." #h.archiv.3b
+    4 if has archivschluessel: "Zieh den Archivschlüssel auf Haus 6 und lies drinnen das Buch auf dem Schreibtisch." #h.archiv.4b
 
 goal stollentuer "Die Stollentür öffnen"
   chapter 3
@@ -17,6 +20,13 @@ goal stollentuer "Die Stollentür öffnen"
     2 "Gernot verrät sein Kennwort nie. Aber er füllt jedes Formular aus. Und vielleicht hat eine Pflanze ihn belauscht." #h.stollentuer.2
     3 "Im Archiv liegt ein Formular zum Ändern des Kennworts. Und Kalle kann am Funk Stimmen nachmachen." #h.stollentuer.3
     4 "Gib Gernot das Formular K-1 aus dem Archiv. Dann zieh das Funkgerät auf das Sprachschloss, Kalle macht den Rest." #h.stollentuer.4
+    2-3 if has echobluete: "Deine Echolilie hat Gernot belauscht. Lass doch mal die Blüte mit dem Schloss reden." #h.stollentuer.3a
+    4 if has echobluete: "Zieh die Echolilien-Blüte auf das Sprachschloss." #h.stollentuer.4a
+    2-3 if kennwort_bekannt: "Das Kennwort kennst du. Fehlt nur Gernots Stimme. Und Stimmen kann ich ganz gut." #h.stollentuer.3b
+    4 if kennwort_bekannt: "Zieh das Funkgerät auf das Sprachschloss. Ich mache den Rest." #h.stollentuer.4b
+    2-3 if holds haus1.beet_a echolilie and stage haus1.beet_a >= 1 and not got_echobluete or holds haus1.beet_b echolilie and stage haus1.beet_b >= 1 and not got_echobluete: "Deine Echolilie in Haus 1 blüht. Die hat bestimmt gut zugehört." #h.stollentuer.3c
+    4 if holds haus1.beet_a echolilie and stage haus1.beet_a >= 1 and not got_echobluete or holds haus1.beet_b echolilie and stage haus1.beet_b >= 1 and not got_echobluete: "Nimm die Blüte der Echolilie in Haus 1 und zieh sie auf das Sprachschloss." #h.stollentuer.4c
+    2-3 if has formular_k1: "Das Formular für das Kennwort hast du. Und Gernot füllt jedes Formular aus. Wirklich jedes." #h.stollentuer.3d
 
 goal wurzeln "Zu den Wurzeln"
   chapter 3
@@ -26,6 +36,13 @@ goal wurzeln "Zu den Wurzeln"
     2 "Eine Lampe zum Kurbeln wäre gut. Oder eine Pflanze, die im Dunkeln leuchtet." #h.wurzeln.2
     3 "Im Archiv liegt eine Kurbellampe ohne Birne. Eine Glühbirne steckt in der Wandlampe in Haus 5." #h.wurzeln.3
     4 "Kombiniere die Kurbellampe mit der Glühbirne, geh in den Stollen und berühre die Wurzeln." #h.wurzeln.4
+    1-4 if has taschenlampe and stollen_offen or has leuchtglas and stollen_offen: "Licht hast du. Geh in den Stollen und berühre die Wurzeln." #h.wurzeln.4a
+    1-4 if has taschenlampe or has leuchtglas: "Licht hast du schon. Jetzt muss nur noch die Stollentür aufgehen." #h.wurzeln.4b
+    2-3 if holds haus3.moosbank leuchtflechte and stage haus3.moosbank >= 1 and not got_leuchtglas: "Im Pilzkeller leuchtet deine Flechte vor sich hin. Davon kannst du etwas mitnehmen." #h.wurzeln.3c
+    4 if holds haus3.moosbank leuchtflechte and stage haus3.moosbank >= 1 and not got_leuchtglas: "Hol dir an der Moosbank im Pilzkeller ein Glas Leuchtflechte und berühre damit im Stollen die Wurzeln." #h.wurzeln.4c
+    2-4 if has lampengehaeuse and has gluehbirne: "Kurbellampe und Glühbirne hast du beide. Zieh die Birne auf die Lampe." #h.wurzeln.4d
+    2-3 if has lampengehaeuse: "Die Kurbellampe hast du. Jetzt fehlt die Birne. In Haus 5 steckt eine in der Wandlampe." #h.wurzeln.3e
+    2-3 if has gluehbirne: "Eine Glühbirne hast du. Die Lampe dazu liegt im Archiv im Regal." #h.wurzeln.3f
 
 goal rede "Sporn zur Rede stellen"
   chapter 3

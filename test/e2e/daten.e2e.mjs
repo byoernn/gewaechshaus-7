@@ -1,65 +1,8 @@
 // Ende-zu-Ende-Test mit echtem Touch: Tafeln bleiben offen, kein Spielstand geht ungefragt verloren.
 // Aufruf: node test/e2e/daten.e2e.mjs. Läuft alle Prüfungen durch und meldet am Ende die Fehler.
-import { createRequire } from 'node:module';
-import fs from 'node:fs';
-import { start } from '../../tools/serve.mjs';
+import { T, save, touchRunner } from './touch-hilfe.mjs';
 
-const { chromium, devices } = createRequire(import.meta.url)('playwright');
-const T = JSON.parse(fs.readFileSync(new URL('../../src/i18n/ui.de.json', import.meta.url), 'utf8'));
-const PORT = 8075, P = 'gw7.v1.slot.';
-const server = await start(PORT);
-const browser = await chromium.launch();
-const failed = [];
-const check = (ok, msg) => { console.log(`  ${ok ? '✓' : '✗'} ${msg}`); if (!ok) failed.push(msg); };
-
-// Spielstand im Format der Version 0.8.1 (Szene, Merker und Kapitel nach Bedarf)
-const save = (o = {}) => ({
-  v: 1, script: 'alt', savedAt: '2026-12-22T18:00:00Z', chapter: 4, book: [], hintLog: {}, scene: 'hof', pos: [600, 600], facing: 'right',
-  inventory: ['funkgeraet', 'zange'], flags: ['gate_open'], counters: { n: 1, nights: 1, hintCount: 0 }, plants: {}, seen: [], hints: {}, playtime: 5000, finished: false, ...o,
-});
-
-// Jeder Abschnitt startet mit frischem Browser-Speicher und den angegebenen Plätzen
-async function section(name, slots, fn) {
-  console.log(name);
-  const ctx = await browser.newContext({ ...devices['iPhone 13 landscape'], locale: 'de-DE' });
-  const page = await ctx.newPage();
-  page.setDefaultTimeout(4000);
-  page.on('pageerror', e => check(false, `${name}: Fehler auf der Seite: ${e.message}`));
-  const h = {
-    page,
-    read: slot => page.evaluate(k => JSON.parse(localStorage.getItem(k)), P + slot),
-    st: () => page.evaluate(() => ({ busy: window.gw7.busy, scene: window.gw7.state?.scene, chapter: window.gw7.state?.chapter })),
-    shown: id => page.evaluate(id => !document.getElementById(id).hidden, id),
-    card: text => page.locator('#card button', { hasText: text }).tap(),
-    panel: text => page.locator('#panel button', { hasText: text }).tap(),
-    async spot(id) {
-      const [x, y] = await page.evaluate(id => {
-        const r = window.gw7.findSpot(id).rect, s = document.getElementById('stage').getBoundingClientRect();
-        return [s.left + (r[0] + r[2] / 2) * s.width / 1280, s.top + (r[1] + r[3] / 2) * s.height / 720];
-      }, id);
-      await page.touchscreen.tap(x, y);
-    },
-    // Zeilen mit dem Finger wegtippen, bis Auswahl, Karte oder Ruhe erreicht ist
-    async settle() {
-      for (let i = 0; i < 250; i++) {
-        if (await h.shown('choices') || await h.shown('card')) return;
-        if (await h.shown('say')) { const b = await page.locator('#say').boundingBox(); if (b) await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); }
-        else if (!(await h.st()).busy) return;
-        await page.waitForTimeout(30);
-      }
-      throw new Error('Spiel hängt');
-    },
-  };
-  try {
-    await page.goto(`http://127.0.0.1:${PORT}/?nosw`);
-    await page.waitForSelector('#card:not([hidden]) button');
-    await page.evaluate(([P, slots]) => { for (const [k, v] of Object.entries(slots)) localStorage.setItem(P + k, JSON.stringify(v)); }, [P, slots]);
-    await page.reload();
-    await page.waitForSelector('#card:not([hidden]) button');
-    await fn(h);
-  } catch (e) { check(false, `${name}: ${e.message.split('\n')[0]}`); }
-  await ctx.close();
-}
+const { section, check, finish } = await touchRunner(8075);
 
 await Promise.all([
   section('Gegenstandstafel', { auto: save() }, async ({ page, card, panel, shown }) => {
@@ -174,7 +117,4 @@ await Promise.all([
   }),
 ]);
 
-await browser.close();
-server.close();
-if (failed.length) { console.error(`E2E Daten: ${failed.length} Prüfungen fehlgeschlagen`); process.exitCode = 1; }
-else console.log('E2E Daten: bestanden');
+await finish('E2E Daten');

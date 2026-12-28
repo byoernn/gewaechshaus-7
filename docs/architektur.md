@@ -232,3 +232,5 @@ Alle Tests: [spiel.md](spiel.md), Kapitel 12.
 | Pflanzenbuch | Ansicht im Menü mit allen Pflanzen, deren Pflanzgut Mika gefunden hat |
 | Silbenlaut | Kurzer Ton je Buchstabe im Textfeld, eigene Tonhöhe je Figur |
 | Probefassung | Spielbarer Stand nach M3: Prolog und Kapitel 1 |
+| Lupe | Knopf neben dem Menü, zeigt alle Hotspots der Szene mit Namen |
+| Fassung (Hinweis) | Hinweistext von Kalle für einen bestimmten Stand, zum Beispiel wenn Mika den Gegenstand schon hat |

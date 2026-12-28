@@ -97,9 +97,12 @@ goal kiste "Die Kiste öffnen"
     2 "Richtung" #h.kiste.2
     3 "Deutlich" #h.kiste.3
     4 "Lösung" #h.kiste.4
+    2-3 if has zange: "Fassung, wenn Mika die Zange schon hat" #h.kiste.3a
 ```
 
 - Jedes Ziel hat genau 4 Hinweise, gesprochen von Kalle.
+- Eine Zeile `STUFE if BEDINGUNG:` oder `VON-BIS if BEDINGUNG:` ist eine Fassung für einen bestimmten Stand. Sie ersetzt den Hinweis dieser Stufen, solange die Bedingung gilt. Passen mehrere, gilt die erste. Deshalb stehen weit fortgeschrittene Stände oben.
+- Nach jedem Hinweis fragt Kalle „Noch deutlicher?“, solange es einen deutlicheren Text gibt.
 - Die Anweisung `hint` gibt die nächste Stufe zum offenen Ziel. Sind mehrere Ziele offen, fragt Kalle mit Auswahlknöpfen (höchstens 4, Reihenfolge wie im Skript). Ist keines offen, kommt eine Zeile aus `nohint`.
 - Der Löser prüft: Jedes Ziel ist erreichbar und irgendwann offen, kein erledigtes Ziel wird wieder offen, und wenn Kalle erreichbar ist, gibt es immer ein offenes Ziel.
 - `npm run graph` zeichnet aus den Zielen den Rätselgraphen in `docs/graph.md`.

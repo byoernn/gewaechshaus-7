@@ -52,6 +52,7 @@ export function doneGoals(game, s) {
 
 export function visibleOptions(game, s) {
   if (!s.dialog) return [];
+  if (s.dialog.more) return [HINT_MORE, HINT_ENOUGH].map(id => ({ id, used: false }));
   if (s.dialog.hint) return s.dialog.hint.map(g => ({ id: `goal.${g}`, used: false }));
   const ch = game.dialogs[s.dialog.id][s.dialog.at];
   return ch.opts.filter(o => test(game, s, o.cond) && !(o.once && s.used[o.id])).map(o => ({ id: o.id, used: !!s.used[o.id] }));
@@ -254,6 +255,15 @@ function offer(game, s, ev, id, at) {
   return null;
 }
 
+// Auswahl nach einem Hinweis (Texte in ui.*.json)
+export const HINT_MORE = 'ui.hint.more', HINT_ENOUGH = 'ui.hint.enough';
+
+// Hinweistext zu einer Stufe: die erste Fassung, die zum Stand passt (z. B. Gegenstand schon im Gepäck)
+export function hintText(game, s, goal, level) {
+  const g = game.goals[goal];
+  return (g.variants ?? []).find(v => level >= v.from && level <= v.to && test(game, s, v.cond))?.id ?? g.hints[level - 1];
+}
+
 // Hinweis von Kalle: nächste Stufe zum offenen Ziel; bei mehreren Zielen fragt Kalle
 function giveHint(game, s, ev) {
   const open = openGoals(game, s);
@@ -263,12 +273,20 @@ function giveHint(game, s, ev) {
   ev.push({ t: 'choices', opts: visibleOptions(game, s) });
   return null;
 }
-function hintFor(game, s, ev, goal) {
-  const level = Math.min(4, (s.hints[goal] ?? 0) + 1);
+// more: Mika fragt im selben Anruf nach. Dann überspringt Kalle Stufen mit demselben Text.
+function hintFor(game, s, ev, goal, more = false) {
+  const last = s.hints[goal] ?? 0;
+  const next = l => { while (l < 4 && hintText(game, s, goal, l) === hintText(game, s, goal, l - 1)) l++; return l; };
+  const level = more ? next(Math.min(4, last + 1)) : Math.min(4, last + 1);
   s.hints[goal] = level;
   s.hintCount++;
   ev.push({ t: 'hint', goal, level });
-  ev.push({ t: 'say', who: 'kalle', id: game.goals[goal].hints[level - 1] });
+  ev.push({ t: 'say', who: 'kalle', id: hintText(game, s, goal, level) });
+  // Gibt es noch einen deutlicheren Text, bietet Kalle ihn gleich an
+  if (level < 4 && hintText(game, s, goal, next(level + 1)) !== hintText(game, s, goal, level)) {
+    s.dialog = { hint: [goal], more: goal };
+    ev.push({ t: 'choices', opts: visibleOptions(game, s) });
+  } else closeDialog(s, ev);
 }
 
 function closeDialog(s, ev) {
@@ -277,6 +295,13 @@ function closeDialog(s, ev) {
 }
 
 function choose(game, s, ev, optId) {
+  if (s.dialog.more) {
+    const goal = s.dialog.more;
+    if (optId === HINT_MORE) hintFor(game, s, ev, goal, true);
+    else if (optId === HINT_ENOUGH) closeDialog(s, ev);
+    else ev.push({ t: 'error', msg: 'Auswahl nicht möglich' });
+    return;
+  }
   if (s.dialog.hint) {
     const goal = optId.replace(/^goal\./, '');
     if (!s.dialog.hint.includes(goal)) { ev.push({ t: 'error', msg: 'Auswahl nicht möglich' }); return; }

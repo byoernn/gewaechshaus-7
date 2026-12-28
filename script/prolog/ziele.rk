@@ -8,6 +8,8 @@ goal kiste "Die Kiste öffnen"
     2 "Draht kriegt man nicht mit Fingernägeln auf. Was hat dein Segler an Werkzeug dabei?" #h.kiste.2
     3 "In deiner Werkzeugkiste liegt eine Zange. Zangen mögen Draht." #h.kiste.3
     4 "Nimm die Zange aus der Werkzeugkiste und zieh sie auf die Frachtkiste." #h.kiste.4
+    2-3 if has zange: "Du hast doch schon eine Zange dabei. Zangen mögen Draht." #h.kiste.3a
+    4 if has zange: "Zieh die Zange aus dem Gepäck auf die Frachtkiste." #h.kiste.4a
 
 goal saat "Den Samen einpflanzen"
   open when crate_open
@@ -35,6 +37,8 @@ goal pfoertner "Am Pförtner vorbeikommen"
     2 "Laut Gernot braucht ein Ausweis Name, Zweck und muss wetterfest sein. Bastel dir einen." #h.pf.2
     3 "Name und Zweck stehen auf dem Frachtbrief. Wetterfest macht ihn die Rettungsdecke." #h.pf.3
     4 "Zieh den Frachtbrief auf die Rettungsdecke und zeig Gernot das Ergebnis am Fenster." #h.pf.4
+    1-3 if has ausweis: "Du hast dir einen Ausweis gebastelt? Dann zeig ihn dem Roboter." #h.pf.3a
+    4 if has ausweis: "Zieh den Besucherausweis auf Gernots Fenster." #h.pf.4a
 
 goal station "In die Station gehen"
   open when gate_open
@@ -44,6 +48,7 @@ goal station "In die Station gehen"
     2 "Sporn klang, als ginge es dem Samen ohne dich schlecht. Hat er alles?" #h.st.2
     3 "Erst einpflanzen und gießen, dann durchs Tor." #h.st.3
     4 "Samen in den Topf, Tee drauf, dann aufs Tor tippen." #h.st.4
+    2-4 if planted topf and watered topf: "Samen drin, Tee drauf, Tor offen. Jetzt tipp einfach aufs Tor." #h.st.4a
 
 goal weg "Den Weg zur Station finden"
   open when sporn_called

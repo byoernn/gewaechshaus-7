@@ -1,6 +1,6 @@
 // Musik, im Browser erzeugt (P29): ruhige Flächen und eine Spieluhr, je Szene eine Stimmung.
 // Keine Audiodateien. Ottokars Melodie kommt in jeder Stimmung ab und zu vor.
-import { audio, isEnabled } from './sound.mjs';
+import { audio, isEnabled, isPaused } from './sound.mjs';
 
 // Grundton (Hz), Tonleiter (Halbtöne), Tempo (Schläge je Minute), Klangfarbe der Spieluhr, Dichte der Töne
 const MOODS = {
@@ -40,7 +40,8 @@ function note(f, t, { type = 'sine', dur = 1, vol = .05, attack = .01 } = {}) {
 }
 
 function playBar() {
-  const a = audio(); if (!a || !mood || !isEnabled()) return;
+  // Im Hintergrund steht die Uhr des Tons. Neue Töne würden sich stauen und beim Zurückkommen gleichzeitig klingen.
+  const a = audio(); if (!a || !mood || !isEnabled() || isPaused()) return;
   const m = MOODS[mood], beat = 60 / m.bpm, t0 = a.ctx.currentTime + .05;
   // Fläche: Akkord über 4 Schläge, weich ein- und ausgeblendet
   const ch = CHORDS[bar % CHORDS.length];

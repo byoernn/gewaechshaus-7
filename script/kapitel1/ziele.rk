@@ -17,6 +17,9 @@ goal strom "Strom wieder anschalten"
     2 "Im Sicherungskasten in Haus 2 fehlt was. Und Gernot hebt wichtige Sachen gern gut auf." #h.strom.2
     3 "Die Hauptsicherung liegt im Saatgutschrank in Haus 1. Der ist aber zugefroren. Was Warmes hilft." #h.strom.3
     4 "Gieß Tee aus der Thermoskanne auf den Saatgutschrank, nimm die Sicherung und setz sie in Haus 2 in den Kasten." #h.strom.4
+    1-3 if has sicherung: "Die Sicherung hast du schon. Jetzt fehlt nur noch der richtige Kasten. Der hängt in Haus 2." #h.strom.3a
+    4 if has sicherung: "Zieh die Sicherung in Haus 2 auf den Sicherungskasten." #h.strom.4a
+    2-4 if schrank_open: "Der Saatgutschrank ist schon aufgetaut. Nimm die Sicherung heraus und setz sie in Haus 2 in den Kasten." #h.strom.4b
 
 goal gernot "Gernot überzeugen"
   chapter 1
@@ -26,6 +29,10 @@ goal gernot "Gernot überzeugen"
     2 "Ein Formular braucht einen Stift. Und eine Pflanze, die du selbst gezogen hast. Hast du eine?" #h.gernot.2
     3 "In Haus 2 liegt ein Bleistift bei den Pflanzschildern. Und dein Keimling im Topf ist der Nachweis." #h.gernot.3
     4 "Hol dir bei Gernot das Formular, zieh den Bleistift drauf und gib Gernot das ausgefüllte Formular." #h.gernot.4
+    1-3 if has formular_voll: "Dein Formular ist ausgefüllt. Einer im Hof freut sich darauf schon den ganzen Tag." #h.gernot.3a
+    4 if has formular_voll: "Zieh das ausgefüllte Formular auf Gernot." #h.gernot.4a
+    2-4 if has formular and has bleistift: "Formular und Bleistift hast du beide. Zieh den Stift auf das Formular." #h.gernot.4b
+    2-3 if has formular: "Das Formular hast du. Jetzt fehlt ein Stift. In Haus 2 liegt einer bei den Pflanzschildern." #h.gernot.3c
 
 goal funkraum "Mit Sporn im Funkraum sprechen"
   chapter 1
@@ -35,3 +42,4 @@ goal funkraum "Mit Sporn im Funkraum sprechen"
     2 "Der Kartenleser am Funkraum braucht Strom und einen Dienstausweis." #h.funkraum.2
     3 "Mit Strom und Ausweis geht die Tür auf. Drinnen wartet das große Funkgerät." #h.funkraum.3
     4 "Benutze im Funkraum das große Funkgerät. Wenn du fertig bist, sag Sporn, dass du schlafen gehst." #h.funkraum.4
+    1-3 if strom and has dienstausweis: "Strom ist da, Ausweis ist da. Die Tür zum Funkraum geht jetzt auf." #h.funkraum.3a

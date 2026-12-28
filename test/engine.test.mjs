@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { compile } from '../tools/rk/compile.mjs';
 import { readScripts } from '../tools/rk/build.mjs';
-import { newState, begin, step, visibleOptions, clampToWalk, insideWalk } from '../src/engine/engine.mjs';
+import { newState, begin, step, visibleOptions, clampToWalk, insideWalk, hintText } from '../src/engine/engine.mjs';
 import { solve } from '../tools/solve/solve.mjs';
 
 const { game } = compile(readScripts());
@@ -116,7 +116,8 @@ test('Hinweise: Stufen 1 bis 4, danach bleibt Stufe 4', () => {
   const call = st => {
     let r = step(g, st, { t: 'useInv', item: 'funkgeraet' });
     r = step(g, r.state, { t: 'choose', id: 'fm.c2' });
-    return r;
+    if (!r.state.dialog) return r;
+    return { events: r.events, state: step(g, r.state, { t: 'choose', id: 'ui.hint.enough' }).state };
   };
   const levels = [];
   for (let i = 0; i < 5; i++) { const r = call(s); s = r.state; levels.push(r.events.find(e => e.t === 'hint').level); }
@@ -133,8 +134,35 @@ test('Hinweise: bei mehreren offenen Zielen fragt Kalle', () => {
   const ch = r.events.find(e => e.t === 'choices');
   assert.deepEqual(ch.opts.map(o => o.id), ['goal.kiste', 'goal.weg']);
   r = step(game, r.state, { t: 'choose', id: 'goal.weg' });
-  assert.equal(r.events.at(-1).id, 'h.weg.1');
+  assert.equal(r.events.findLast(e => e.t === 'say').id, 'h.weg.1');
+  // Im selben Anruf nachfragen: Stufe für Stufe bis zur Lösung, dann legt Kalle auf
+  const said = [];
+  for (let i = 0; i < 3; i++) { r = step(game, r.state, { t: 'choose', id: 'ui.hint.more' }); said.push(r.events.find(e => e.t === 'say').id); }
+  assert.deepEqual(said, ['h.weg.2', 'h.weg.3', 'h.weg.4']);
   assert.equal(r.state.dialog, null);
+  assert.equal(r.state.hintCount, 4);
+});
+
+test('Hinweise kennen den Besitz und überspringen im selben Anruf gleiche Texte', () => {
+  const s = { ...start(), chapter: 1, inv: ['funkgeraet'], flags: { knows_kalle: true, entered_station: true } };
+  assert.equal(hintText(game, s, 'strom', 3), 'h.strom.3');
+  assert.equal(hintText(game, { ...s, flags: { ...s.flags, schrank_open: true } }, 'strom', 3), 'h.strom.4b');
+  s.inv.push('sicherung');
+  assert.equal(hintText(game, s, 'strom', 3), 'h.strom.3a');
+  let r = step(game, s, { t: 'useInv', item: 'funkgeraet' });
+  r = step(game, r.state, { t: 'choose', id: 'fm.c2' });
+  r = step(game, r.state, { t: 'choose', id: 'goal.strom' });
+  assert.equal(r.events.findLast(e => e.t === 'say').id, 'h.strom.3a');
+  r = step(game, r.state, { t: 'choose', id: 'ui.hint.more' });
+  assert.equal(r.events.find(e => e.t === 'say').id, 'h.strom.4a');
+  assert.equal(r.state.hints.strom, 4);
+});
+
+test('Hinweise führen zuerst zum Pflanzenweg, wenn die Pflanze gewachsen ist', () => {
+  const s = { ...start(), chapter: 2 };
+  assert.equal(hintText(game, s, 'wasser', 4), 'h.wasser.4');
+  s.planters = { 'hof.gitter': { plant: 'leiterling', stage: 1, water: 1 } };
+  assert.equal(hintText(game, s, 'wasser', 4), 'h.wasser.4g');
 });
 
 test('Ereignis goal meldet neu erledigte Ziele', () => {

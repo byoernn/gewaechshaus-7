@@ -48,9 +48,13 @@ export function advance() {
   return true;
 }
 
+// Zeile verwerfen, ohne weiterzuspielen (anderer Spielstand)
+export function cancelTalk() { sayState = null; hideSay(); dropChoices?.(); dropChoices = null; }
+
 export function hideSay() { $('say').hidden = true; }
 
 // ---------- Auswahl im Dialog ----------
+let dropChoices = null;
 export function choices(opts) {
   const box = $('choices');
   hideSay();
@@ -58,8 +62,9 @@ export function choices(opts) {
   box.hidden = false;
   return new Promise(done => {
     const pick = id => { box.hidden = true; removeEventListener('keydown', key); done(id); };
-    const key = e => { const i = +e.key - 1; if (i >= 0 && i < opts.length) { e.preventDefault(); pick(opts[i].id); } };
+    const key = e => { if (panelOpen()) return; const i = +e.key - 1; if (i >= 0 && i < opts.length) { e.preventDefault(); pick(opts[i].id); } };
     addEventListener('keydown', key);
+    dropChoices = () => { box.hidden = true; removeEventListener('keydown', key); };
     opts.forEach((o, i) => box.append(el('button', { type: 'button', class: o.used ? 'used' : '', onclick: () => pick(o.id) }, el('span', { class: 'n' }, `${i + 1}`), o.text)));
   });
 }

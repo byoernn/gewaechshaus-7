@@ -14,12 +14,17 @@ button { font: inherit; color: inherit; }
 #cv { position: absolute; inset: 0; width: 1280px; height: 720px; display: block; }
 
 /* Papier-Stil für alle Tafeln */
-.paper, #say, #choices button, #panel .box, #inv, #menuBtn, #toast {
+.paper, #say, #choices button, #panel .box, #inv, #menuBtn, #lensBtn, #toast {
   background: var(--paper2); box-shadow: 4px 5px 0 var(--shadow);
   border-radius: 3px 5px 4px 6px / 5px 3px 6px 4px;
 }
 
-#menuBtn { position: absolute; right: 16px; top: 14px; width: 72px; height: 72px; border: 0; font-size: 38px; cursor: pointer; }
+/* --tap: 44 CSS-Pixel im Maßstab der Bühne (main.mjs, fit) */
+#menuBtn, #lensBtn { position: absolute; top: 14px; width: max(72px, var(--tap, 0px)); height: max(72px, var(--tap, 0px)); border: 0; cursor: pointer; }
+#menuBtn { right: 16px; font-size: 38px; }
+#lensBtn { right: calc(28px + max(72px, var(--tap, 0px))); padding: 0; display: grid; place-items: center; }
+#lensBtn svg { width: 44px; height: 44px; fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; }
+#lensBtn[aria-pressed="true"] { background: var(--ochre); }
 
 #inv { position: absolute; left: 12px; bottom: 12px; height: 104px; display: flex; gap: 6px; padding: 6px 8px; align-items: center; min-width: 116px; }
 #inv .pager { font-size: 26px; min-width: 76px; }

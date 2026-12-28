@@ -15,6 +15,7 @@ npm run dev        # Grafik und Skript bauen, Server auf http://127.0.0.1:8077/
 npm test           # Übersetzer, Engine, Löser, Spielstand, Grafik, Lizenzen
 npm run e2e        # Ganzes Spiel im Browser mit Touch durchspielen (Playwright mit Chromium nötig)
 npm run e2e:maus   # dasselbe am Desktop mit der Maus
+npm run e2e:bedienung  # Rennen, Lupe, Menü, Kalle und Tonpause mit Touch prüfen
 npm run e2e:daten  # Rückfragen, Sicherung, Import und Löschen mit Touch prüfen
 npm run solve      # Löser: Sackgassen, Ausweichweg, Ziele, Hinweise, Texte
 npm run graph      # Rätselgraph nach docs/graph.md

@@ -2,6 +2,12 @@
 
 ## 0.10.0 – 28.12.2026
 
+- Rennen: Ein zweiter Tipp unterwegs lässt Mika rennen, auch auf dem Weg zu einer Aktion. Doppeltippen auf eine Tür oder einen Ausgang wechselt sofort die Szene.
+- Lupe neben dem Menü: zeigt alle Stellen der Szene. Die Namen überlappen nicht mehr. Lupe und Menü sind auf dem Handy mindestens 44 px groß.
+- Das Menü öffnet sich auch, während jemand spricht. Laden und „Neues Spiel“ brechen das Gespräch ab.
+- Funkgerät auf Mika ziehen klappt auch, wenn sie vor einer anderen Stelle steht.
+- Kalle fragt nach jedem Hinweis „Noch deutlicher?“. Seine Hinweise berücksichtigen, was Mika schon hat und was schon gewachsen ist.
+- Musik und Klänge pausieren, wenn das Spiel im Hintergrund ist.
 - Touch: Die Ansicht eines Gegenstands bleibt nach dem Antippen offen. Vorher schloss derselbe Fingertipp sie sofort wieder.
 - „Neues Spiel“ fragt auf dem Titel und auf der Endkarte nach, wenn es einen automatischen Spielstand gibt. Der bisherige Stand bleibt als „Sicherung“ unter „Laden“.
 - Import: Man wählt den Platz. Ein belegter Platz wird erst nach einer Rückfrage überschrieben.

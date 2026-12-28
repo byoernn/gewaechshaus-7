@@ -360,10 +360,10 @@ Kalle im Tal betreibt ein „Rätseltelefon“ (entschieden am 22.12.2026: Hinwe
 1. Mika tippt auf das Funkgerät in der Inventarleiste und wählt „Kalle anrufen“.
 2. Das Spiel sucht das nächste offene Ziel, das man von hier aus erreichen kann.
 3. Kalle gibt den Hinweis der nächsten Stufe zu diesem Ziel.
-4. Ein weiterer Anruf gibt die nächste Stufe. Nach Stufe 4 wiederholt Kalle die Lösung.
+4. Kalle bietet „Noch deutlicher?“ an. Ein Tipp gibt die nächste Stufe im selben Anruf. Ein weiterer Anruf macht bei der nächsten Stufe weiter. Nach Stufe 4 wiederholt Kalle die Lösung.
 5. Wenn es mehrere offene Ziele gibt, fragt Kalle, worum es geht, mit Auswahlknöpfen.
 
-Wenn der Pflanzenweg offen ist, führt der Hinweis zuerst zum Pflanzenweg. Sonst führt er zum Ausweichweg.
+Wenn der Pflanzenweg offen ist, führt der Hinweis zuerst zum Pflanzenweg. Sonst führt er zum Ausweichweg. Kalle berücksichtigt auch, was Mika schon hat oder erledigt hat. Dafür hat ein Ziel eigene Fassungen je Stand (`rankenskript.md`, `goal`).
 
 **Stand M2:** Ablauf, Stufen und Auswahl sind gebaut. Im Prolog nennt Sporn am Ende des ersten Funkgesprächs Kalles Kanal. Danach fragt das Funkgerät, wen Mika anruft. Getrennte Hinweise für Pflanzenweg und Ausweichweg kommen mit dem ersten Pflanzenrätsel in M3.
 
@@ -394,13 +394,15 @@ Das Spiel läuft im Querformat. Im Hochformat zeigt es die Bitte, das Gerät zu 
 | --- | --- |
 | Tippen auf freie Fläche | Mika läuft dorthin |
 | Doppeltippen auf freie Fläche | Mika rennt dorthin |
+| Noch einmal tippen, während Mika zu einem Hotspot geht | Mika rennt den Rest. Auf dieselbe Tür oder denselben Ausgang: sofort durchgehen |
 | Tippen auf Hotspot | Mika geht hin und führt die Standardaktion aus: nehmen, benutzen, reden oder durchgehen. Hat der Hotspot keine solche Aktion, sieht sie ihn an. Beim ersten Mal sagt sie etwas dazu. |
 | Langes Drücken (0,4 s) irgendwo | Alle Hotspots der Szene leuchten mit Namen auf, solange der Finger liegt |
 | Langes Drücken, dann Loslassen auf einem Hotspot | Mika sieht den Hotspot an, ohne hinzugehen. Loslassen neben einem Hotspot tut nichts. |
 | Gegenstand aus der Inventarleiste ziehen | Auf Hotspot: benutzen. Auf Pflanzstelle: pflanzen. Auf anderen Gegenstand: kombinieren. Loslassen außerhalb: zurück in die Leiste |
 | Gegenstand auf den Blätterknopf ziehen und kurz halten | Die Leiste zeigt die nächste Seite. So kann man auch Gegenstände von verschiedenen Seiten kombinieren. |
 | Tippen auf Gegenstand in der Leiste | Ansehen mit großem Bild und Beschreibung. Hat der Gegenstand eine eigene Aktion (zum Beispiel das Funkgerät), zeigt die Ansicht den Knopf „Benutzen“. |
-| Gegenstand auf Mika ziehen | Gegenstand benutzen, wie der Knopf „Benutzen“ |
+| Gegenstand auf Mika ziehen | Gegenstand benutzen, wie der Knopf „Benutzen“. Steht Mika vor einem Hotspot, gewinnt sie nur bei Gegenständen mit eigener Aktion, und nur, wenn der Finger näher an ihr ist |
+| Tippen auf die Lupe | Alle Hotspots leuchten mit Namen auf, höchstens 6 s oder bis zur nächsten Aktion |
 | Tippen während Mika spricht | Ganze Zeile zeigen, dann nächste Zeile |
 
 **Standardaktion (entschieden am 22.12.2026):** Ein Tippen genügt für fast alles. Es gibt kein Verbmenü. Alle Aktionen sind mit einem Finger möglich, ohne Maus und ohne Tastatur:
@@ -418,7 +420,7 @@ Hotspots haben auf dem Handy eine Trefferfläche von mindestens 44 × 44 CSS-Pix
 
 - Beim Ziehen zeigt der Hotspot unter dem Finger seinen Namen und die Aktion, zum Beispiel „Leiterling auf Beet A pflanzen“. Erst das Loslassen führt sie aus.
 - Die Inventarleiste liegt unten, ist einklappbar und blättert ab 8 Gegenständen (gebaut in M6). Sonst verdeckt sie Hotspots unten rechts.
-- Oben rechts: Menü (Speichern, Laden, Einstellungen, Pflanzenbuch, Gesprächsprotokoll).
+- Oben rechts: Menü (Speichern, Laden, Einstellungen, Pflanzenbuch, Gesprächsprotokoll), daneben die Lupe. Beide sind mindestens 44 × 44 CSS-Pixel groß. Das Menü geht auch auf, während jemand spricht. Speichern ist dann gesperrt.
 - Ausgänge zeigen einen Pfeil, wenn man sie aufleuchten lässt. Doppeltippen auf einen Ausgang wechselt sofort die Szene.
 
 ### Maus und Tastatur
@@ -689,6 +691,7 @@ Das Spiel schreibt die Datei bei jedem automatischen Speichern neu. `raetsel_pro
 | Lizenzen | jede Ton-, Schrift- und Bilddatei steht in `docs/lizenzen.md` mit CC0 oder eigener Herkunft | `node --test` |
 | Sprachen | gleiche Schlüssel in `de.json` und `en.json`, Zeilenlänge passt ins Textfeld, kein Text im Code | `node --test` |
 | Durchspielen | Der Löserweg läuft als Klickfolge im Browser durch jedes Kapitel, mit echten Touch-Ereignissen im Handy-Format (`npm run e2e`), dazu mit der Maus (`npm run e2e:maus`) | Playwright |
+| Komfort | Rennen, Lupe, Menü beim Sprechen, Ziehen auf Mika, Kalle, Tonpause mit Touch (`npm run e2e:bedienung`) | Playwright |
 | Datenverlust | Rückfragen, Sicherung, Import, Löschen und Endkarte mit Touch (`npm run e2e:daten`) | Playwright |
 | Bedienung | Tippen, langes Drücken, Ziehen aus der Leiste, Querformat-Hinweis, Tastatur | Playwright |
 | Leistung | 60 Bilder pro Sekunde in der größten Szene auf einem Mittelklasse-Handy; Szenenwechsel unter 300 ms | Playwright mit CPU-Drosselung |
