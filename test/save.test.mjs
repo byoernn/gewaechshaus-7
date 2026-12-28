@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { compile } from '../tools/rk/compile.mjs';
 import { readScripts } from '../tools/rk/build.mjs';
 import { newState, begin, step } from '../src/engine/engine.mjs';
-import { toSave, fromSave, SaveStore, MemoryStorage, checksum, PREFIX } from '../src/save/save.mjs';
+import { toSave, fromSave, SaveStore, MemoryStorage, checksum, PREFIX, LOG_MAX } from '../src/save/save.mjs';
 import { solve } from '../tools/solve/solve.mjs';
 
 const { game } = compile(readScripts());
@@ -126,4 +126,16 @@ test('truegames.progress v1: alle Erfolge, gültige Texte und Zahlen', async () 
   assert.equal(p.stats.spielzeit_h.value, 1);
   assert.ok(p.stats.raetsel_prozent.value > 0);
   assert.ok(JSON.stringify(p).length < 64 * 1024);
+});
+
+test('Protokoll: höchstens 50 Zeilen, alte und kaputte Stände laden weiter', () => {
+  const s = begin(game, newState(game)).state;
+  const log = Array.from({ length: 70 }, (_, i) => ['mika', `x.${i}`]);
+  const save = toSave(s, { script: 'x', log });
+  assert.equal(save.log.length, LOG_MAX);
+  assert.deepEqual(fromSave(save, game).log.at(-1), ['mika', 'x.69']);
+  const { log: _, ...ohne } = save;
+  assert.deepEqual(fromSave(ohne, game).log, []);
+  assert.deepEqual(fromSave({ ...save, log: 'kaputt' }, game).log, []);
+  assert.deepEqual(fromSave({ ...save, log: [null, ['mika'], [1, 2], ['mika', 'a']] }, game).log, [['mika', 'a']]);
 });

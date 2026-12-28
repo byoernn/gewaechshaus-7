@@ -1,5 +1,14 @@
 # Änderungen
 
+## 0.11.0 – 28.12.2026
+
+- Lesbarkeit: Auf dem Handy ist jeder Text mindestens 14 px und jeder Knopf mindestens 44 px groß. Die Einstellung „Textgröße“ gilt auch für Auswahl, Pflanzenbuch und Protokoll.
+- Der Sprechkasten steht oben und verdeckt keine Figur mehr. Jede Figur hat eine eigene Farbe. Die Auswahl steht unten in 2 Spalten.
+- Notizzettel im Menü: offene Ziele, dazu die erledigten des Kapitels.
+- Rückblick: „Weiter“ zeigt nach mehr als 30 Minuten Pause Ort, offene Ziele und die letzten 3 Zeilen.
+- Das Protokoll liegt im Spielstand und übersteht das Neuladen. Alte Spielstände laden weiter.
+- Neuer Test im Browser: `npm run e2e:lesbarkeit`.
+
 ## 0.10.0 – 28.12.2026
 
 - Rennen: Ein zweiter Tipp unterwegs lässt Mika rennen, auch auf dem Weg zu einer Aktion. Doppeltippen auf eine Tür oder einen Ausgang wechselt sofort die Szene.
@@ -15,6 +24,7 @@
 - „Alle Daten löschen“ entfernt auch `truegames.progress` und die Einträge der Diagnose. Danach lädt das Spiel neu, damit das automatische Speichern nichts wieder anlegt.
 - „Anderes Ende ansehen“: Das Spiel reagiert danach wieder auf Eingaben.
 - Tests im Browser laufen mit echtem Touch, dazu neu `npm run e2e:daten`.
+
 ## 0.9.2 – 28.12.2026
 
 - Fehler behoben: Direkt nach dem schnellen Ziehen eines Gegenstands oder einem Wisch über die Szene reagierte der nächste Tipp nicht, zum Beispiel auf das Menü.

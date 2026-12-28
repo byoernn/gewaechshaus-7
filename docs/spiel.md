@@ -379,7 +379,7 @@ Wenn der Pflanzenweg offen ist, führt der Hinweis zuerst zum Pflanzenweg. Sonst
 - Manche Auswahlen setzen Merker, die spätere Szenen und das Ende ändern. Beispiele: `gernot_friend`, `sporn_trust`, `paragraph_412`.
 - Jeder Dialog hat eine Auswahl zum Beenden, zum Beispiel „Ich muss weiter.“
 - Text erscheint Zeichen für Zeichen. Tippen zeigt die ganze Zeile, weiteres Tippen die nächste Zeile.
-- Das Gesprächsprotokoll zeigt die letzten 50 Zeilen. Man öffnet es über einen Knopf im Textfeld.
+- Das Gesprächsprotokoll zeigt die letzten 50 Zeilen. Man öffnet es im Menü. Es liegt mit im Spielstand.
 - Funkgespräche haben einen eigenen Rahmen mit Rauschen am Rand. Mika steht dabei in der Szene und hält das Funkgerät.
 
 **Textlänge:** Eine Zeile im Textfeld hat höchstens 140 Zeichen auf Deutsch. Englisch ist meist kürzer. Ein Test prüft die Länge in beiden Sprachen.
@@ -420,7 +420,11 @@ Hotspots haben auf dem Handy eine Trefferfläche von mindestens 44 × 44 CSS-Pix
 
 - Beim Ziehen zeigt der Hotspot unter dem Finger seinen Namen und die Aktion, zum Beispiel „Leiterling auf Beet A pflanzen“. Erst das Loslassen führt sie aus.
 - Die Inventarleiste liegt unten, ist einklappbar und blättert ab 8 Gegenständen (gebaut in M6). Sonst verdeckt sie Hotspots unten rechts.
-- Oben rechts: Menü (Speichern, Laden, Einstellungen, Pflanzenbuch, Gesprächsprotokoll), daneben die Lupe. Beide sind mindestens 44 × 44 CSS-Pixel groß. Das Menü geht auch auf, während jemand spricht. Speichern ist dann gesperrt.
+- Oben rechts: Menü (Speichern, Laden, Einstellungen, Notizzettel, Pflanzenbuch, Gesprächsprotokoll), daneben die Lupe. Beide sind mindestens 44 × 44 CSS-Pixel groß. Das Menü geht auch auf, während jemand spricht. Speichern ist dann gesperrt.
+- Der Sprechkasten steht oben, neben Lupe und Menü. Er endet in jeder Textgröße über den Köpfen der Figuren. Streifen und Name haben die Farbe der Figur. Die Auswahl steht unten in 2 Spalten, solange ist die Inventarleiste ausgeblendet.
+- Auf dem Handy ist jeder Text mindestens 14 CSS-Pixel und jeder Knopf mindestens 44 × 44 CSS-Pixel groß.
+- Der Notizzettel zeigt die offenen Ziele und die erledigten des Kapitels. Es sind dieselben Ziele, zu denen Kalle Hinweise gibt.
+- „Weiter“ zeigt nach mehr als 30 Minuten Pause einen Rückblick: Ort, offene Ziele und die letzten 3 Zeilen.
 - Ausgänge zeigen einen Pfeil, wenn man sie aufleuchten lässt. Doppeltippen auf einen Ausgang wechselt sofort die Szene.
 
 ### Maus und Tastatur
@@ -438,7 +442,7 @@ Hotspots haben auf dem Handy eine Trefferfläche von mindestens 44 × 44 CSS-Pix
 ### Barrierefreiheit
 
 - Kein Rätsel hängt nur an Farbe oder nur an Ton.
-- Textgröße in 3 Stufen, Textgeschwindigkeit in 3 Stufen oder sofort.
+- Textgröße in 3 Stufen (für Sprechkasten, Auswahl, Pflanzenbuch und Protokoll), Textgeschwindigkeit in 3 Stufen oder sofort.
 - Option „Aktion bestätigen“: Tippen wählt, ein Haken führt aus.
 - `prefers-reduced-motion` schaltet Kamerafahrten und Partikel ab.
 - Screenreader: Hotspot-Namen, Szenennamen, Meldungen und Dialoge in einer Live-Region. Eine Dialogzeile kommt als Ganzes, nicht Buchstabe für Buchstabe. Vollständige Bedienbarkeit per Screenreader ist kein Ziel von Version 1.
@@ -629,7 +633,8 @@ Das Spiel speichert lokal im `localStorage`. Ein Spielstand ist kleiner als 20 K
   plants: { bed_a: { plant: "ladderling", stage: 2, water: 1 } },
   seen: ["gg.6"],                // benutzte Auswahlen (für grau)
   hints: { roof_gh4: 2 },        // höchste Hinweisstufe je Ziel
-  playtime: 5400                 // Sekunden
+  playtime: 5400,                // Sekunden
+  log: [["gernot", "gh.0"]]       // Protokoll: Figur und Text-ID, höchstens 50 Zeilen; fehlt in alten Ständen
 }
 ```
 
@@ -692,6 +697,7 @@ Das Spiel schreibt die Datei bei jedem automatischen Speichern neu. `raetsel_pro
 | Sprachen | gleiche Schlüssel in `de.json` und `en.json`, Zeilenlänge passt ins Textfeld, kein Text im Code | `node --test` |
 | Durchspielen | Der Löserweg läuft als Klickfolge im Browser durch jedes Kapitel, mit echten Touch-Ereignissen im Handy-Format (`npm run e2e`), dazu mit der Maus (`npm run e2e:maus`) | Playwright |
 | Komfort | Rennen, Lupe, Menü beim Sprechen, Ziehen auf Mika, Kalle, Tonpause mit Touch (`npm run e2e:bedienung`) | Playwright |
+| Lesbarkeit | Schrift ab 14 px, Ziele ab 44 px, Sprechkasten über den Köpfen, Notizzettel, Rückblick, Protokoll bei 844 × 390 und 640 × 360 (`npm run e2e:lesbarkeit`) | Playwright |
 | Datenverlust | Rückfragen, Sicherung, Import, Löschen und Endkarte mit Touch (`npm run e2e:daten`) | Playwright |
 | Bedienung | Tippen, langes Drücken, Ziehen aus der Leiste, Querformat-Hinweis, Tastatur | Playwright |
 | Leistung | 60 Bilder pro Sekunde in der größten Szene auf einem Mittelklasse-Handy; Szenenwechsel unter 300 ms | Playwright mit CPU-Drosselung |

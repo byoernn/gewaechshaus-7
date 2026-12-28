@@ -53,6 +53,8 @@ export class Stage {
 
   // Auflösung an Bildschirm anpassen (Maßstab k mal Pixeldichte)
   resize(k) {
+    // Beschriftungen der Hotspots: auf dem Handy mindestens 14 CSS-Pixel
+    this.labelPx = Math.max(26, 14 / k);
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const r = Math.min(2, k * dpr);
     if (Math.abs(r - this.scale) < .01 && this.cv.width) return;
@@ -186,8 +188,9 @@ export class Stage {
   // boxes: schon belegte Flächen. Die Beschriftung weicht nach oben oder unten aus.
   label(text, x, y, { strong = false, arrow = false, boxes = null } = {}) {
     const { ctx } = this;
-    ctx.font = `${strong ? 30 : 26}px Caveat, cursive`;
-    const w = ctx.measureText(text).width + (arrow ? 44 : 28), h = strong ? 42 : 38;
+    const px = this.labelPx + (strong ? 4 : 0);
+    ctx.font = `${px}px Caveat, cursive`;
+    const w = ctx.measureText(text).width + (arrow ? 44 : 28), h = px + 12;
     x = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, x));
     const fit = v => Math.max(h / 2 + 6, Math.min(H - h / 2 - 6, v));
     y = fit(y);

@@ -1,9 +1,9 @@
 // Einstieg: lädt Skript, Texte und Grafik, verbindet Engine, Darstellung, Eingabe und Oberfläche.
-import { newState, begin, step, itemIcon, visibleOptions, findSpot } from './engine/engine.mjs';
+import { newState, begin, step, itemIcon, visibleOptions, findSpot, openGoals, test } from './engine/engine.mjs';
 import { Stage, W, H } from './render/stage.mjs';
 import { attachPointer, guardGhostClicks, ownTouch } from './input/pointer.mjs';
 import { makeT } from './i18n/i18n.mjs';
-import { SaveStore, MemoryStorage, toSave, fromSave, checksum, SLOTS, BACKUP, resumable } from './save/save.mjs';
+import { SaveStore, MemoryStorage, toSave, fromSave, checksum, SLOTS, BACKUP, LOG_MAX, resumable } from './save/save.mjs';
 import * as ui from './ui/dom.mjs';
 import { asset, loadText } from './assets.mjs';
 import { readMeta, updateMeta, writeMeta } from './save/meta.mjs';
@@ -68,6 +68,7 @@ let k = 1, offX = 0, offY = 0;
 function fit() {
   k = Math.min(innerWidth / W, innerHeight / H);
   offX = (innerWidth - W * k) / 2; offY = (innerHeight - H * k) / 2;
+  $('stage').style.setProperty('--u', `${1 / k}px`);
   $('stage').style.setProperty('--tap', `${Math.ceil(minHit())}px`);
   $('stage').style.transform = `translate(${offX}px, ${offY}px) scale(${k})`;
   stage.resize(k);
@@ -259,10 +260,10 @@ async function play(events, { run = false } = {}) {
       }
       case 'say': {
         apply();
-        const who = ev.choice ? t('name.mika') : t(`name.${ev.who}`);
-        logLine(who, t(ev.id));
+        const speaker = ev.choice ? 'mika' : ev.who, who = t(`name.${speaker}`);
+        logLine(speaker, ev.id);
         announce(`${who}: ${t(ev.id)}`);
-        await live(ui.say(who, t(ev.id), { choice: ev.choice, cps: SPEEDS[opts().speed ?? 1], onChar: ch => sound.blip(ev.choice ? 'mika' : ev.who, ch) }));
+        await live(ui.say(who, t(ev.id), { speaker, cps: SPEEDS[opts().speed ?? 1], onChar: ch => sound.blip(speaker, ch) }));
         break;
       }
       case 'chapter': apply(); ui.hideSay(); sound.sfx.chapter(); await live(chapterCard(ev.n)); if (ev.n === 4) pendingK4 = true; break;
@@ -322,9 +323,31 @@ function nightCard(n, results) {
   });
 }
 
-// Gesprächsprotokoll: die letzten 50 Zeilen (spiel.md, Kapitel 7)
-const log = [];
-function logLine(who, text) { log.push({ who, text }); if (log.length > 50) log.shift(); }
+// Gesprächsprotokoll: die letzten 50 Zeilen (spiel.md, Kapitel 7), liegt mit im Spielstand
+let log = [];
+function logLine(who, id) { log.push([who, id]); if (log.length > LOG_MAX) log.shift(); }
+const logLines = list => el('div', { class: 'log' }, ...list.map(([who, id]) => el('p', { 'data-who': who }, el('b', {}, `${t(`name.${who}`)}: `), t(id))));
+
+// Notizzettel: offene Ziele, dazu die erledigten des laufenden Kapitels
+function notes({ done = false } = {}) {
+  const open = openGoals(game, state);
+  const ready = done ? Object.entries(game.goals).filter(([, g]) => (g.chapter ?? 0) === state.chapter && test(game, state, g.done)).map(([id]) => id) : [];
+  if (!open.length && !ready.length) return el('p', {}, t('ui.notes.empty'));
+  return el('ul', { class: 'notes' }, ...open.map(id => el('li', {}, t(`goal.${id}`))), ...ready.map(id => el('li', { class: 'done' }, t(`goal.${id}`))));
+}
+
+// Rückblick nach einer Pause: Ort, offene Ziele, letzte Zeilen
+const RECAP_AFTER = 30 * 60 * 1000;
+function recap(save) {
+  if (!state || state.finished || !(Date.now() - Date.parse(save.savedAt) > RECAP_AFTER)) return;
+  if (!openGoals(game, state).length && !log.length) return;
+  openPanel(p => p.set(
+    el('h2', {}, t('ui.recap')),
+    el('p', {}, `${state.chapter ? t('ui.chapter', { n: state.chapter }) : t('ui.prolog')} · ${t(`scene.${state.scene}`)}`),
+    notes(),
+    log.length ? logLines(log.slice(-3)) : null,
+    el('div', { class: 'row' }, el('button', { type: 'button', class: 'btn main', onclick: () => p.close() }, t('ui.recap.go')))));
+}
 
 function chapterCard(n) {
   return new Promise(done => {
@@ -352,7 +375,7 @@ function endCard() {
 
 // ---------- Spielstände ----------
 const playtime = () => playBase + (performance.now() - playStart) / 1000;
-function makeSave() { return toSave(state, { script: SCRIPT, playtime: playtime(), facing: stage.mika.face < 0 ? 'left' : 'right' }); }
+function makeSave() { return toSave(state, { script: SCRIPT, playtime: playtime(), facing: stage.mika.face < 0 ? 'left' : 'right', log }); }
 // Automatisch speichern nach Szenenwechsel, erledigtem Ziel und Ende (spiel.md, Kapitel 10)
 let needsSave = false;
 let pendingK4 = false;
@@ -378,6 +401,8 @@ async function loadSave(save) {
   const r = fromSave(save, game, { script: SCRIPT });
   // Laufende Wiedergabe beenden, auch die Endkarte. Sonst reagiert das Spiel danach nicht.
   resetRun();
+  // Zeilen, deren Text es nicht mehr gibt, fallen weg
+  log = r.log.filter(([who, id]) => (id in de) && (`name.${who}` in uiDe));
   state = r.state; playBase = r.playtime; playStart = performance.now();
   music.setScene(state.scene);
   await stage.setScene(state.scene, state.pos, state);
@@ -408,6 +433,7 @@ async function newGame() {
   resetRun();
   const mine = epoch;
   busy = -1;
+  log = [];
   state = newState(game); playBase = 0; playStart = performance.now();
   music.setScene(state.scene);
   await stage.setScene(state.scene, state.pos, state);
@@ -452,7 +478,7 @@ function menu(start = 'main') {
         btn(t('ui.save'), saveView, ''),
         btn(t('ui.load'), loadView),
         btn(t('ui.new'), () => ask(t('ui.new.confirm'), () => { p.close(); $('card').hidden = true; newGame(); }, main))),
-      el('div', { class: 'row' }, btn(t('ui.book'), bookView), btn(t('ui.log'), logView)),
+      el('div', { class: 'row' }, btn(t('ui.notes'), notesView), btn(t('ui.book'), bookView), btn(t('ui.log'), logView)),
       el('div', { class: 'row' }, btn(t('ui.settings'), settingsView), btn(t('ui.data'), dataView), btn(t('ui.info'), infoView),
         btn(sound.isEnabled() ? t('ui.sound.on') : t('ui.sound.off'), () => { sound.setEnabled(!sound.isEnabled()); store.saveSettings({ ...store.settings(), sound: sound.isEnabled() }); main(); })));
     // Pflanzenbuch: jede Pflanze, deren Pflanzgut Mika gefunden hat
@@ -461,9 +487,15 @@ function menu(start = 'main') {
         el('img', { src: asset(`art/items/${game.items[game.plants[id].seed].icon}.svg`), alt: '', width: 64, height: 64 }),
         el('div', {}, el('h3', {}, t(`plant.${id}`)), el('p', {}, game.plants[id].book ? t(game.plants[id].book) : '')))) : [el('p', {}, t('ui.book.empty'))]),
       el('div', { class: 'row' }, btn(t('ui.back'), main)));
-    const logView = () => p.set(el('h2', {}, t('ui.log')),
-      el('div', { class: 'log' }, ...(log.length ? log.map(l => el('p', {}, el('b', {}, l.who + ': '), l.text)) : [el('p', {}, t('ui.log.empty'))])),
+    const notesView = () => p.set(el('h2', {}, t('ui.notes')),
+      state ? notes({ done: true }) : el('p', {}, t('ui.notes.empty')),
       el('div', { class: 'row' }, btn(t('ui.back'), main)));
+    const logView = () => {
+      p.set(el('h2', {}, t('ui.log')),
+        log.length ? logLines(log) : el('p', {}, t('ui.log.empty')),
+        el('div', { class: 'row' }, btn(t('ui.back'), main)));
+      p.content.scrollTop = p.content.scrollHeight;   // die neuesten Zeilen stehen unten
+    };
     const saveView = () => {
       if (!state || state.dialog || busy) { ui.toast(t('ui.saveBlocked')); return; }
       p.set(el('h2', {}, t('ui.save')), ...['1', '2', '3'].map(slot => {
@@ -544,7 +576,7 @@ function titleCard() {
     el('div', {},
       auto && (!auto.finished || resumable(auto, game)) ? el('button', { type: 'button', class: 'btn', onclick: async () => {
         // Nicht lesbar: melden und auf dem Titel bleiben, den Stand nicht überschreiben
-        try { await loadSave(auto); close(); } catch (e) { console.warn(e); ui.toast(t('ui.load.bad'), 2600); }
+        try { await loadSave(auto); close(); recap(auto); } catch (e) { console.warn(e); ui.toast(t('ui.load.bad'), 2600); }
       } }, t('ui.continue')) : null,
       ' ',
       el('button', { type: 'button', class: 'btn', onclick: () => askNewGame(close) }, t('ui.new')),

@@ -1,4 +1,4 @@
-// Gemeinsame Hilfen der Browser-Tests mit echtem Touch (daten.e2e.mjs, bedienung.e2e.mjs)
+// Gemeinsame Hilfen der Browser-Tests mit echtem Touch (daten, bedienung, lesbarkeit)
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import { start } from '../../tools/serve.mjs';
@@ -7,9 +7,9 @@ const { chromium, devices } = createRequire(import.meta.url)('playwright');
 export const T = JSON.parse(fs.readFileSync(new URL('../../src/i18n/ui.de.json', import.meta.url), 'utf8'));
 const P = 'gw7.v1.slot.';
 
-// Spielstand im Format der Version 0.8.1 (Szene, Merker und Kapitel nach Bedarf)
+// Spielstand im Format der Version 0.8.1, gerade gespeichert, also ohne Rückblick (Szene, Merker und Kapitel nach Bedarf)
 export const save = (o = {}) => ({
-  v: 1, script: 'alt', savedAt: '2026-12-22T18:00:00Z', chapter: 4, book: [], hintLog: {}, scene: 'hof', pos: [600, 600], facing: 'right',
+  v: 1, script: 'alt', savedAt: new Date().toISOString(), chapter: 4, book: [], hintLog: {}, scene: 'hof', pos: [600, 600], facing: 'right',
   inventory: ['funkgeraet', 'zange'], flags: ['gate_open'], counters: { n: 1, nights: 1, hintCount: 0 }, plants: {}, seen: [], hints: {}, playtime: 5000, finished: false, ...o,
 });
 

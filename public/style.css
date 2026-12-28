@@ -11,6 +11,15 @@ button { font: inherit; color: inherit; }
 
 /* Bühne: logisch 1280 × 720, per JS skaliert */
 #stage { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; overflow: hidden; background: var(--paper); }
+/* --u: 1 CSS-Pixel im Maßstab der Bühne, --tap: 44 davon, aufgerundet (main.mjs, fit). Schrift ist auf dem Handy mindestens 14, Ziele mindestens 44 CSS-Pixel groß.
+   Die Einstellung „Textgröße“ (ts-0 bis ts-2) gilt für allen Lesetext. */
+#stage {
+  --u: 1px; --tap: 44px; --btn: max(60px, var(--tap)); --corner: max(72px, var(--tap));
+  --txt: max(26px, calc(15 * var(--u))); --small: max(20px, calc(14 * var(--u))); --hand: max(30px, calc(18 * var(--u)));
+  font-size: max(26px, calc(14 * var(--u)));
+}
+body.ts-0 #stage { --txt: max(22px, calc(14 * var(--u))); }
+body.ts-2 #stage { --txt: max(32px, calc(18 * var(--u))); }
 #cv { position: absolute; inset: 0; width: 1280px; height: 720px; display: block; }
 
 /* Papier-Stil für alle Tafeln */
@@ -19,64 +28,82 @@ button { font: inherit; color: inherit; }
   border-radius: 3px 5px 4px 6px / 5px 3px 6px 4px;
 }
 
-/* --tap: 44 CSS-Pixel im Maßstab der Bühne (main.mjs, fit) */
-#menuBtn, #lensBtn { position: absolute; top: 14px; width: max(72px, var(--tap, 0px)); height: max(72px, var(--tap, 0px)); border: 0; cursor: pointer; }
+#menuBtn, #lensBtn { position: absolute; top: 14px; width: var(--corner); height: var(--corner); border: 0; cursor: pointer; }
 #menuBtn { right: 16px; font-size: 38px; }
-#lensBtn { right: calc(28px + max(72px, var(--tap, 0px))); padding: 0; display: grid; place-items: center; }
+#lensBtn { right: calc(28px + var(--corner)); padding: 0; display: grid; place-items: center; }
 #lensBtn svg { width: 44px; height: 44px; fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; }
 #lensBtn[aria-pressed="true"] { background: var(--ochre); }
 
-#inv { position: absolute; left: 12px; bottom: 12px; height: 104px; display: flex; gap: 6px; padding: 6px 8px; align-items: center; min-width: 116px; }
-#inv .pager { font-size: 26px; min-width: 76px; }
-#inv .toggle { border: 0; background: transparent; font: 28px Caveat, cursive; min-width: 56px; height: 92px; padding: 0 10px; cursor: pointer; color: var(--frame); }
+#inv { --cell: max(92px, var(--tap)); position: absolute; left: 12px; bottom: 12px; height: calc(var(--cell) + 12px); display: flex; gap: 6px; padding: 6px 8px; align-items: center; min-width: 116px; }
+#inv .pager { font-size: max(26px, calc(15 * var(--u))); min-width: max(76px, var(--tap)); }
+#inv .toggle { border: 0; background: transparent; font: var(--hand) Caveat, cursive; min-width: var(--tap); height: var(--cell); padding: 0 10px; cursor: pointer; color: var(--frame); }
 #inv.collapsed { min-width: 0; }
 #inv { transition: opacity .2s; }
 #inv.behind { opacity: .55; }
-#inv .item { width: 92px; height: 92px; border: 0; padding: 4px; background: transparent; cursor: grab; touch-action: none; border-radius: 6px; position: relative; }
+#inv .item { flex: none; width: var(--cell); height: var(--cell); border: 0; padding: 4px; background: transparent; cursor: grab; touch-action: none; border-radius: 6px; position: relative; }
 #inv .item img { width: 100%; height: 100%; pointer-events: none; }
 #inv .item.new { animation: pop .6s ease; }
 #inv .item.drop { background: rgba(217, 164, 65, .35); }
 @keyframes pop { 0% { transform: scale(.4); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
 
-#say { position: absolute; left: 50%; transform: translateX(-50%); bottom: 132px; width: 900px; max-width: calc(100% - 40px); padding: 14px 26px 18px; cursor: pointer; }
-#say .who { font: 32px/1 Caveat, cursive; color: var(--frame); margin-bottom: 6px; }
-#say.choice .who { color: var(--red); }
-#say .text { min-height: 2.7em; }
+/* Sprechkasten oben neben Lupe und Menü: Dort steht an keinem Standpunkt ein Kopf. Streifen und Name in der Farbe der Figur. */
+#say { position: absolute; left: 16px; top: 14px; right: calc(44px + 2 * var(--corner)); padding: 12px 24px 14px 30px; border-left: 10px solid var(--who, var(--frame)); cursor: pointer; }
+#say .who { font: var(--hand)/1 Caveat, cursive; color: var(--who, var(--frame)); margin-bottom: 4px; }
+#say .text { font-size: var(--txt); min-height: 2.7em; }
+[data-who="mika"] { --who: #a83a2c; }
+[data-who="gernot"] { --who: #35617a; }
+[data-who="sporn"] { --who: #5d4a94; }
+[data-who="kalle"] { --who: #7c5710; }
+[data-who="ottokar"] { --who: #35702c; }
+[data-who="pfiff"] { --who: #8c3a70; }
 
-#choices { position: absolute; left: 50%; transform: translateX(-50%); bottom: 132px; width: 900px; display: flex; flex-direction: column; gap: 10px; }
-#choices button { border: 0; text-align: left; padding: 12px 22px; cursor: pointer; min-height: 60px; }
+/* Auswahl unten in 2 Spalten, die Leiste macht solange Platz */
+#choices { position: absolute; left: 16px; right: 16px; bottom: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+#choices button { border: 0; text-align: left; padding: 8px 20px; cursor: pointer; min-height: var(--btn); font-size: var(--txt); line-height: 1.2; }
+#choices button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+#stage.choosing #inv { visibility: hidden; }
 #choices button.used { color: #7d7a70; }
-#choices button .n { font: 28px Caveat, cursive; color: var(--frame); margin-right: 10px; }
+#choices button .n { font: var(--hand) Caveat, cursive; color: var(--frame); margin-right: 10px; }
 
 #panel { position: absolute; inset: 0; z-index: 5; background: rgba(38, 48, 43, .55); display: flex; align-items: center; justify-content: center; }
-#panel .box { width: 760px; max-height: 640px; overflow: auto; padding: 26px 32px; position: relative; }
-#panel h2 { font: 46px/1 Caveat, cursive; margin: 0 0 14px; color: var(--frame); }
+#panel .box { width: clamp(760px, calc(620 * var(--u)), 1200px); max-height: 692px; display: flex; flex-direction: column; padding: 22px 32px; position: relative; }
+#panel .content { overflow-y: auto; min-height: 0; padding: 0 6px 6px 0; touch-action: pan-y; }
+#panel h2 { font: 46px/1 Caveat, cursive; margin: 0 var(--btn) 14px 0; color: var(--frame); }
 #panel .row { display: flex; gap: 12px; flex-wrap: wrap; margin: 10px 0; }
-#panel .btn { border: 0; background: var(--paper); box-shadow: 3px 4px 0 var(--shadow); padding: 12px 20px; min-height: 60px; cursor: pointer; border-radius: 4px; }
+#panel .btn { border: 0; background: var(--paper); box-shadow: 3px 4px 0 var(--shadow); padding: 8px 20px; min-height: var(--btn); min-width: var(--btn); cursor: pointer; border-radius: 4px; }
 #panel .btn.main { background: var(--frame); color: #f7f0de; }
 #panel .btn:disabled { opacity: .45; }
 #panel .slot { display: flex; align-items: center; gap: 14px; margin: 8px 0; }
-#panel .slot .meta { flex: 1; font-size: 22px; }
-#panel .close { position: absolute; right: 12px; top: 10px; width: 60px; height: 60px; border: 0; background: transparent; font-size: 36px; cursor: pointer; }
+#panel .slot .meta { flex: 1; font-size: max(22px, calc(14 * var(--u))); }
+#panel .close { position: absolute; z-index: 1; right: 12px; top: 10px; width: var(--btn); height: var(--btn); border: 0; background: transparent; font-size: 36px; cursor: pointer; }
 #panel .item-view { display: flex; gap: 24px; align-items: center; }
 #panel .item-view img { width: 200px; height: 200px; }
-#panel small { font-size: 20px; opacity: .8; }
+#panel small, #card small { font-size: var(--small); opacity: .8; }
 
 #card { position: absolute; inset: 0; z-index: 4; background: #1f2a33; color: #f2ead6; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px; }
 #card h2 { font: 72px/1 Caveat, cursive; margin: 0 0 18px; color: var(--ochre); }
 #card p { max-width: 880px; margin: 8px 0; }
-#card .btn { margin-top: 26px; border: 0; background: var(--paper2); color: var(--ink); padding: 14px 28px; min-height: 60px; border-radius: 4px; cursor: pointer; }
+#card .btn { margin-top: 26px; border: 0; background: var(--paper2); color: var(--ink); padding: 8px 28px; min-height: var(--btn); border-radius: 4px; cursor: pointer; }
 #card.fade { animation: fadein .5s ease; }
 @keyframes fadein { from { opacity: 0; } }
 #card .moon { width: 120px; height: 120px; margin-bottom: 24px; }
 
-#toast { position: absolute; z-index: 6; left: 50%; top: 22px; transform: translateX(-50%); padding: 10px 24px; font: 30px Caveat, cursive; }
-#card .kicker { font: 28px Caveat, cursive; margin: 0; opacity: .7; }
+#toast { position: absolute; z-index: 6; left: 50%; top: 22px; transform: translateX(-50%); padding: 10px 24px; font: var(--hand) Caveat, cursive; }
+/* Während jemand spricht: unter dem Kasten */
+#say:not([hidden]) ~ #toast, #say:not([hidden]) ~ #diagBand { top: 240px; }
+#card .kicker { font: var(--hand) Caveat, cursive; margin: 0; opacity: .7; }
 #panel .book { display: flex; gap: 14px; align-items: flex-start; margin: 8px 0; }
-#panel .book p { margin: 4px 0 0; font-size: 18px; }
-#panel .log { max-height: 52vh; overflow-y: auto; font-size: 18px; }
-#panel .log p { margin: 4px 0; }
-#devBtn { position: absolute; right: 100px; top: 14px; height: 72px; padding: 0 14px; border: 0; background: #d0306a; color: #fff; font: 700 20px system-ui; border-radius: 4px; cursor: pointer; }
+#panel .book p { margin: 4px 0 0; font-size: var(--txt); }
+#panel .log { font-size: var(--txt); }
+#panel .log p { margin: 6px 0; }
+#panel .log b { color: var(--who); }
+/* Notizzettel: offene Ziele mit Kästchen, erledigte abgehakt */
+#panel .notes { list-style: none; margin: 0 0 10px; padding: 0; font: max(34px, calc(21 * var(--u)))/1.25 Caveat, cursive; }
+#panel .notes li { padding-left: 1.3em; text-indent: -1.3em; }
+#panel .notes li::before { content: "☐"; display: inline-block; width: 1.3em; text-indent: 0; font: .75em system-ui, sans-serif; }
+#panel .notes li.done { opacity: .6; text-decoration: line-through; }
+#panel .notes li.done::before { content: "☑"; }
+#devBtn { position: absolute; right: calc(44px + 2 * var(--corner)); top: 14px; height: 72px; padding: 0 14px; border: 0; background: #d0306a; color: #fff; font: 700 20px system-ui; border-radius: 4px; cursor: pointer; }
 #panel h3 { font: 30px/1 Caveat, cursive; margin: 18px 0 6px; color: var(--frame); }
 .dev-chk { font-size: 18px; min-height: 44px; display: inline-flex; align-items: center; padding-right: 10px; }
 .dev-chk input { width: 24px; height: 24px; }
@@ -87,15 +114,11 @@ button { font: inherit; color: inherit; }
 @media (orientation: portrait) and (max-width: 900px) { #rotate { display: flex; z-index: 20; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 
-/* Barrierefreiheit: Textgröße in 3 Stufen, Haken für „Aktion bestätigen“, Ansage für Screenreader */
-body.ts-0 #say .text { font-size: 22px; }
-body.ts-1 #say .text { font-size: 26px; }
-body.ts-2 #say .text { font-size: 32px; }
-body.ts-2 #choices button { font-size: 30px; }
+/* Barrierefreiheit: Haken für „Aktion bestätigen“, Ansage für Screenreader */
 #confirmBtn { position: absolute; right: 16px; bottom: 132px; width: 96px; height: 96px; border: 0; border-radius: 50%; background: var(--frame); color: #fff; font-size: 52px; box-shadow: 4px 5px 0 var(--shadow); cursor: pointer; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 #panel .setrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
-#panel .setrow > span { flex: 0 0 180px; }
+#panel .setrow > span { flex: 0 0 max(260px, calc(142 * var(--u))); }
 /* Diagnose: Band oben, solange sie läuft */
-#diagBand { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 6; display: flex; gap: 10px; align-items: center; padding: 6px 12px; background: var(--red); color: #fff; font-size: 18px; border-radius: 6px; }
-#diagBand button { border: 0; background: #fff; color: var(--red); font: inherit; padding: 6px 10px; border-radius: 4px; min-height: 40px; cursor: pointer; }
+#diagBand { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 6; display: flex; gap: 10px; align-items: center; padding: 6px 12px; background: var(--red); color: #fff; font-size: var(--small); border-radius: 6px; }
+#diagBand button { border: 0; background: #fff; color: var(--red); font: inherit; padding: 6px 10px; border-radius: 4px; min-height: var(--tap); cursor: pointer; }

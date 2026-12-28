@@ -1,6 +1,6 @@
 {
   "name": "gewaechshaus-7",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "private": true,
   "license": "GPL-3.0-only",
   "description": "Gewächshaus 7: Point-and-Click-Adventure mit Pflanzen",
@@ -18,6 +18,7 @@
     "e2e:maus": "node test/e2e/prolog.e2e.mjs --maus --port=8076",
     "e2e:daten": "node test/e2e/daten.e2e.mjs",
     "e2e:bedienung": "node test/e2e/bedienung.e2e.mjs",
+    "e2e:lesbarkeit": "node test/e2e/lesbarkeit.e2e.mjs",
     "graph": "node tools/graph/graph.mjs",
     "solve": "node tools/solve/solve.mjs",
     "e2e:en": "node test/e2e/prolog.e2e.mjs --en",

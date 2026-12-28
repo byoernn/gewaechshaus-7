@@ -9,6 +9,8 @@ export const SLOTS = ['auto', '1', '2', '3'];
 // Sicherung des automatischen Stands vor einem neuen Spiel oder Import
 export const BACKUP = 'backup';
 const MAX_BYTES = 20 * 1024;
+// Gesprächsprotokoll: so viele Zeilen, als [Figur, Text-ID]. So passt es zu jeder Sprache.
+export const LOG_MAX = 50;
 
 // Kurze Prüfsumme (FNV-1a) über das übersetzte Skript
 export function checksum(text) {
@@ -17,14 +19,14 @@ export function checksum(text) {
   return (h >>> 0).toString(16).padStart(8, '0').slice(0, 6);
 }
 
-export function toSave(state, { script, playtime = 0, facing = 'right', now = new Date() }) {
+export function toSave(state, { script, playtime = 0, facing = 'right', log = [], now = new Date() }) {
   if (state.dialog) throw new Error('Im Dialog kann man nicht speichern');
   return {
     v: SAVE_VERSION, script, savedAt: now.toISOString().replace(/\.\d+Z$/, 'Z'), chapter: state.chapter ?? 0, book: state.book ?? [], hintLog: state.hintLog ?? {},
     scene: state.scene, pos: state.pos, facing,
     inventory: state.inv, flags: Object.keys(state.flags), counters: { n: state.n, nights: state.nights, hintCount: state.hintCount ?? 0 },
     plants: state.planters, seen: Object.keys(state.used), hints: state.hints ?? {}, playtime: Math.round(playtime),
-    finished: state.finished,
+    finished: state.finished, log: log.slice(-LOG_MAX),
   };
 }
 
@@ -49,7 +51,7 @@ export function fromSave(save, game, { script } = {}) {
     hints: Object.fromEntries(Object.entries(save.hints ?? {}).filter(([g]) => game.goals?.[g])), hintCount: save.counters?.hintCount ?? 0,
     chapter: save.chapter ?? 0, book: (save.book ?? []).filter(p => game.plants[p]), hintLog: save.hintLog ?? {},
   };
-  return { state, facing: save.facing ?? 'right', playtime: save.playtime ?? 0 };
+  return { state, facing: save.facing ?? 'right', playtime: save.playtime ?? 0, log: (Array.isArray(save.log) ? save.log : []).filter(l => Array.isArray(l) && l.length === 2 && l.every(x => typeof x === 'string')).slice(-LOG_MAX) };
 }
 
 export class SaveStore {

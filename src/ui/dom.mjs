@@ -16,10 +16,10 @@ export function el(tag, attrs = {}, ...kids) {
 let sayState = null;
 export const sayActive = () => !!sayState;
 
-export function say(who, text, { choice = false, cps = 55, onChar = null } = {}) {
+export function say(who, text, { speaker = '', cps = 55, onChar = null } = {}) {
   const box = $('say');
   box.hidden = false;
-  box.classList.toggle('choice', choice);
+  box.dataset.who = speaker;
   box.querySelector('.who').textContent = who;
   const out = box.querySelector('.text');
   out.textContent = '';
@@ -59,12 +59,13 @@ export function choices(opts) {
   const box = $('choices');
   hideSay();
   box.replaceChildren();
-  box.hidden = false;
+  const show = on => { box.hidden = !on; $('stage').classList.toggle('choosing', on); };
+  show(true);
   return new Promise(done => {
-    const pick = id => { box.hidden = true; removeEventListener('keydown', key); done(id); };
+    const pick = id => { show(false); removeEventListener('keydown', key); done(id); };
     const key = e => { if (panelOpen()) return; const i = +e.key - 1; if (i >= 0 && i < opts.length) { e.preventDefault(); pick(opts[i].id); } };
     addEventListener('keydown', key);
-    dropChoices = () => { box.hidden = true; removeEventListener('keydown', key); };
+    dropChoices = () => { show(false); removeEventListener('keydown', key); };
     opts.forEach((o, i) => box.append(el('button', { type: 'button', class: o.used ? 'used' : '', onclick: () => pick(o.id) }, el('span', { class: 'n' }, `${i + 1}`), o.text)));
   });
 }
@@ -80,9 +81,9 @@ export function panel(build, { onClose, closeLabel = 'Schließen' } = {}) {
   p.replaceChildren(box);
   p.onclick = e => { if (e.target === p) close(); };
   p.hidden = false;
-  const content = el('div');
+  const content = el('div', { class: 'content' });
   box.append(content);
-  const api = { close, set: (...kids) => content.replaceChildren(...kids) };
+  const api = { close, content, set: (...kids) => { content.replaceChildren(...kids.filter(k => k != null)); content.scrollTop = 0; } };
   build(api);
   return api;
 }
@@ -91,7 +92,7 @@ export const panelOpen = () => !$('panel').hidden;
 // ---------- Ganze Karte (Titel, Nacht, Ende) ----------
 export function card(...kids) {
   const c = $('card');
-  c.replaceChildren(...kids);
+  c.replaceChildren(...kids.filter(k => k != null));
   c.hidden = false;
   c.classList.remove('fade'); void c.offsetWidth; c.classList.add('fade');
   return () => { c.hidden = true; c.replaceChildren(); };
