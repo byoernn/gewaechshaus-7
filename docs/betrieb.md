@@ -9,7 +9,7 @@ Stand: 23.12.2026, Version 0.8.1. Dieses Dokument beschreibt Zusammenbau, Hostin
 | Worker `gewaechshaus-7` | `src/worker-entry.mjs` (Einstieg), `src/worker.mjs`, `wrangler.toml` | liefert `dist/` aus (Assets) und leitet die Diagnose an `handleDiag()` aus dem Kern weiter |
 | Statische Dateien | `dist/` aus `tools/assemble.mjs` | `public/` als Wurzel, `src/` unter `/src`, Teile des Kerns unter `/vendor/truegames-core` |
 | Service Worker | `public/sw.js` | Offline-Betrieb, Cache `gw7-v<Version>` |
-| Diagnose | Kern `truegames-core` v0.13.0 | `createDiag()` im Browser, Collector `truegames-diag` |
+| Diagnose | Kern `truegames-core` v0.14.0 | `createDiag()` im Browser, Collector `truegames-diag` |
 
 Das Spiel selbst braucht keinen Server. Es gibt keine Datenbank, keine Durable Objects und keine Anmeldung.
 

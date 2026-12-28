@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.9.1 – 28.12.2026
+
+- Kern auf truegames-core 0.14.0 angehoben.
+
 ## 0.9.0 – 26.12.2026
 
 - Zurück-Taste des Handys: Sie schließt zuerst das Menü oder den angesehenen Gegenstand. Erst in der Szene verlässt sie das Spiel.
