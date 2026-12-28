@@ -1,7 +1,7 @@
 // Einstieg: lädt Skript, Texte und Grafik, verbindet Engine, Darstellung, Eingabe und Oberfläche.
 import { newState, begin, step, itemIcon, visibleOptions, findSpot } from './engine/engine.mjs';
 import { Stage, W, H } from './render/stage.mjs';
-import { attachPointer } from './input/pointer.mjs';
+import { attachPointer, ownTouch } from './input/pointer.mjs';
 import { makeT } from './i18n/i18n.mjs';
 import { SaveStore, MemoryStorage, toSave, fromSave, checksum, SLOTS, resumable } from './save/save.mjs';
 import * as ui from './ui/dom.mjs';
@@ -130,6 +130,7 @@ function mikaHit(x, y) {
 // Ziehen aus der Leiste: auf Hotspot benutzen, auf Gegenstand kombinieren, auf Mika benutzen
 function attachItem(btn, id) {
   let d = null;
+  ownTouch(btn);
   btn.addEventListener('pointerdown', e => {
     if (e.button !== 0 || busy || state.dialog) return;
     btn.setPointerCapture(e.pointerId);

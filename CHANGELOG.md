@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.9.2 – 28.12.2026
+
+- Fehler behoben: Direkt nach dem schnellen Ziehen eines Gegenstands oder einem Wisch über die Szene reagierte der nächste Tipp nicht, zum Beispiel auf das Menü.
+
 ## 0.9.1 – 28.12.2026
 
 - Kern auf truegames-core 0.14.0 angehoben.
