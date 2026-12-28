@@ -53,9 +53,18 @@ export class Stage {
     this.time = 0; this.speaker = null; this.voice = {}; this.arm = 0; this.reachUntil = 0; this.prop = null;
     this.fade = 0; this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.last = performance.now();
-    const loop = now => { this.tick(Math.min(.05, (now - this.last) / 1000)); this.last = now; this.draw(); this.onFrame?.(); requestAnimationFrame(loop); };
+    // Das nächste Bild steht zuerst an: Ein Fehler in einem Bild hält das Spiel nicht an
+    const loop = now => {
+      requestAnimationFrame(loop);
+      const dt = Math.min(.05, (now - this.last) / 1000);
+      this.last = now;
+      try { this.tick(dt); this.draw(); this.onFrame?.(); } catch (e) { this.cleanCanvas(); this.onError?.(e); }
+    };
     requestAnimationFrame(loop);
   }
+
+  // Nach einem Abbruch mitten im Zeichnen: gemerkte Zustände (save) verwerfen
+  cleanCanvas() { if (this.ctx.reset) this.ctx.reset(); else for (let i = 0; i < 20; i++) this.ctx.restore(); }
 
   // Auflösung an Bildschirm anpassen (Maßstab k mal Pixeldichte)
   resize(k) {
@@ -67,12 +76,19 @@ export class Stage {
     this.scale = r;
     this.cv.width = Math.round(W * r); this.cv.height = Math.round(H * r);
     this.cache.clear();
-    if (this.sceneId) this.prepare(this.sceneId);
+    // Laufende Szene in der neuen Auflösung nachladen, bis dahin bleibt das alte Bild
+    const id = this.sceneId;
+    if (id) this.prepare(id).then(p => { if (this.sceneId === id && this.scale === r) this.prepared = p; }).catch(e => this.onError?.(e));
   }
 
   async art(name, w, h) {
     const k = `${name}@${this.scale}`;
-    if (!this.cache.has(k)) this.cache.set(k, loadArt(`${this.base}art/${name}.svg`, this.signs).then(img => raster(img, w * this.scale, h * this.scale)));
+    if (!this.cache.has(k)) {
+      const job = loadArt(`${this.base}art/${name}.svg`, this.signs).then(img => raster(img, w * this.scale, h * this.scale));
+      this.cache.set(k, job);
+      // Nicht geladen (Netz weg): beim nächsten Mal neu versuchen
+      job.catch(() => { if (this.cache.get(k) === job) this.cache.delete(k); });
+    }
     return this.cache.get(k);
   }
 

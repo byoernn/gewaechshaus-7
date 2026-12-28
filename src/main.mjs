@@ -8,8 +8,12 @@ import * as ui from './ui/dom.mjs';
 import { asset, loadText } from './assets.mjs';
 import { drawLife } from './render/leben.mjs';
 import { readMeta, updateMeta, writeMeta } from './save/meta.mjs';
-import { buildProgress, writeProgress } from './save/progress.mjs';
+import { ACHIEVEMENTS, buildProgress, writeProgress } from './save/progress.mjs';
 import { openDev } from './ui/dev.mjs';
+import { travel, reachable, MAP_FLAG } from './engine/reise.mjs';
+import { PLACES } from './render/karte.mjs';
+import { buildBundle, isBundle, readBundle, mergeMeta, writeSlots } from './save/bundle.mjs';
+import { buzz, canBuzz, setBuzz } from './ui/haptik.mjs';
 import * as sound from './audio/sound.mjs';
 import * as music from './audio/music.mjs';
 import { VERSION } from './version.mjs';
@@ -89,6 +93,7 @@ function applyOpts() {
   const o = opts();
   document.body.classList.remove('ts-0', 'ts-1', 'ts-2');
   document.body.classList.add(`ts-${o.textSize ?? 1}`);
+  setBuzz(o.buzz !== false);
 }
 // Ansage für Screenreader (eine Zeile, nicht Buchstabe für Buchstabe)
 function announceSpot(id) { if (id && state) announce(t(`spot.${state.scene}.${id}`)); }
@@ -231,15 +236,42 @@ async function act(action, { run = false } = {}) {
   if (busy && !walkOnly) return;
   const r = step(game, state, action);
   if (r.events.length === 1 && r.events[0].t === 'error') return;
-  const id = ++busy;
+  walkTarget = action.t === 'use' ? action.spot : null;
+  await perform(r, { run });
+}
+
+// Ergebnis der Engine übernehmen und abspielen
+async function perform(r, { run = false } = {}) {
+  const id = ++busy, before = state, mine = epoch;
   hideLens();
   walkOnly = r.events.every(e => e.t === 'walk');
-  walkTarget = action.t === 'use' ? action.spot : null;
   state = r.state;
   try { await play(r.events, { run }); }
+  catch (e) { report(e); if (mine === epoch) recover(before); }
   finally {
     if (busy === id) { busy = 0; walkOnly = false; stage.setSpeaker(null); if (needsSave) autosave(); }
   }
+}
+
+// Fehler melden, jeden nur einmal. Die Diagnose sieht ihn über das error-Ereignis.
+const reported = new Set();
+function report(e) {
+  const text = String(e?.message ?? e);
+  if (reported.has(text)) return;
+  reported.add(text);
+  if (globalThis.reportError) reportError(e); else console.error(e);
+}
+
+// Die Wiedergabe ist abgebrochen, zum Beispiel weil ein Bild nicht lädt: Das Spiel bleibt bedienbar.
+// Fehlt die neue Szene oder steckt Mika in einem Gespräch, gilt wieder der Stand vor der Aktion.
+function recover(before) {
+  ui.cancelTalk(); stage.stopWalk();
+  if (stage.sceneId !== state.scene || state.dialog) { state = before; needsSave = false; }
+  stage.setState(state);
+  stage.fadeTo(0);
+  music.setScene(state.scene);
+  renderInv();
+  ui.toast(t('ui.oops'), 2600);
 }
 
 async function play(events, { run = false } = {}) {
@@ -268,14 +300,14 @@ async function play(events, { run = false } = {}) {
         await live(ui.say(who, t(ev.id), { speaker, cps: SPEEDS[opts().speed ?? 1], onChar: ch => { sound.blip(speaker, ch); if (/\S/.test(ch)) stage.voiceOf(speaker); } }));
         break;
       }
-      case 'chapter': apply(); ui.hideSay(); sound.sfx.chapter(); await live(chapterCard(ev.n)); if (ev.n === 4) pendingK4 = true; break;
+      case 'chapter': apply(); ui.hideSay(); sound.sfx.chapter(); buzz('chapter'); await live(chapterCard(ev.n)); if (ev.n === 4) pendingK4 = true; break;
       case 'book': ui.toast(t('ui.book.new', { plant: t(`plant.${ev.plant}`) }), 2200); break;
-      case 'grow': apply(); renderInv(); sound.sfx.grow(); break;
+      case 'grow': apply(); renderInv(); sound.sfx.grow(); buzz('grow'); break;
       case 'dig': stage.reach(); apply(); renderInv(); break;
-      case 'take': stage.reach(); apply(); renderInv(ev.item); sound.sfx.take(); break;
+      case 'take': stage.reach(); apply(); renderInv(ev.item); sound.sfx.take(); buzz('take'); break;
       case 'drop': stage.reach(); apply(); renderInv(); break;
-      case 'plant': case 'water': stage.reach(); apply(); renderInv(); sound.sfx[ev.t](); break;
-      case 'goal': sound.sfx.goal(); break;
+      case 'plant': case 'water': stage.reach(); apply(); renderInv(); sound.sfx[ev.t](); buzz('plant'); break;
+      case 'goal': sound.sfx.goal(); buzz('goal'); break;
       case 'scene': {
         apply(); ui.hideSay();
         sound.sfx.scene();
@@ -283,6 +315,8 @@ async function play(events, { run = false } = {}) {
         music.setScene(ev.scene);
         announce(t(`scene.${ev.scene}`));
         await live(stage.setScene(ev.scene, game.scenes[ev.scene].entries[ev.entry], state));
+        visited.add(ev.scene);
+        renderMapBtn();
         await live(stage.fadeTo(0));
         break;
       }
@@ -309,6 +343,7 @@ async function play(events, { run = false } = {}) {
   }
   apply();
   ui.hideSay();
+  renderMapBtn({ news: true });
 }
 
 // Karte als Papierbild: Bild und bewegte Details füllen die Bühne, der Text steht links auf einem Blatt
@@ -319,6 +354,7 @@ function pictureCard(name, ...kids) {
   const ctx = cv.getContext('2d'), t0 = performance.now();
   const frame = now => {
     if (!cv.isConnected) return;
+    // Bricht das Zeichnen ab, bleibt das Bild ohne Bewegung stehen
     ctx.clearRect(0, 0, 1280, 720);
     if (img.complete && img.naturalWidth) drawLife(ctx, name, stage.reduced ? 0 : (now - t0) / 1000, { cloud: stage.cloud });
     if (!stage.reduced) requestAnimationFrame(frame);
@@ -401,7 +437,7 @@ function endCard() {
 
 // ---------- Spielstände ----------
 const playtime = () => playBase + (performance.now() - playStart) / 1000;
-function makeSave() { return toSave(state, { script: SCRIPT, playtime: playtime(), facing: stage.mika.face < 0 ? 'left' : 'right', log }); }
+function makeSave() { return toSave(state, { script: SCRIPT, playtime: playtime(), facing: stage.mika.face < 0 ? 'left' : 'right', log, visited }); }
 // Automatisch speichern nach Szenenwechsel, erledigtem Ziel und Ende (spiel.md, Kapitel 10)
 let needsSave = false;
 let pendingK4 = false;
@@ -411,7 +447,8 @@ function autosave() {
     store.write('auto', makeSave());
     // Stand vom Beginn von Kapitel 4 für „Anderes Ende ansehen“
     if (pendingK4 && state.chapter === 4) { store.write('kapitel4', makeSave()); pendingK4 = false; }
-    const meta = updateMeta(readMeta(storage), state, { playtime: playtime(), game });
+    const old = readMeta(storage), meta = updateMeta(old, state, { playtime: playtime(), game });
+    showAwards(old, meta);
     writeMeta(storage, meta);
     writeProgress(storage, buildProgress(meta, state, game));
     needsSave = false;
@@ -425,16 +462,19 @@ addEventListener('visibilitychange', () => {
 
 async function loadSave(save) {
   const r = fromSave(save, game, { script: SCRIPT });
+  // Erst laden, dann wechseln: Fehlt ein Bild, bleibt das laufende Spiel stehen
+  await stage.prepare(r.state.scene);
   // Laufende Wiedergabe beenden, auch die Endkarte. Sonst reagiert das Spiel danach nicht.
   resetRun();
   // Zeilen, deren Text es nicht mehr gibt, fallen weg
   log = r.log.filter(([who, id]) => (id in de) && (`name.${who}` in uiDe));
   state = r.state; playBase = r.playtime; playStart = performance.now();
+  visited = new Set([state.scene, ...(r.visited ?? [...reachable(game, state)].filter(([, x]) => x.known).map(([id]) => id))]);
   music.setScene(state.scene);
   await stage.setScene(state.scene, state.pos, state);
   stage.fadeTo(0);
   stage.mika.face = r.facing === 'left' ? -1 : 1;
-  renderInv();
+  renderInv(); renderMapBtn();
   if (state.finished) endCard();
 }
 
@@ -451,7 +491,7 @@ function askNewGame(start) {
 function backupGame() {
   // Auch mitten in einer Zeile: Der Zustand steht schon fest, nur im Dialog speichert autosave() nicht
   if (state && !state.finished) autosave();
-  try { store.backupAuto(); } catch (e) { console.warn(e); }
+  try { return store.backupAuto(); } catch (e) { console.warn(e); return false; }
 }
 
 async function newGame() {
@@ -460,15 +500,15 @@ async function newGame() {
   const mine = epoch;
   busy = -1;
   log = [];
-  state = newState(game); playBase = 0; playStart = performance.now();
+  state = newState(game); visited = new Set([state.scene]); playBase = 0; playStart = performance.now();
   music.setScene(state.scene);
   await stage.setScene(state.scene, state.pos, state);
   if (mine !== epoch) return;
   stage.fadeTo(0);
-  renderInv();
+  renderInv(); renderMapBtn();
   const r = begin(game, state);
   state = r.state;
-  try { await play(r.events); } finally { busy = 0; stage.setSpeaker(null); autosave(); }
+  try { await play(r.events); } catch (e) { report(e); if (mine === epoch) recover(state); } finally { if (mine === epoch) busy = 0; stage.setSpeaker(null); autosave(); }
 }
 
 function slotLabel(slot, save) {
@@ -476,6 +516,45 @@ function slotLabel(slot, save) {
   if (!save) return [name, t('ui.slot.empty')];
   const d = new Date(save.savedAt);
   return [name, `${t(`scene.${save.scene}`) ?? save.scene} · ${d.toLocaleDateString(LANG === 'en' ? 'en-GB' : 'de-DE')} ${d.toLocaleTimeString(LANG === 'en' ? 'en-GB' : 'de-DE', { hour: '2-digit', minute: '2-digit' })} · ${Math.round(save.playtime / 60)} min`];
+}
+
+// ---------- Stationskarte (Schnellreise ab freier Seilbahn) ----------
+let visited = new Set();   // besuchte Orte, liegt mit im Spielstand
+function renderMapBtn({ news = false } = {}) {
+  const b = $('mapBtn'), on = !!state?.flags[MAP_FLAG] && !state.finished;
+  if (on && b.hidden && news) { ui.toast(t('ui.map.new'), 3600); b.classList.add('new'); }
+  b.hidden = !on;
+}
+function openMap() {
+  if (!state || busy || state.dialog || !state.flags[MAP_FLAG]) return;
+  const open = reachable(game, state);
+  const places = Object.keys(PLACES).filter(id => visited.has(id));
+  $('mapBtn').classList.remove('new');
+  openPanel(p => p.set(
+    el('h2', {}, t('ui.map')),
+    el('div', { class: 'map' }, el('img', { src: asset('art/karte.svg'), alt: '' }),
+      ...places.map(id => {
+        const here = id === state.scene, place = t(`scene.${id}`);
+        const b = el('button', { type: 'button', 'data-place': id, class: here ? 'here' : '', disabled: here || !open.has(id),
+          'aria-label': here ? t('ui.map.here', { place }) : open.has(id) ? place : t('ui.map.closed', { place }),
+          onclick: () => { p.close(); const r = !busy && travel(game, state, id); if (r) perform(r); } }, place.replace(' – ', '\n').replace(/ (\d)$/, '\u00a0$1'));
+        [b.style.left, b.style.top] = PLACES[id].map(v => `${v}px`);
+        return b;
+      }),
+      places.some(id => open.has(id)) ? null : el('p', { class: 'none' }, t('ui.map.none')))));
+}
+
+// ---------- Erfolge ----------
+const awardName = id => ACHIEVEMENTS.find(a => a[0] === id)[LANG === 'en' ? 2 : 1];
+let awardAt = 0;
+function showAwards(old, meta) {
+  const fresh = Object.keys(meta.achievements).filter(id => !old.achievements[id] && ACHIEVEMENTS.some(a => a[0] === id));
+  for (const id of fresh) {
+    // Mehrere nacheinander zeigen
+    const wait = Math.max(0, awardAt - performance.now());
+    awardAt = performance.now() + wait + 2600;
+    setTimeout(() => { ui.toast(t('ui.awards.new', { name: awardName(id) }), 2500); buzz('award'); }, wait);
+  }
 }
 
 function menu(start = 'main') {
@@ -493,6 +572,7 @@ function menu(start = 'main') {
           btn('English', () => { if (LANG !== 'en') { autosave(); setOpt('lang', 'en'); location.reload(); } }, LANG === 'en' ? 'main' : '')),
         row(t('ui.set.size'), ...[0, 1, 2].map(v => choice(t(`ui.set.size.${v}`), v, o.textSize ?? 1, x => setOpt('textSize', x)))),
         row(t('ui.set.speed'), ...[0, 1, 2, 3].map(v => choice(t(`ui.set.speed.${v}`), v, o.speed ?? 1, x => setOpt('speed', x)))),
+        canBuzz() ? row(t('ui.set.buzz'), choice(t('ui.off'), false, o.buzz !== false, x => setOpt('buzz', x)), choice(t('ui.on'), true, o.buzz !== false, x => { setOpt('buzz', x); buzz('goal'); })) : null,
         row(t('ui.set.confirm'), choice(t('ui.off'), false, !!o.confirm, x => setOpt('confirm', x)), choice(t('ui.on'), true, !!o.confirm, x => setOpt('confirm', x))),
         el('small', {}, t('ui.set.confirm.hint')),
         el('div', { class: 'row' }, btn(t('ui.back'), main)));
@@ -504,7 +584,7 @@ function menu(start = 'main') {
         btn(t('ui.save'), saveView, ''),
         btn(t('ui.load'), loadView),
         btn(t('ui.new'), () => ask(t('ui.new.confirm'), () => { p.close(); $('card').hidden = true; newGame(); }, main))),
-      el('div', { class: 'row' }, btn(t('ui.notes'), notesView), btn(t('ui.book'), bookView), btn(t('ui.log'), logView)),
+      el('div', { class: 'row' }, btn(t('ui.notes'), notesView), btn(t('ui.book'), bookView), btn(t('ui.log'), logView), btn(t('ui.awards'), awardsView)),
       el('div', { class: 'row' }, btn(t('ui.settings'), settingsView), btn(t('ui.data'), dataView), btn(t('ui.info'), infoView),
         btn(sound.isEnabled() ? t('ui.sound.on') : t('ui.sound.off'), () => { sound.setEnabled(!sound.isEnabled()); store.saveSettings({ ...store.settings(), sound: sound.isEnabled() }); main(); })));
     // Pflanzenbuch: jede Pflanze, deren Pflanzgut Mika gefunden hat
@@ -516,6 +596,15 @@ function menu(start = 'main') {
     const notesView = () => p.set(el('h2', {}, t('ui.notes')),
       state ? notes({ done: true }) : el('p', {}, t('ui.notes.empty')),
       el('div', { class: 'row' }, btn(t('ui.back'), main)));
+    const awardsView = () => {
+      if (state && !busy) autosave();
+      const m = readMeta(storage), day = iso => new Date(iso).toLocaleDateString(LANG === 'en' ? 'en-GB' : 'de-DE');
+      const done = ACHIEVEMENTS.filter(([id]) => m.achievements[id]);
+      p.set(el('h2', {}, t('ui.awards')),
+        el('p', {}, t('ui.awards.count', { n: done.length, all: ACHIEVEMENTS.length, e: m.endings.length, p: m.grown.length })),
+        el('ul', { class: 'awards' }, ...ACHIEVEMENTS.map(([id]) => el('li', { class: m.achievements[id] ? 'done' : '' }, el('span', {}, awardName(id)), el('small', {}, m.achievements[id] ? day(m.achievements[id]) : t('ui.awards.open'))))),
+        el('div', { class: 'row' }, btn(t('ui.back'), main)));
+    };
     const logView = () => {
       p.set(el('h2', {}, t('ui.log')),
         log.length ? logLines(log) : el('p', {}, t('ui.log.empty')),
@@ -532,7 +621,11 @@ function menu(start = 'main') {
     const loadView = () => p.set(el('h2', {}, t('ui.load')), ...[...SLOTS, ...(store.read(BACKUP) ? [BACKUP] : [])].map(slot => {
       const save = store.read(slot);
       const [name, meta] = slotLabel(slot, save);
-      const b = btn(name, async () => { p.close(); $('card').hidden = true; await loadSave(save); ui.toast(t('ui.loaded')); }, 'main');
+      const b = btn(name, async () => {
+        const card = $('card').hidden;
+        p.close(); $('card').hidden = true;
+        try { await loadSave(save); ui.toast(t('ui.loaded')); } catch (e) { console.warn(e); $('card').hidden = card; ui.toast(t('ui.load.bad'), 2600); }
+      }, 'main');
       b.disabled = !save;
       return el('div', { class: 'slot' }, b, el('span', { class: 'meta' }, meta));
     }), el('div', { class: 'row' }, btn(t('ui.back'), main)));
@@ -542,10 +635,25 @@ function menu(start = 'main') {
         if (!f) return;
         try {
           const save = JSON.parse(f.data);
+          if (isBundle(save)) { importAll(readBundle(save, s => fromSave(s, game, { script: SCRIPT }))); return; }
           fromSave(save, game, { script: SCRIPT });
           importView(save);
         } catch { ui.toast(t('ui.import.bad'), 2600); }
       };
+      // Sicherung mit allen Plätzen: nach der Rückfrage übernehmen, danach steht der Titel mit „Weiter“ da
+      const importAll = ({ slots, meta }) => ask(
+        t('ui.import.all', { n: Object.keys(slots).length, a: Object.keys(meta.achievements).length, e: meta.endings.length }), () => {
+          try {
+            // Das laufende Spiel ist wichtiger als die Sicherung aus der Datei
+            if (backupGame() && slots.auto) delete slots[BACKUP];
+            writeSlots(store, slots);
+            const merged = mergeMeta(readMeta(storage), meta);
+            writeMeta(storage, merged);
+            writeProgress(storage, buildProgress(merged, state, game));
+            resetRun(); state = null; log = [];
+            p.close(); titleCard(); ui.toast(t('ui.import.done'), 2600);
+          } catch (e) { console.warn(e); ui.toast(t('ui.import.fail'), 2600); }
+        }, dataView);
       // Platz wählen; ein belegter Platz wird erst nach einer Rückfrage überschrieben
       const importView = save => {
         const put = async slot => {
@@ -565,13 +673,16 @@ function menu(start = 'main') {
       p.set(el('h2', {}, t('ui.data')),
         el('div', { class: 'row' },
           btn(t('ui.export'), async () => {
-            if (!state || state.dialog) { ui.toast(t('ui.saveBlocked')); return; }
-            const r = await saveFile({ name: 'gewaechshaus-7-spielstand.json', mime: 'application/json', data: JSON.stringify(makeSave(), null, 1) });
+            if (state && !state.finished) autosave();
+            const all = buildBundle(store, readMeta(storage), { version: VERSION });
+            if (!Object.keys(all.slots).length && !Object.keys(all.meta.achievements).length) { ui.toast(t('ui.export.empty')); return; }
+            const r = await saveFile({ name: 'gewaechshaus-7-sicherung.json', mime: 'application/json', data: JSON.stringify(all, null, 1) });
             // 'download' und 'cancelled' brauchen keine Meldung
             if (r === 'saved' || r === 'sent') ui.toast(t('ui.export.ok'));
             else if (r !== 'download' && r !== 'cancelled') ui.toast(t('ui.export.fail'), 2600);
           }),
           btn(t('ui.import'), importSave)),
+        el('small', {}, t('ui.export.hint')),
         el('div', { class: 'row' }, btn(t('ui.clear'), () => ask(t('ui.clear.confirm'), () => {
           // Zustand verwerfen und neu laden, sonst legt das automatische Speichern die Daten wieder an
           resetRun(); state = null; diag.stop(); store.clearAll();
@@ -638,7 +749,7 @@ attachPointer($('cv'), toLogical, {
     if (sp) act({ t: 'use', spot: sp.id }, { run: dbl || sp.kind === 'exit' && dbl });
     else act({ t: 'walk', x, y }, { run: dbl });
   },
-  longStart(x, y) { if (!state || busy) return; hideLens(); stage.showSpots = true; stage.hover = stage.spotAt(x, y, minHit())?.id ?? null; announceSpot(stage.hover); },
+  longStart(x, y) { if (!state || busy) return; hideLens(); buzz('hold'); stage.showSpots = true; stage.hover = stage.spotAt(x, y, minHit())?.id ?? null; announceSpot(stage.hover); },
   longMove(x, y) {
     if (!stage.showSpots) return;
     const id = stage.spotAt(x, y, minHit())?.id ?? null;
@@ -662,6 +773,8 @@ $('cv').addEventListener('pointermove', e => {
   $('cv').style.cursor = stage.hover ? 'pointer' : 'default';
 });
 $('menuBtn').addEventListener('click', () => menu());
+$('mapBtn').setAttribute('aria-label', t('ui.map'));
+$('mapBtn').addEventListener('click', openMap);
 // Lupe: alle Stellen zeigen, bis zum nächsten Tipp auf die Lupe oder zur nächsten Aktion, höchstens 6 s
 let lensTimer = 0;
 function hideLens() {
@@ -738,13 +851,15 @@ if (new URLSearchParams(location.search).has('dev')) {
         state = { ...structuredClone(state), scene, pos: [...game.scenes[scene].entries[entry]] };
         $('card').hidden = true;
         await stage.setScene(scene, state.pos, state);
-        renderInv();
+        visited.add(scene);
+        renderInv(); renderMapBtn();
       },
     });
   });
 }
 
 // Leiste durchscheinend, wenn Mika dahinter steht
+stage.onError = report;
 stage.onFrame = () => {
   if (!stage.sceneId) return;
   const bar = $('inv'), m = stage.mika, s = stage.depthScale(m.y);

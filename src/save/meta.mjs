@@ -46,6 +46,7 @@ export function updateMeta(meta, state, { now = new Date().toISOString(), playti
   if (f.weg_k2 && f.weg_k3 && f.weg_k4 && f.lamp_used) m.achievements.gruener_daumen ??= now;
   const grown = Object.values(state.planters ?? {}).filter(p => p.stage >= 1).map(p => p.plant);
   m.grown = [...new Set([...m.grown, ...grown])];
+  if (game && Object.keys(game.plants).every(p => m.grown.includes(p))) m.achievements.pflanzenbuch ??= now;
   m.playtime = Math.max(m.playtime, Math.round(playtime));
   return m;
 }

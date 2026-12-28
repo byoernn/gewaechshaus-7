@@ -30,7 +30,7 @@ export function say(who, text, { speaker = '', cps = 55, onChar = null } = {}) {
       if (sayState !== st) return;
       if (st.full) return;
       const n = Math.min(text.length, cps >= 999 ? text.length : Math.floor((now - st.t0) / 1000 * cps));
-      if (onChar) for (let i = out.textContent.length; i < n; i++) onChar(text[i]);
+      if (onChar) for (let i = out.textContent.length; i < n; i++) { try { onChar(text[i]); } catch (e) { console.warn(e); onChar = null; break; } }
       out.textContent = text.slice(0, n);
       if (n >= text.length) st.full = true; else requestAnimationFrame(step);
     };

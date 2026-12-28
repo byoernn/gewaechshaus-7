@@ -18,6 +18,7 @@ npm run e2e:maus   # dasselbe am Desktop mit der Maus
 npm run e2e:bedienung  # Rennen, Lupe, Menü, Kalle und Tonpause mit Touch prüfen
 npm run e2e:lesbarkeit # Schrift, Ziele, Sprechkasten, Notizzettel und Rückblick prüfen
 npm run e2e:leben      # bewegte Szenen, Figuren und Papierbilder prüfen
+npm run e2e:komfort    # Stationskarte, Sicherung, Erfolge, Vibration und Fehler prüfen
 npm run e2e:daten  # Rückfragen, Sicherung, Import und Löschen mit Touch prüfen
 npm run solve      # Löser: Sackgassen, Ausweichweg, Ziele, Hinweise, Texte
 npm run graph      # Rätselgraph nach docs/graph.md

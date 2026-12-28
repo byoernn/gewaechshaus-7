@@ -60,7 +60,7 @@ try {
   check(true, 'Offline: Neustart lädt, ein neues Spiel beginnt');
   await ctx.setOffline(false);
 
-  // Spielstand exportieren und importieren über saveFile/openFile aus dem Kern (E23)
+  // Sicherung exportieren und importieren über saveFile/openFile aus dem Kern (E23)
   // Dialog des Prologs zu Ende klicken: Menü und Export sind während eines Dialogs gesperrt
   for (let i = 0; i < 40 && await page.locator('#say:not([hidden])').count(); i++) { await page.locator('#say').click().catch(() => {}); await page.waitForTimeout(150); }
   // Zurück-Taste: schließt die Tafel, in der Szene ist der Verlauf leer
@@ -77,14 +77,16 @@ try {
 
   await page.click('#menuBtn');
   await page.locator('#panel button', { hasText: 'Daten' }).click();
-  const [exp] = await Promise.all([page.waitForEvent('download'), page.locator('#panel button', { hasText: 'Spielstand exportieren' }).click()]);
-  check(exp.suggestedFilename() === 'gewaechshaus-7-spielstand.json', 'Browser: Export als Download');
+  const [exp] = await Promise.all([page.waitForEvent('download'), page.locator('#panel button', { hasText: 'Alles exportieren' }).click()]);
+  check(exp.suggestedFilename() === 'gewaechshaus-7-sicherung.json', 'Browser: Export als Download');
   const savePath = await exp.path();
-  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#panel button', { hasText: 'Spielstand importieren' }).click()]);
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#panel button', { hasText: 'Datei importieren' }).click()]);
   await chooser.setFiles(savePath);
-  await page.locator('#panel .slot button', { hasText: 'Platz 1' }).click();
+  await page.locator('#panel button', { hasText: 'Ja' }).click();
   await page.waitForSelector('#panel', { state: 'hidden' });
-  check(true, 'Browser: Import über die Dateiauswahl lädt den Spielstand');
+  await page.locator('#card button', { hasText: 'Weiter' }).click();
+  await page.waitForSelector('#card', { state: 'hidden' });
+  check(true, 'Browser: Import über die Dateiauswahl übernimmt die Sicherung');
   // TrueGames-App ab apiVersion 2: saveFile geht als Nachricht an die App
   await page.evaluate(() => {
     window.__sent = [];
@@ -95,10 +97,10 @@ try {
   });
   await page.click('#menuBtn');
   await page.locator('#panel button', { hasText: 'Daten' }).click();
-  await page.locator('#panel button', { hasText: 'Spielstand exportieren' }).click();
-  await page.waitForFunction(() => document.body.textContent.includes('Spielstand gespeichert.'));
+  await page.locator('#panel button', { hasText: 'Alles exportieren' }).click();
+  await page.waitForFunction(() => document.body.textContent.includes('Sicherung gespeichert.'));
   const appMsg = await page.evaluate(() => window.__sent.find(m => m.type === 'saveFile'));
-  check(appMsg?.mime === 'application/json' && JSON.parse(appMsg.data).v, 'App: Export geht als saveFile an die App, Meldung „gespeichert“');
+  check(appMsg?.mime === 'application/json' && JSON.parse(appMsg.data).slots.auto, 'App: Export geht als saveFile an die App, Meldung „gespeichert“');
   await page.evaluate(() => { delete window.TrueGames; });
   await page.keyboard.press('Escape');
 

@@ -23,15 +23,17 @@ body.ts-2 #stage { --txt: max(32px, calc(18 * var(--u))); }
 #cv { position: absolute; inset: 0; width: 1280px; height: 720px; display: block; }
 
 /* Papier-Stil für alle Tafeln */
-.paper, #say, #choices button, #panel .box, #inv, #menuBtn, #lensBtn, #toast {
+.paper, #say, #choices button, #panel .box, #inv, #menuBtn, #lensBtn, #mapBtn, #toast {
   background: var(--paper2); box-shadow: 4px 5px 0 var(--shadow);
   border-radius: 3px 5px 4px 6px / 5px 3px 6px 4px;
 }
 
-#menuBtn, #lensBtn { position: absolute; top: 14px; width: var(--corner); height: var(--corner); border: 0; cursor: pointer; }
+#menuBtn, #lensBtn, #mapBtn { position: absolute; top: 14px; width: var(--corner); height: var(--corner); border: 0; cursor: pointer; }
 #menuBtn { right: 16px; font-size: 38px; }
-#lensBtn { right: calc(28px + var(--corner)); padding: 0; display: grid; place-items: center; }
-#lensBtn svg { width: 44px; height: 44px; fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; }
+#lensBtn, #mapBtn { right: calc(28px + var(--corner)); padding: 0; display: grid; place-items: center; }
+#mapBtn { right: calc(40px + 2 * var(--corner)); }
+#mapBtn.new { animation: pop .6s ease 2; }
+#lensBtn svg, #mapBtn svg { width: 44px; height: 44px; fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; }
 #lensBtn[aria-pressed="true"] { background: var(--ochre); }
 
 #inv { --cell: max(92px, var(--tap)); position: absolute; left: 12px; bottom: 12px; height: calc(var(--cell) + 12px); display: flex; gap: 6px; padding: 6px 8px; align-items: center; min-width: 116px; }
@@ -68,6 +70,8 @@ body.ts-2 #stage { --txt: max(32px, calc(18 * var(--u))); }
 #panel { position: absolute; inset: 0; z-index: 5; background: rgba(38, 48, 43, .55); display: flex; align-items: center; justify-content: center; }
 #panel .box { width: clamp(760px, calc(620 * var(--u)), 1200px); max-height: 692px; display: flex; flex-direction: column; padding: 22px 32px; position: relative; }
 #panel .content { overflow-y: auto; min-height: 0; padding: 0 6px 6px 0; touch-action: pan-y; }
+/* Rückfragen ohne Überschrift: Platz für das × */
+#panel .content > p:first-child { margin-right: var(--btn); }
 #panel h2 { font: 46px/1 Caveat, cursive; margin: 0 var(--btn) 14px 0; color: var(--frame); }
 #panel .row { display: flex; gap: 12px; flex-wrap: wrap; margin: 10px 0; }
 #panel .btn { border: 0; background: var(--paper); box-shadow: 3px 4px 0 var(--shadow); padding: 8px 20px; min-height: var(--btn); min-width: var(--btn); cursor: pointer; border-radius: 4px; }
@@ -118,7 +122,7 @@ body.ts-2 #stage { --txt: max(32px, calc(18 * var(--u))); }
 #panel .notes li::before { content: "☐"; display: inline-block; width: 1.3em; text-indent: 0; font: .75em system-ui, sans-serif; }
 #panel .notes li.done { opacity: .6; text-decoration: line-through; }
 #panel .notes li.done::before { content: "☑"; }
-#devBtn { position: absolute; right: calc(44px + 2 * var(--corner)); top: 14px; height: 72px; padding: 0 14px; border: 0; background: #d0306a; color: #fff; font: 700 20px system-ui; border-radius: 4px; cursor: pointer; }
+#devBtn { position: absolute; right: calc(56px + 3 * var(--corner)); top: 14px; height: 72px; padding: 0 14px; border: 0; background: #d0306a; color: #fff; font: 700 20px system-ui; border-radius: 4px; cursor: pointer; }
 #panel h3 { font: 30px/1 Caveat, cursive; margin: 18px 0 6px; color: var(--frame); }
 .dev-chk { font-size: 18px; min-height: 44px; display: inline-flex; align-items: center; padding-right: 10px; }
 .dev-chk input { width: 24px; height: 24px; }
@@ -128,6 +132,25 @@ body.ts-2 #stage { --txt: max(32px, calc(18 * var(--u))); }
 #loading { display: flex; }
 @media (orientation: portrait) and (max-width: 900px) { #rotate { display: flex; z-index: 20; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+/* Stationskarte: Bild mit Knöpfen, Lage aus src/render/karte.mjs */
+#panel .box:has(.map) { width: 1244px; padding: 14px 24px 18px; }
+#panel .box:has(.map) h2 { margin-bottom: 8px; }
+#panel .content:has(.map) { padding: 0; }
+#panel .map { position: relative; width: 1180px; height: 580px; margin: auto; }
+#panel .map > img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 4px; }
+#panel .map button { position: absolute; white-space: pre-line; transform: translate(-50%, -50%); width: 178px; min-height: var(--tap); padding: 6px 8px; border: 0; border-radius: 4px; background: var(--paper2); box-shadow: 3px 4px 0 var(--shadow); font: max(29px, calc(15 * var(--u)))/1 Caveat, cursive; cursor: pointer; }
+#panel .map button:disabled { cursor: default; background: #d9d3c2; color: #5f5b50; box-shadow: none; }
+#panel .map button.here { background: var(--red); color: #fff; }
+#panel .map .none { position: absolute; right: 24px; bottom: 16px; width: 440px; margin: 0; padding: 10px 18px; background: var(--paper2); font-size: var(--small); }
+/* Erfolge */
+#panel .awards { list-style: none; margin: 0 0 10px; padding: 0; font-size: var(--txt); }
+#panel .awards li { display: flex; gap: 14px; align-items: baseline; padding: 7px 0; border-bottom: 2px dotted var(--shadow); }
+#panel .awards li::before { content: "☆"; font-size: 1.2em; }
+#panel .awards li.done::before { content: "★"; color: #a36a10; }
+#panel .awards li span { flex: 1; }
+#panel .awards li:not(.done) { color: #6b675c; }
+#panel .awards small { opacity: 1; }
 
 /* Barrierefreiheit: Haken für „Aktion bestätigen“, Ansage für Screenreader */
 #confirmBtn { position: absolute; right: 16px; bottom: 132px; width: 96px; height: 96px; border: 0; border-radius: 50%; background: var(--frame); color: #fff; font-size: 52px; box-shadow: 4px 5px 0 var(--shadow); cursor: pointer; }

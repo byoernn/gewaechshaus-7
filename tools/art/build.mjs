@@ -10,6 +10,7 @@ import * as K3 from './kapitel3.mjs';
 import * as K4 from './kapitel4.mjs';
 import { PUPPETS, SPRITES } from './figuren.mjs';
 import * as B from './bilder.mjs';
+import { karte } from './karte.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const out = path.join(root, 'public/art');
@@ -70,6 +71,7 @@ write('puppen.json', JSON.stringify(puppets, null, 1));
 for (const [name, fn] of Object.entries(SPRITES)) total += write(`${name}.svg`, fn().svg({ texture: 'clip', scale: 1 }));
 // Papierbilder für Titel, Nacht und Enden
 for (const [name, fn] of Object.entries(B)) total += write(`${kebab(name)}.svg`, fn().svg());
+total += write('karte.svg', karte().svg());
 
 for (const [name, fn] of Object.entries(S.ICONS)) total += write(`items/${name}.svg`, fn().svg({ texture: 'clip', scale: 1 }));
 console.log(`Grafik: ${Math.round(total / 1024)} KB in public/art`);

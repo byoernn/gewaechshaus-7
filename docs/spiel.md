@@ -444,9 +444,16 @@ Hotspots haben auf dem Handy eine Trefferfläche von mindestens 44 × 44 CSS-Pix
 - Kein Rätsel hängt nur an Farbe oder nur an Ton.
 - Textgröße in 3 Stufen (für Sprechkasten, Auswahl, Pflanzenbuch und Protokoll), Textgeschwindigkeit in 3 Stufen oder sofort.
 - Option „Aktion bestätigen“: Tippen wählt, ein Haken führt aus.
+- Vibration beim Nehmen, Pflanzen, Wachsen, bei gelösten Zielen, Kapiteln, Erfolgen und langem Drücken. Schalter in den Einstellungen, nur auf Geräten mit `navigator.vibrate`.
 - `prefers-reduced-motion` schaltet Kamerafahrten und Partikel ab.
 - Screenreader: Hotspot-Namen, Szenennamen, Meldungen und Dialoge in einer Live-Region. Eine Dialogzeile kommt als Ganzes, nicht Buchstabe für Buchstabe. Vollständige Bedienbarkeit per Screenreader ist kein Ziel von Version 1.
-- Alle Einstellungen stehen im Menü unter „Einstellungen“: Sprache, Textgröße, Textgeschwindigkeit, Aktion bestätigen. Die Sprache folgt ohne Einstellung dem Browser.
+- Alle Einstellungen stehen im Menü unter „Einstellungen“: Sprache, Textgröße, Textgeschwindigkeit, Vibration, Aktion bestätigen. Die Sprache folgt ohne Einstellung dem Browser.
+
+### Stationskarte
+
+- Ab dem Merker `seilbahn` steht oben rechts ein Knopf für die Karte. Sie zeigt alle besuchten Orte. Ein Tipp bringt Mika dorthin.
+- Eine Reise ist eine Kette offener Türen (`src/engine/reise.mjs`). Türen, an denen noch etwas passiert, zählen nicht. Passiert beim Betreten eines Orts etwas Neues, endet der Weg dort. So überspringt die Karte keinen Teil der Geschichte, und der Löser braucht keine neue Aktion.
+- Orte ohne offenen Weg sind grau.
 
 ## 9. Grafikstil und Produktionsaufwand
 
@@ -638,11 +645,14 @@ Das Spiel speichert lokal im `localStorage`. Ein Spielstand ist kleiner als 20 K
   hints: { roof_gh4: 2 },        // höchste Hinweisstufe je Ziel
   playtime: 5400,                // Sekunden
   log: [["gernot", "gh.0"]]       // Protokoll: Figur und Text-ID, höchstens 50 Zeilen; fehlt in alten Ständen
+  visited: ["hang", "tor"]        // besuchte Orte für die Stationskarte; fehlt in alten Ständen
 }
 ```
 
 - Wenn sich das Skript ändert, prüft das Spiel beim Laden die Prüfsumme. Eine Migrationstabelle benennt alte Merker und Gegenstände um. Unbekannte Merker ignoriert das Spiel.
-- Man kann einen Spielstand als Datei exportieren und importieren (Menü „Daten“). So kann man das Gerät wechseln, ohne Server. Beim Import wählt man den Platz. Einen belegten Platz überschreibt das Spiel erst nach einer Rückfrage.
+- „Alles exportieren“ (Menü „Daten“) schreibt alle Plätze, Erfolge und Enden in eine Datei. So kann man das Gerät wechseln, ohne Server. Einstellungen sind nicht dabei. Format: `kind: "gewaechshaus-7-sicherung"`, `v: 1`, `slots`, `meta` (`src/save/bundle.mjs`).
+- Beim Import einer solchen Datei fragt das Spiel nach und ersetzt dann die belegten Plätze. Das laufende Spiel wird zur Sicherung. Erfolge und Enden beider Geräte legt das Spiel zusammen. Unlesbare Plätze lässt es weg.
+- Dateien mit einem einzelnen Spielstand (vor 0.13.0) gehen weiter. Dafür wählt man den Platz. Einen belegten Platz überschreibt das Spiel erst nach einer Rückfrage.
 - „Neues Spiel“ fragt nach, wenn es einen automatischen Spielstand gibt. Der bisherige Stand bleibt als „Sicherung“ und steht unter „Laden“. Ein Stand ganz am Anfang (Prolog, leeres Gepäck) ersetzt keine Sicherung.
 - Kann das Spiel einen Stand nicht lesen, zeigt es eine Meldung und lässt den Stand unverändert.
 - „Alle Daten löschen“ im Menü „Daten“ löscht alle Schlüssel mit dem Präfix, `truegames.progress` und die Einträge der Diagnose. Danach lädt das Spiel neu.
@@ -661,7 +671,7 @@ Das Spiel schreibt `localStorage['truegames.progress']` im Format v1 nach den Re
 | `ende_wildwuchs` | Ende: Wildwuchs | Ending: Overgrown |
 | `ende_urlaub` | Geheimes Ende | Secret ending |
 | `gruener_daumen` | Nutze alle 4 Wachstumswege | Use all 4 growth paths |
-| `pflanzenbuch` | Ziehe jede Pflanze bis Stufe 3 | Grow every plant to stage 3 |
+| `pflanzenbuch` | Ziehe jede Pflanze einmal groß | Grow every plant once |
 | `ohne_kalle` | Schließe ein Kapitel ohne Hinweis ab | Finish a chapter without a hint |
 | `paragraf_412` | Finde den geheimen Paragrafen | Find the secret paragraph |
 
@@ -672,6 +682,8 @@ Das Spiel schreibt `localStorage['truegames.progress']` im Format v1 nach den Re
 | `raetsel_prozent` | Gelöste Rätsel in Prozent / Puzzles solved (%) |
 | `pflanzen` | Gezogene Pflanzen / Plants grown |
 | `spielzeit_h` | Spielzeit in Stunden / Hours played |
+
+Das Spiel zeigt dieselben Erfolge im Menü unter „Erfolge“ und meldet jeden neuen einmal. `pflanzenbuch` zählt jede Pflanze, die mindestens eine Stufe gewachsen ist, auch über mehrere Spiele.
 
 Das Spiel schreibt die Datei bei jedem automatischen Speichern neu. `raetsel_prozent` bezieht sich auf die Ziele der fertigen Kapitel. Ein Kapitel gilt als abgeschlossen, wenn das nächste beginnt. Den Zeitpunkt des ersten Erreichens merkt es sich in `gw7.v1.meta`.
 
@@ -701,6 +713,7 @@ Das Spiel schreibt die Datei bei jedem automatischen Speichern neu. `raetsel_pro
 | Durchspielen | Der Löserweg läuft als Klickfolge im Browser durch jedes Kapitel, mit echten Touch-Ereignissen im Handy-Format (`npm run e2e`), dazu mit der Maus (`npm run e2e:maus`) | Playwright |
 | Komfort | Rennen, Lupe, Menü beim Sprechen, Ziehen auf Mika, Kalle, Tonpause mit Touch (`npm run e2e:bedienung`) | Playwright |
 | Lesbarkeit | Schrift ab 14 px, Ziele ab 44 px, Sprechkasten über den Köpfen, Notizzettel, Rückblick, Protokoll bei 844 × 390 und 640 × 360 (`npm run e2e:lesbarkeit`) | Playwright |
+| Komfort | Stationskarte, Sicherung, Erfolge, Vibration, Verhalten bei Fehlern (`test/komfort.test.mjs`, `npm run e2e:komfort`) | `node --test`, Playwright |
 | Leben und Bilder | bewegte Szenen und Figuren, Papierbilder, Stillstand bei „weniger Bewegung“ (`test/leben.test.mjs`, `npm run e2e:leben`) | `node --test`, Playwright |
 | Datenverlust | Rückfragen, Sicherung, Import, Löschen und Endkarte mit Touch (`npm run e2e:daten`) | Playwright |
 | Bedienung | Tippen, langes Drücken, Ziehen aus der Leiste, Querformat-Hinweis, Tastatur | Playwright |

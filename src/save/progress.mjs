@@ -14,7 +14,7 @@ export const ACHIEVEMENTS = [
   ['ende_wildwuchs', 'Ende: Wildwuchs', 'Ending: Overgrown'],
   ['ende_urlaub', 'Geheimes Ende', 'Secret ending'],
   ['gruener_daumen', 'Nutze alle 4 Wachstumswege', 'Use all 4 growth paths'],
-  ['pflanzenbuch', 'Ziehe jede Pflanze bis Stufe 3', 'Grow every plant to stage 3'],
+  ['pflanzenbuch', 'Ziehe jede Pflanze einmal groß', 'Grow every plant once'],
   ['ohne_kalle', 'Schließe ein Kapitel ohne Hinweis ab', 'Finish a chapter without a hint'],
   ['paragraf_412', 'Finde den geheimen Paragrafen', 'Find the secret paragraph'],
 ];

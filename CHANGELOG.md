@@ -1,5 +1,16 @@
 # Änderungen
 
+## 0.13.0 – 28.12.2026
+
+- Stationskarte: Sobald die Seilbahn frei ist, bringt ein Tipp auf die Karte Mika an jeden schon besuchten Ort, zu dem ein offener Weg führt.
+- „Alles exportieren“ schreibt alle Spielstände, Erfolge und Enden in eine Datei. Beim Import fragt das Spiel nach, sichert das laufende Spiel und behält alle Erfolge. Alte Dateien mit einem einzelnen Spielstand gehen weiter.
+- Erfolge stehen im Menü und melden sich im Spiel.
+- Der Erfolg für das Pflanzenbuch war nie erreichbar. Jetzt zählt jede Pflanze, die einmal gewachsen ist.
+- Vibration beim Nehmen, Pflanzen, Lösen und langen Drücken, abschaltbar in den Einstellungen. iPhones bieten das im Browser nicht an, dort fehlt der Schalter.
+- Ein Fehler hält das Spiel nicht mehr an. Lädt ein Bild nicht, bleibt Mika am alten Ort, und ein neuer Versuch ist möglich.
+- Nach dem Drehen des Handys lädt die laufende Szene in passender Schärfe nach.
+- Neuer Test im Browser: `npm run e2e:komfort`.
+
 ## 0.12.0 – 28.12.2026
 
 - Figuren leben: Mika, Gernot und Frau Pfiff atmen, blinzeln und sprechen sichtbar. Mika greift, hält am Funk das Gerät ans Ohr und trägt Ottokar beim Gespräch in der Hand. Gernot fegt.

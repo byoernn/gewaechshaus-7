@@ -112,7 +112,7 @@ Daten des Spielstands: siehe [spiel.md](spiel.md), Kapitel 10.
 - **Datenschutz:** Keine Anfragen nach außen, keine Cookies, kein Tracking. Spielstand nur im `localStorage`.
 - **Ab 13 und Altersempfehlung:** Kein Chat, keine Eingabe von Namen. Der Inhalt hat die Altersempfehlung ab 6 (P12). „Ab 13“ ist die Grenze der Plattform, keine Aussage über den Inhalt.
 - **Sprachen:** Deutsch ist die Quellsprache im Skript. Englisch kommt aus `en.json` und `ui.en.json`. Ohne Einstellung wählt das Spiel die Sprache des Browsers. Fehlt ein englischer Text, schlägt der Test `test/i18n.test.mjs` fehl. Schilder in der Grafik tauscht das Spiel beim Laden aus (P31).
-- **Fehler:** Ein Fehler im Interpreter zeigt eine Meldung mit der Bitte, den letzten Spielstand zu laden. Der automatische Spielstand vor dem Fehler bleibt erhalten.
+- **Fehler:** Ein Fehler beim Zeichnen kostet nur dieses eine Bild, die Schleife läuft weiter. Bricht eine Aktion ab, zum Beispiel weil ein Bild nicht lädt, gilt wieder der Stand vor der Aktion, und das Spiel zeigt eine Meldung (`recover` in `main.mjs`). Jeden Fehler meldet das Spiel einmal über `reportError`, so sieht ihn die Diagnose.
 - **Barrierefreiheit und Touch:** [spiel.md](spiel.md), Kapitel 8.
 - **Sicherheit:** Content Security Policy nur mit `'self'`. Import eines Spielstands prüft das Format, bevor er gelesen wird.
 
