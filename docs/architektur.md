@@ -99,6 +99,8 @@ Daten des Spielstands: siehe [spiel.md](spiel.md), Kapitel 10.
 4. Er wählt den Weg: zuerst den Pflanzenweg, wenn er offen ist, sonst den Ausweichweg.
 5. Er erhöht die Hinweisstufe des Ziels und liefert den Text der neuen Stufe.
 
+Zwei Fenster: `known` in `src/main.mjs` hält den gespeicherten Text des automatischen Stands, den dieses Fenster zuletzt gelesen oder geschrieben hat. Weicht der Speicher davon ab, hat ein anderes Fenster gespeichert. Dann schreibt dieses Fenster nicht. Es lädt den neueren Stand und sagt es. Prüfung: `npm run e2e:fenster`.
+
 ## 7. Verteilungssicht
 
 - Worker `gewaechshaus-7` unter `gewaechshaus-7.byoernn.workers.dev` mit statischen Assets, wie `wichtel-app` und Käsekästchen.

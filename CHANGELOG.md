@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.14.1 – 31.12.2026
+
+- Behoben: Mit zwei offenen Fenstern konnte ein altes Fenster das laufende Spiel mit seinem älteren Stand überschreiben. Jetzt übernimmt das Fenster den neueren Stand und sagt es.
+
 ## 0.14.0 – 31.12.2026
 
 - Gemalte Schauplätze von der Bruchlandung bis zum letzten Gewächshaus, neue Posen für Mika und Gernot sowie eine neue Titelillustration.

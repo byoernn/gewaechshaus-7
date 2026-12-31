@@ -20,6 +20,7 @@
  "ui.slot.empty": "empty",
  "ui.saved": "Saved.",
  "ui.loaded": "Loaded.",
+ "ui.other": "Another window has played on. This is its state.",
  "ui.load.bad": "This save cannot be loaded.",
  "ui.export": "Export everything",
  "ui.export.ok": "Backup saved.",

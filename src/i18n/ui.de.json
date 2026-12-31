@@ -20,6 +20,7 @@
  "ui.slot.empty": "leer",
  "ui.saved": "Gespeichert.",
  "ui.loaded": "Geladen.",
+ "ui.other": "Ein anderes Fenster hat weitergespielt. Das ist sein Stand.",
  "ui.load.bad": "Dieser Spielstand lässt sich nicht laden.",
  "ui.export": "Alles exportieren",
  "ui.export.ok": "Sicherung gespeichert.",

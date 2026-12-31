@@ -66,6 +66,8 @@ export class SaveStore {
   read(slot) {
     try { return JSON.parse(this.st.getItem(PREFIX + 'slot.' + slot) ?? 'null'); } catch { return null; }
   }
+  // Gespeicherter Text eines Platzes. Daran erkennt ein Fenster, dass ein anderes inzwischen gespeichert hat.
+  raw(slot) { return this.st.getItem(PREFIX + 'slot.' + slot); }
   // Automatischen Stand sichern, bevor ein anderes Spiel ihn ersetzt. Ein Stand ganz am Anfang
   // (Prolog, leeres Gepäck) verdrängt keine vorhandene Sicherung.
   backupAuto() {

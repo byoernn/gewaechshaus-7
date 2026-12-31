@@ -232,8 +232,9 @@ function resetRun() {
 }
 
 async function act(action, { run = false } = {}) {
-  if (!state || state.finished) return;
+  if (!state || state.finished || following) return;
   if (busy && !walkOnly) return;
+  if (follow()) return;
   const r = step(game, state, action);
   if (r.events.length === 1 && r.events[0].t === 'error') return;
   walkTarget = action.t === 'use' ? action.spot : null;
@@ -249,7 +250,7 @@ async function perform(r, { run = false } = {}) {
   try { await play(r.events, { run }); }
   catch (e) { report(e); if (mine === epoch) recover(before); }
   finally {
-    if (busy === id) { busy = 0; walkOnly = false; stage.setSpeaker(null); if (needsSave) autosave(); }
+    if (busy === id) { busy = 0; walkOnly = false; stage.setSpeaker(null); if (needsSave) autosave(); if (!document.hidden) follow(); }
   }
 }
 
@@ -441,10 +442,34 @@ function makeSave() { return toSave(state, { script: SCRIPT, playtime: playtime(
 // Automatisch speichern nach Szenenwechsel, erledigtem Ziel und Ende (spiel.md, Kapitel 10)
 let needsSave = false;
 let pendingK4 = false;
+// Zwei Fenster teilen sich einen Speicher (Muster aus Letzter Befehl). known: Text des automatischen Stands,
+// den dieses Fenster zuletzt gelesen oder geschrieben hat. Der neuere Stand gilt, ein alter überschreibt ihn nie.
+let known = null, following = false;
+function elsewhere() {
+  const raw = store.raw('auto');
+  if (raw === null) known = null;   // gelöscht: hier weiterspielen
+  return raw !== known;
+}
+// Hat ein anderes Fenster gespeichert, dessen Stand laden und es sagen. Liefert, ob der Stand wechselt.
+// Am Ende läuft die Wiedergabe der Endkarte weiter, deshalb zählt busy dort nicht.
+function follow() {
+  if (!state || following || (busy && !walkOnly && !state.finished) || !elsewhere()) return false;
+  const card = $('card').hidden;
+  following = true;
+  known = store.raw('auto');
+  $('card').hidden = true;
+  loadSave(store.read('auto')).then(() => ui.toast(t('ui.other'), 5000), e => {
+    console.warn(e); known = ''; $('card').hidden = card; ui.toast(t('ui.load.bad'), 2600);
+  }).finally(() => { following = false; });
+  return true;
+}
+addEventListener('focus', () => { if (!document.hidden) follow(); });
+
 function autosave() {
-  if (!state || state.dialog) return;
+  if (!state || state.dialog || elsewhere()) return;
   try {
     store.write('auto', makeSave());
+    known = store.raw('auto');
     // Stand vom Beginn von Kapitel 4 für „Anderes Ende ansehen“
     if (pendingK4 && state.chapter === 4) { store.write('kapitel4', makeSave()); pendingK4 = false; }
     const old = readMeta(storage), meta = updateMeta(old, state, { playtime: playtime(), game });
@@ -457,13 +482,16 @@ function autosave() {
 addEventListener('visibilitychange', () => {
   const hidden = document.visibilityState === 'hidden';
   sound.setPaused(hidden);
-  if (hidden && !busy) autosave();
+  if (!hidden) follow(); else if (!busy) autosave();
 });
 
 async function loadSave(save) {
   const r = fromSave(save, game, { script: SCRIPT });
   // Erst laden, dann wechseln: Fehlt ein Bild, bleibt das laufende Spiel stehen
   await stage.prepare(r.state.scene);
+  // Bewusst geladen, während ein anderes Fenster gespeichert hat: dessen Stand als Sicherung behalten
+  if (state && elsewhere()) { try { store.backupAuto(); } catch (e) { console.warn(e); } }
+  known = store.raw('auto');
   // Laufende Wiedergabe beenden, auch die Endkarte. Sonst reagiert das Spiel danach nicht.
   resetRun();
   // Zeilen, deren Text es nicht mehr gibt, fallen weg
@@ -496,6 +524,7 @@ function backupGame() {
 
 async function newGame() {
   backupGame();
+  known = store.raw('auto');
   resetRun();
   const mine = epoch;
   busy = -1;
@@ -537,7 +566,7 @@ function openMap() {
         const here = id === state.scene, place = t(`scene.${id}`);
         const b = el('button', { type: 'button', 'data-place': id, class: here ? 'here' : '', disabled: here || !open.has(id),
           'aria-label': here ? t('ui.map.here', { place }) : open.has(id) ? place : t('ui.map.closed', { place }),
-          onclick: () => { p.close(); const r = !busy && travel(game, state, id); if (r) perform(r); } }, place.replace(' – ', '\n').replace(/ (\d)$/, '\u00a0$1'));
+          onclick: () => { p.close(); if (follow()) return; const r = !busy && travel(game, state, id); if (r) perform(r); } }, place.replace(' – ', '\n').replace(/ (\d)$/, '\u00a0$1'));
         [b.style.left, b.style.top] = PLACES[id].map(v => `${v}px`);
         return b;
       }),
@@ -714,7 +743,9 @@ function titleCard() {
     el('div', {},
       auto && (!auto.finished || resumable(auto, game)) ? el('button', { type: 'button', class: 'btn', onclick: async () => {
         // Nicht lesbar: melden und auf dem Titel bleiben, den Stand nicht überschreiben
-        try { await loadSave(auto); close(); recap(auto); } catch (e) { console.warn(e); ui.toast(t('ui.load.bad'), 2600); }
+        // Ein anderes Fenster kann inzwischen weitergespielt haben
+        const last = store.read('auto') ?? auto;
+        try { await loadSave(last); close(); recap(last); } catch (e) { console.warn(e); ui.toast(t('ui.load.bad'), 2600); }
       } }, t('ui.continue')) : null,
       ' ',
       el('button', { type: 'button', class: 'btn', onclick: () => askNewGame(close) }, t('ui.new')),

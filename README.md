@@ -19,6 +19,7 @@ npm run e2e:bedienung  # Rennen, Lupe, Menü, Kalle und Tonpause mit Touch prüf
 npm run e2e:lesbarkeit # Schrift, Ziele, Sprechkasten, Notizzettel und Rückblick prüfen
 npm run e2e:leben      # bewegte Szenen, Figuren und Papierbilder prüfen
 npm run e2e:komfort    # Stationskarte, Sicherung, Erfolge, Vibration und Fehler prüfen
+npm run e2e:fenster    # zwei Fenster mit einem Spielstand prüfen
 npm run e2e:daten  # Rückfragen, Sicherung, Import und Löschen mit Touch prüfen
 npm run solve      # Löser: Sackgassen, Ausweichweg, Ziele, Hinweise, Texte
 npm run graph      # Rätselgraph nach docs/graph.md
