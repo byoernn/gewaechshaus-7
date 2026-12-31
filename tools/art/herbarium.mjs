@@ -5,15 +5,15 @@ import { fileURLToPath } from 'node:url';
 
 // Gemeinsame Farben. Jede Szene darf eigene Farben dazunehmen.
 export const C = {
-  paper: '#efe6d2', sky: '#e3e4da', cloud: '#f3f0e6',
-  mtnFar: '#c2cabf', mtnMid: '#a9b9a6', mtnNear: '#93ab95', snow: '#f7f4ea', snowShade: '#d9e0dd', ice: '#cfdcdc',
+  paper: '#efe6d2', sky: '#8dc2ce', cloud: '#f3f0e6',
+  mtnFar: '#7696aa', mtnMid: '#476c7a', mtnNear: '#355967', snow: '#f7f4ea', snowShade: '#b2cfdd', ice: '#9ec8d4',
   rock: '#7b7468', rockDark: '#5e5850',
-  frame: '#3f5e4c', glass: '#cfe0d6',
-  wood: '#8a5a3b', woodLight: '#b07a52', woodPale: '#c9b48f', gravel: '#cdb994', gravelDark: '#a8946c',
-  terracotta: '#c3653f', terracottaDark: '#a4502f', soil: '#5a4130', leaf: '#5f9a5c', leafDark: '#467a45',
+  frame: '#214d48', glass: '#a2d4c8',
+  wood: '#8a5a3b', woodLight: '#aa6037', woodPale: '#c9b48f', gravel: '#cdb994', gravelDark: '#a8946c',
+  terracotta: '#c3653f', terracottaDark: '#a4502f', soil: '#5a4130', leaf: '#68a551', leafDark: '#226050',
   metal: '#7d8b86', metalDark: '#66736e', ink: '#2b2a28', shadow: '#3a2e22',
-  ochre: '#d9a441', red: '#b8423b', jacket: '#d79a3a', jacketLine: '#a8732a', trousers: '#4f5d6b', boots: '#3b2c24',
-  skin: '#e8bd98', hair: '#3a2a22', lens: '#9ec7c4', robot: '#c9cfc4', robotDark: '#56635c', visor: '#24302b', glow: '#ffd36b',
+  ochre: '#d9a441', red: '#b8423b', jacket: '#e48b22', jacketLine: '#a8732a', trousers: '#4f5d6b', boots: '#3b2c24',
+  skin: '#e8bd98', hair: '#3a2a22', lens: '#5194a5', robot: '#c9cfc4', robotDark: '#56635c', visor: '#24302b', glow: '#ffd36b',
   firstAid: '#3f8a5a', white: '#f7f4ea', label: '#f1e9d6', fuselage: '#e9e4d6', fuselageShade: '#c9c3b2',
 };
 
@@ -123,8 +123,13 @@ export class Art {
       defs.push('<filter id="tex" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .23 0 0 0 0 .18 0 0 0 0 .12 .55 0 0 0 -.18" result="n"/><feComposite in="n" in2="SourceAlpha" operator="in" result="nc"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="nc"/></feMerge></filter>');
       body = `<g filter="url(#tex)">${body}</g>`;
     } else if (texture) {
-      defs.push('<filter id="paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .23 0 0 0 0 .18 0 0 0 0 .12 .55 0 0 0 -.18"/></filter>');
-      defs.push('<filter id="fibre" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".012 .25" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 .95 .4 0 0 0 -.12"/></filter>');
+      // Licht auf der Papierbühne, transparente Spielebenen bleiben frei.
+      if (this.w === 1280 && this.h === 720) {
+        defs.push('<radialGradient id="wash" cx="68%" cy="36%" r="80%"><stop stop-color="#fff5be" stop-opacity=".14"/><stop offset=".43" stop-color="#ffce80" stop-opacity="0"/><stop offset="1" stop-color="#102c46" stop-opacity=".32"/></radialGradient>');
+        body += '<rect width="1280" height="720" fill="url(#wash)"/>';
+      }
+      defs.push('<filter id="paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .23 0 0 0 0 .18 0 0 0 0 .12 .28 0 0 0 -.1"/></filter>');
+      defs.push('<filter id="fibre" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".012 .25" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 .95 .2 0 0 0 -.07"/></filter>');
       body += `\n<rect width="${this.w}" height="${this.h}" filter="url(#fibre)"/>\n<rect width="${this.w}" height="${this.h}" filter="url(#paper)"/>`;
     }
     // Schrift einbetten: SVG als Bild darf keine fremden Dateien laden

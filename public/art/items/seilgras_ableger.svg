@@ -2,8 +2,8 @@
 <g filter="url(#tex)"><g transform="translate(3 3)" opacity=".24"><ellipse cx="50" cy="80" rx="22" ry="8" fill="#3a2e22"/></g>
 <ellipse cx="50" cy="80" rx="22" ry="8" fill="#5a4130"/>
 <path d="M40,80 C30,50 44,30 36,12" fill="none" stroke="#a8b85a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M45,80 C38,50 48,30 44,12" fill="none" stroke="#467a45" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M45,80 C38,50 48,30 44,12" fill="none" stroke="#226050" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M50,80 C46,50 52,30 52,12" fill="none" stroke="#a8b85a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M55,80 C54,50 56,30 60,12" fill="none" stroke="#467a45" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M55,80 C54,50 56,30 60,12" fill="none" stroke="#226050" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M60,80 C62,50 60,30 68,12" fill="none" stroke="#a8b85a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>
 </svg>

@@ -43,9 +43,58 @@ function raster(img, w, h) {
   return c;
 }
 
+// Schilder bleiben übersetzbar. Die Koordinaten stammen aus der
+// ursprünglichen SVG-Bühne, darunter liegt die gemalte Kulisse.
+async function background(base, name, signs, w, h, lit = false) {
+  const [img, xml] = await Promise.all([
+    loadImage(base+'malerei/'+name+'.webp'),
+    loadText(base+'art/'+name+'.svg'),
+  ]);
+  const cv = raster(img, w, h), c = cv.getContext('2d');
+  c.scale(cv.width/W,cv.height/H);
+  if (name === 'stollen') {
+    // Gleicher Fels in beiden Zuständen. Nur das Leuchtglas zeigt die Nische.
+    if (!lit) {
+      c.fillStyle = 'rgba(7,10,20,.84)';
+      c.fillRect(0,0,W,H);
+    } else {
+      const glow = c.createRadialGradient(330,410,15,330,410,490);
+      glow.addColorStop(0,'rgba(155,255,194,.36)');
+      glow.addColorStop(1,'rgba(135,255,182,0)');
+      c.fillStyle = glow;
+      c.fillRect(0,0,W,H);
+      c.fillStyle = '#14141e';
+      c.beginPath();
+      c.moveTo(238,444); c.lineTo(246,350); c.lineTo(280,325);
+      c.lineTo(329,343); c.lineTo(347,444); c.closePath(); c.fill();
+      c.fillStyle = '#94836d'; c.fillRect(229,440,121,6);
+    }
+  }
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  const labels = new DOMParser().parseFromString(xml,'image/svg+xml').querySelectorAll('text');
+  for (const label of labels) {
+    const str = signs?.get(label.textContent) ?? label.textContent;
+    if (str === 'D-KLMA') continue;
+    const x = +label.getAttribute('x'), y = +label.getAttribute('y')-6;
+    c.font = 'bold 22px Caveat, cursive';
+    const width = Math.min(179,c.measureText(str).width+14);
+    c.fillStyle = '#64442e'; c.fillRect(x-width/2-2,y-15,width+4,32);
+    c.fillStyle = '#ffefc9'; c.fillRect(x-width/2,y-13,width,27);
+    c.fillStyle = '#33221e'; c.fillText(str,x,y,width-8);
+  }
+  return cv;
+}
+
+function frame(ctx, img, index, size, offset, lift) {
+  const u = img.naturalWidth/3;
+  ctx.drawImage(img,index%3*u,Math.floor(index/3)*u,u,u,
+    -size/2+offset,-size+lift,size,size);
+}
+
 export class Stage {
   constructor(canvas, game, t, { base = '', signs = null } = {}) {
     this.signs = signs;
+    this.rooms = new Set(Object.values(game.scenes).map(sc=>sc.art));
     this.cv = canvas; this.ctx = canvas.getContext('2d'); this.game = game; this.t = t; this.base = base;
     this.scale = 0; this.cache = new Map(); this.sceneId = null; this.state = null;
     this.mika = { x: 0, y: 0, face: 1, walking: false, phase: 0, speed: 1 };
@@ -84,7 +133,11 @@ export class Stage {
   async art(name, w, h) {
     const k = `${name}@${this.scale}`;
     if (!this.cache.has(k)) {
-      const job = loadArt(`${this.base}art/${name}.svg`, this.signs).then(img => raster(img, w * this.scale, h * this.scale));
+      const original = () => loadArt(`${this.base}art/${name}.svg`, this.signs).then(img => raster(img, w * this.scale, h * this.scale));
+      const lit = name === 'stollen-licht';
+      const job = lit || this.rooms.has(name)
+        ? background(this.base,lit ? 'stollen' : name,this.signs,w*this.scale,h*this.scale,lit).catch(original)
+        : original();
       this.cache.set(k, job);
       // Nicht geladen (Netz weg): beim nächsten Mal neu versuchen
       job.catch(() => { if (this.cache.get(k) === job) this.cache.delete(k); });
@@ -93,17 +146,21 @@ export class Stage {
   }
 
   // Adresse eines Bildes, Schilder in der Sprache des Spiels (für Karten außerhalb der Bühne)
-  picture(name) { return artUrl(`${this.base}art/${name}.svg`, this.signs); }
+  picture(name) {
+    if (this.rooms.has(name) || name === 'bild-titel') return Promise.resolve(asset(this.base+'malerei/'+name+'.webp'));
+    return artUrl(`${this.base}art/${name}.svg`, this.signs); }
 
   async loadPuppets() {
     const meta = JSON.parse(await loadText(`${this.base}art/puppen.json`));
     // Teile in doppelter Auflösung rastern, die Puppe wird beim Zeichnen skaliert
     const part = async p => ({ ...p, img: raster(await loadImage(this.base + p.file), p.w * 2, p.h * 2) });
     const small = async (file, w, h) => raster(await loadImage(`${this.base}art/${file}.svg`), w * 2, h * 2);
-    const [puppets, cloud, funk] = await Promise.all([
+    const [puppets, frames, cloud, funk] = await Promise.all([
       Promise.all(Object.entries(meta).map(async ([who, parts]) => [who, await Promise.all(parts.map(part))])),
+      loadImage(this.base+'malerei/figuren.webp').catch(()=>null),
       small('leben-wolke', 280, 70), small('items/funkgeraet', 100, 100),
     ]);
+    this.frames = frames;
     this.puppets = Object.fromEntries(puppets); this.cloud = cloud; this.funk = funk;
   }
 
@@ -229,7 +286,15 @@ export class Stage {
     ctx.translate(m.x, m.y);
     this.shadow(0, 0, 52 * s, 11 * s);
     ctx.scale(s * m.face, s);
-    drawPuppet(ctx, 'mika', this.puppets.mika, p, held);
+    if (this.frames) {
+      // Bei jedem Schritt folgt auf den Ausfallschritt die Standphase.
+      const walk = [0,1,0,2][Math.floor(m.phase*2/Math.PI)%4];
+      const i = this.prop === 'funk' ? 4 : this.prop === 'topf' ? 5 :
+        this.arm < -.5 ? 3 : m.walking ? walk : 0;
+      const lift = this.reduced ? 0 : p.dy.all+p.dy.body-(p.mouth>0?3:0);
+      frame(ctx,this.frames,i,380,i===3 ? 45 : 0,lift);
+      if (i===5 && held?.img) ctx.drawImage(held.img,26,-262,95,95);
+    } else drawPuppet(ctx, 'mika', this.puppets.mika, p, held);
     ctx.restore();
   }
 
@@ -239,7 +304,10 @@ export class Stage {
     if (!this.puppets) return;
     ctx.save(); ctx.translate(a.x, a.y);
     this.shadow(0, 0, a.who === 'pfiff' ? 30 : 46, a.who === 'pfiff' ? 7 : 10);
-    drawPuppet(ctx, a.who, this.puppets[a.who], this.face(a.who));
+    if (a.who==='gernot' && this.frames) {
+      const i = this.speaker==='gernot' ? 7 : this.time%6<3 ? 6 : 8;
+      frame(ctx,this.frames,i,236,i===6?-30:0,this.reduced?0:Math.sin(this.time*3)*2);
+    } else drawPuppet(ctx, a.who, this.puppets[a.who], this.face(a.who));
     ctx.restore();
   }
 

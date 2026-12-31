@@ -4,7 +4,7 @@
 <polygon points="72.1,245 19.2,260.2 20.7,306.3 20.7,351.3 20.2,397.9 20.5,443.9 20.1,489 73.4,504.3 71.6,451.6 71.7,399.9 72.6,348.7 72,295.7" fill="#8a5a3b"/>
 <g transform="translate(4 5)" opacity=".24"><polygon points="236.6,243.5 290.3,258.5 290.1,306 290.5,351.7 290.6,397.5 290.1,444.6 289.4,490.1 237.7,503 237.4,452.7 238.4,400.5 237.7,347.6 237.6,296.6" fill="#3a2e22"/></g>
 <polygon points="237,242.6 289.6,261.5 290.1,306.7 290.1,352 289.5,398.4 290,444.8 290.7,489.5 238.3,503.8 238,451.7 237.3,400.5 238.1,347.5 238.6,295.6" fill="#8a5a3b"/>
-<path d="M76,330 H234 M76,420 H234" fill="none" stroke="#b07a52" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M76,330 H234 M76,420 H234" fill="none" stroke="#aa6037" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="84" y="300" width="18" height="28" fill="#f1e9d6"/>
 <rect x="108" y="300" width="18" height="28" fill="#f1e9d6"/>
 <rect x="132" y="300" width="18" height="28" fill="#f1e9d6"/>

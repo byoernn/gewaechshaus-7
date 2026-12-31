@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.14.0 – 31.12.2026
+
+- Gemalte Schauplätze von der Bruchlandung bis zum letzten Gewächshaus, neue Posen für Mika und Gernot sowie eine neue Titelillustration.
+
 ## 0.13.0 – 28.12.2026
 
 - Stationskarte: Sobald die Seilbahn frei ist, bringt ein Tipp auf die Karte Mika an jeden schon besuchten Ort, zu dem ein offener Weg führt.

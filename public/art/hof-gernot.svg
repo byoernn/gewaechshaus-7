@@ -22,8 +22,8 @@
 <g><g transform="translate(4 5)" opacity=".24"><rect x="-32" y="-196" width="64" height="58" rx="16" fill="#3a2e22"/></g>
 <rect x="-32" y="-196" width="64" height="58" rx="16" fill="#c9cfc4"/>
 <rect x="-24" y="-182" width="48" height="26" rx="10" fill="#24302b"/>
-<polygon points="-36.9,-193.1 -0.1,-192.5 35.4,-192.6 29.9,-212.5 0.5,-211.4 -30.5,-210.8" fill="#3f5e4c"/>
-<rect x="-40" y="-196" width="44" height="7" fill="#3f5e4c"/>
+<polygon points="-36.9,-193.1 -0.1,-192.5 35.4,-192.6 29.9,-212.5 0.5,-211.4 -30.5,-210.8" fill="#214d48"/>
+<rect x="-40" y="-196" width="44" height="7" fill="#214d48"/>
 <path d="M22,-212 L30,-232" fill="none" stroke="#2b2a28" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="31" cy="-234" rx="4" ry="4" fill="#b8423b"/>
 <path d="M-16,-172 L-4,-167 M4,-167 L16,-172" fill="none" stroke="#ffd36b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g></g></g>

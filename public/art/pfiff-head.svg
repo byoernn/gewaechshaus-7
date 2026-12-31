@@ -5,7 +5,7 @@
 <ellipse cx="14" cy="-88" rx="6" ry="5" fill="#6e4a2e"/>
 <ellipse cx="0" cy="-68" rx="9" ry="6" fill="#c9a27c"/>
 <ellipse cx="0" cy="-71" rx="3" ry="2.4" fill="#2b2a28"/>
-<ellipse cx="-8" cy="-78" rx="7" ry="7" fill="#9ec7c4" opacity="0.5"/>
-<ellipse cx="8" cy="-78" rx="7" ry="7" fill="#9ec7c4" opacity="0.5"/>
+<ellipse cx="-8" cy="-78" rx="7" ry="7" fill="#5194a5" opacity="0.5"/>
+<ellipse cx="8" cy="-78" rx="7" ry="7" fill="#5194a5" opacity="0.5"/>
 <path d="M-15,-78 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0 M1,-78 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0 M-1,-78 H1" fill="none" stroke="#2b2a28" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g>
 </svg>
