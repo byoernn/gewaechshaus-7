@@ -43,6 +43,24 @@ function raster(img, w, h) {
   return c;
 }
 
+// Diese Schilder stehen schon in der gemalten Kulisse. Noch einmal gezeichnet stünden sie doppelt da.
+// null: Text gilt in jeder Sprache. Sonst für die Übersetzung: `clear` sind die Flächen mit der gemalten Schrift [x, y, Breite, Höhe],
+// `strip` ist ein leerer Streifen desselben Bretts, der sie überdeckt. Ohne `clear` ist das gemalte Brett leer. `at` ist die Mitte des neuen Textes, `max` seine größte Breite.
+const PAINTED = {
+  hang: { 'D-KLMA': null, 'Station Moosgrat': { clear: [[1101, 446, 124, 21]], strip: [1097, 446, 4, 21], at: [1162, 455], max: 120, size: 22 } },
+  hof: {
+    1: null, 2: null, 4: null,
+    'Gäste': { clear: [[33, 369, 36, 15]], strip: [30, 369, 3, 15], at: [50, 376], max: 44, size: 15 },
+    Funk: { clear: [[1044, 337, 41, 17]], strip: [1039, 337, 4, 17], at: [1064, 345], max: 60, size: 19 },
+  },
+  haus4: { Zisterne: { at: [235, 387], max: 136, size: 29 } },
+  tor: {
+    'Station Moosgrat': { clear: [[867, 281, 150, 21], [880, 301, 128, 5]], strip: [863, 283, 3, 18], at: [941, 292], max: 142, size: 28 },
+    Hausordnung: { clear: [[187, 342, 82, 19]], strip: [184, 342, 3, 19], at: [228, 351], max: 78, size: 20 },
+    'Zum Hang': { clear: [[45, 450, 87, 26]], strip: [134, 450, 4, 26], at: [88, 463], max: 86, size: 24 },
+  },
+};
+
 // Schilder bleiben übersetzbar. Die Koordinaten stammen aus der
 // ursprünglichen SVG-Bühne, darunter liegt die gemalte Kulisse.
 async function background(base, name, signs, w, h, lit = false) {
@@ -74,7 +92,16 @@ async function background(base, name, signs, w, h, lit = false) {
   const labels = new DOMParser().parseFromString(xml,'image/svg+xml').querySelectorAll('text');
   for (const label of labels) {
     const str = signs?.get(label.textContent) ?? label.textContent;
-    if (str === 'D-KLMA') continue;
+    const painted = PAINTED[name]?.[label.textContent];
+    if (painted !== undefined) {
+      if (painted && (!painted.clear || str !== label.textContent)) {
+        const k = img.naturalWidth/W;
+        for (const r of painted.clear ?? []) c.drawImage(img, ...painted.strip.map(v => v*k), ...r);
+        c.font = `bold ${painted.size}px Caveat, cursive`;
+        c.fillStyle = '#231a18'; c.fillText(str, ...painted.at, painted.max);
+      }
+      continue;
+    }
     const x = +label.getAttribute('x'), y = +label.getAttribute('y')-6;
     c.font = 'bold 22px Caveat, cursive';
     const width = Math.min(179,c.measureText(str).width+14);

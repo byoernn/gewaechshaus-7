@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.14.2 – 31.12.2026
+
+- Behoben: Schilder im Hof, am Hang und am Tor standen doppelt da, das der Zisterne lag auf einem leeren Schild. Auf Englisch steht die Übersetzung jetzt auf dem gemalten Schild.
+
 ## 0.14.1 – 31.12.2026
 
 - Behoben: Mit zwei offenen Fenstern konnte ein altes Fenster das laufende Spiel mit seinem älteren Stand überschreiben. Jetzt übernimmt das Fenster den neueren Stand und sagt es.

@@ -23,6 +23,26 @@ const picture = async (page, name) => {
 const small = page => page.setViewportSize({ width: 640, height: 360 });
 
 await Promise.all([
+  // Gemalte Schilder (src/render/stage.mjs, PAINTED): Außerhalb der erlaubten Flächen gleicht die Kulisse dem gemalten Bild
+  ...['de-DE', 'en-US'].map(locale => section(`Schilder ${locale}`, {}, async ({ page }) => {
+    const diff = await page.evaluate(async en => {
+      const area = { hang: en ? [[1094, 440, 136, 32]] : [], hof: en ? [[25, 366, 50, 20], [1030, 333, 68, 23]] : [], haus4: [[160, 360, 150, 46], [1175, 255, 105, 40]],
+        tor: [[556, 452, 36, 44], [728, 452, 36, 44], [896, 452, 36, 44], [1100, 452, 36, 44], ...(en ? [[860, 276, 164, 32], [181, 336, 92, 28], [18, 446, 126, 34]] : [])] };
+      const out = {};
+      for (const [name, free] of Object.entries(area)) {
+        const cv = await window.gw7.stage.art(name, 1280, 720), img = new Image(); img.src = `malerei/${name}.webp`; await img.decode();
+        const o = document.createElement('canvas'); o.width = cv.width; o.height = cv.height; o.getContext('2d').drawImage(img, 0, 0, o.width, o.height);
+        const [a, b] = [cv, o].map(x => x.getContext('2d').getImageData(0, 0, x.width, x.height).data), k = cv.width / 1280, hit = free.map(() => 0); let bad = 0;
+        for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 60) {
+          const x = (i / 4 % cv.width) / k, y = Math.floor(i / 4 / cv.width) / k, f = free.findIndex(([l, t, w, h]) => x >= l && x <= l + w && y >= t && y <= t + h);
+          if (f < 0) bad++; else hit[f]++;
+        }
+        if (bad || hit.some(n => n < 20)) out[name] = { bad, hit };
+      }
+      return out;
+    }, locale === 'en-US');
+    check(!Object.keys(diff).length, `Kein Schild steht doppelt da, jede Übersetzung sitzt auf dem gemalten Schild ${JSON.stringify(diff)}`);
+  }, { locale })),
   section('Hof', { auto: save({ pos: [330, 660], inventory: ['funkgeraet', 'zange', 'topf'] }) }, async h => {
     const { page, spot, settle } = h;
     await small(page); await picture(page, 'bild-titel'); await shot(page, 'titel');
