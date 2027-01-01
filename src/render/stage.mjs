@@ -61,6 +61,9 @@ const PAINTED = {
   },
 };
 
+// Hausnummern am Giebel der gemalten Gewächshäuser hinter dem Zaun: Mitte [x, y] und Maßstab, kleiner wegen der Entfernung.
+const GABLE = { tor: { 1: [629, 342, .66], 2: [788, 359, .66], 3: [974, 361, .66], 7: [1161, 357, .66] } };
+
 // Schilder bleiben übersetzbar. Die Koordinaten stammen aus der
 // ursprünglichen SVG-Bühne, darunter liegt die gemalte Kulisse.
 async function background(base, name, signs, w, h, lit = false) {
@@ -102,12 +105,14 @@ async function background(base, name, signs, w, h, lit = false) {
       }
       continue;
     }
-    const x = +label.getAttribute('x'), y = +label.getAttribute('y')-6;
+    const [x, y, scale] = GABLE[name]?.[label.textContent] ?? [+label.getAttribute('x'), +label.getAttribute('y')-6, 1];
+    c.save(); c.translate(x,y); c.scale(scale,scale);
     c.font = 'bold 22px Caveat, cursive';
     const width = Math.min(179,c.measureText(str).width+14);
-    c.fillStyle = '#64442e'; c.fillRect(x-width/2-2,y-15,width+4,32);
-    c.fillStyle = '#ffefc9'; c.fillRect(x-width/2,y-13,width,27);
-    c.fillStyle = '#33221e'; c.fillText(str,x,y,width-8);
+    c.fillStyle = '#64442e'; c.fillRect(-width/2-2,-15,width+4,32);
+    c.fillStyle = '#ffefc9'; c.fillRect(-width/2,-13,width,27);
+    c.fillStyle = '#33221e'; c.fillText(str,0,0,width-8);
+    c.restore();
   }
   return cv;
 }

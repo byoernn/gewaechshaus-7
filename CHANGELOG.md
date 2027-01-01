@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.14.3 – 01.01.2027
+
+- Behoben: Am Tor hängen die Nummern 1, 2, 3 und 7 jetzt an den Gewächshäusern statt vor dem Zaun und im Durchgang.
+
 ## 0.14.2 – 31.12.2026
 
 - Behoben: Schilder im Hof, am Hang und am Tor standen doppelt da, das der Zisterne lag auf einem leeren Schild. Auf Englisch steht die Übersetzung jetzt auf dem gemalten Schild.

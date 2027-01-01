@@ -27,7 +27,7 @@ await Promise.all([
   ...['de-DE', 'en-US'].map(locale => section(`Schilder ${locale}`, {}, async ({ page }) => {
     const diff = await page.evaluate(async en => {
       const area = { hang: en ? [[1094, 440, 136, 32]] : [], hof: en ? [[25, 366, 50, 20], [1030, 333, 68, 23]] : [], haus4: [[160, 360, 150, 46], [1175, 255, 105, 40]],
-        tor: [[556, 452, 36, 44], [728, 452, 36, 44], [896, 452, 36, 44], [1100, 452, 36, 44], ...(en ? [[860, 276, 164, 32], [181, 336, 92, 28], [18, 446, 126, 34]] : [])] };
+        tor: [[616, 330, 26, 24], [775, 347, 26, 24], [961, 349, 26, 24], [1148, 345, 26, 24], ...(en ? [[860, 276, 164, 32], [181, 336, 92, 28], [18, 446, 126, 34]] : [])] };
       const out = {};
       for (const [name, free] of Object.entries(area)) {
         const cv = await window.gw7.stage.art(name, 1280, 720), img = new Image(); img.src = `malerei/${name}.webp`; await img.decode();
@@ -41,7 +41,7 @@ await Promise.all([
       }
       return out;
     }, locale === 'en-US');
-    check(!Object.keys(diff).length, `Kein Schild steht doppelt da, jede Übersetzung sitzt auf dem gemalten Schild ${JSON.stringify(diff)}`);
+    check(!Object.keys(diff).length, `Kein Schild steht doppelt da, jede Hausnummer hängt am Giebel, jede Übersetzung sitzt auf dem gemalten Schild ${JSON.stringify(diff)}`);
   }, { locale })),
   section('Hof', { auto: save({ pos: [330, 660], inventory: ['funkgeraet', 'zange', 'topf'] }) }, async h => {
     const { page, spot, settle } = h;
